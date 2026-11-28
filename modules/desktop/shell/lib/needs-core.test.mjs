@@ -5,8 +5,8 @@ import { plan, noticeArgv, chosen, parseRaised } from "./needs-core.ts"
 import { items } from "./board-core.ts"
 import { itemArgs } from "./sessions-core.ts"
 
-const proposal = { id: "proposal:3", kind: "proposal", ticket: 9, repo: "x", text: "P3 start #9", actions: [{ key: "⏎", label: "go", argv: ["babylon", "go", "3"] }, { key: "x", label: "no", argv: ["babylon", "no", "3"] }] }
-const words = { id: "ask:5", kind: "ask", ticket: 7, repo: "x", text: "#7 asks: q", actions: [{ key: "1", label: "a", argv: ["babylon", "answer", "5", "1"] }, { key: "c", label: "in words", argv: null }] }
+const proposal = { id: "proposal:3", tier: null, kind: "proposal", ticket: 9, repo: "x", text: "P3 start #9", actions: [{ key: "⏎", label: "go", argv: ["babylon", "go", "3"] }, { key: "x", label: "no", argv: ["babylon", "no", "3"] }] }
+const words = { id: "ask:5", tier: null, kind: "ask", ticket: 7, repo: "x", text: "#7 asks: q", actions: [{ key: "1", label: "a", argv: ["babylon", "answer", "5", "1"] }, { key: "c", label: "in words", argv: null }] }
 
 test("items keeps what is well formed and drops the rest", () => {
   assert.deepEqual(items([proposal, { id: 4 }, null, { ...words, ticket: "7", actions: [{ label: "x", argv: ["a", 1] }, {}] }]).map((i) => i.id), ["proposal:3", "ask:5"])
@@ -46,6 +46,20 @@ test("the notice carries the item's runnable actions; words and picks stay in ar
   assert.deepEqual(chosen(words, "a0\n"), ["babylon", "answer", "5", "1"])
   assert.equal(chosen(words, "default"), null)
   assert.equal(chosen(words, "a1"), null)
+})
+
+test("only a tier-now item is raised; a later one is not, and one with no tier is", () => {
+  const later = { ...proposal, id: "try:1", kind: "try", tier: "later" }
+  const now = { ...words, tier: "now" }
+  assert.deepEqual(plan(new Set(), [later], false), { raise: [], seen: [], close: [] })
+  assert.deepEqual(plan(new Set(), [later, now, proposal], false).raise.map((i) => i.id), ["ask:5", "proposal:3"])
+  assert.deepEqual(plan(new Set(["try:1"]), [later], false).close, ["try:1"])
+})
+
+test("a now notice is critical; one with no tier keeps the default urgency", () => {
+  const argv = noticeArgv({ ...words, tier: "now" }, 1)
+  assert.deepEqual(argv.slice(argv.indexOf("-u"), argv.indexOf("-u") + 2), ["-u", "critical"])
+  assert.equal(noticeArgv(words, 1).includes("-u"), false)
 })
 
 test("open goes to the item's ticket, or to the inbox when it has none", () => {

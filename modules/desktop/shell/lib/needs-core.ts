@@ -1,8 +1,9 @@
-// The pure half of the desktop's needs-you notices: one notice per item id in board.json's needs_you.
+// The pure half of the desktop's needs-you notices: one notice per item id in board.json's needs_you whose tier is now.
 import type { Item } from "./board-core"
 
-/** New ids are raised unless arena is in front, where they are only marked seen; ids that left are closed. */
-export function plan(raised: ReadonlySet<string>, now: Item[], arenaInFront: boolean) {
+/** An item with tier "later" is never noticed; one with no tier is, as before tiers existed. New ids are raised unless arena is in front, where they are only marked seen; ids that left are closed. */
+export function plan(raised: ReadonlySet<string>, all: Item[], arenaInFront: boolean) {
+  const now = all.filter((i) => i.tier === null || i.tier === "now")
   const ids = new Set(now.map((i) => i.id))
   return {
     raise: arenaInFront ? [] : now.filter((i) => !raised.has(i.id)),
@@ -26,7 +27,7 @@ export const HINT = "x-needs-you"
 export function noticeArgv(i: Item, n: number): string[] {
   const acts = i.actions.filter((a) => a.argv)
   return [
-    "notify-send", "-a", "arena", "-h", `string:${HINT}:${i.id}`, "-A", "default=open",
+    "notify-send", "-a", "arena", ...(i.tier === "now" ? ["-u", "critical"] : []), "-h", `string:${HINT}:${i.id}`, "-A", "default=open",
     ...acts.flatMap((a, k) => ["-A", `a${k}=${a.label}`]),
     `▲ ${n} need you`, i.text,
   ]
