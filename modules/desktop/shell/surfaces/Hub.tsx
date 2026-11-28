@@ -7,8 +7,8 @@ import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
 import Hyprland from "gi://AstalHyprland"
 import { createState } from "ags"
-import { interval } from "ags/time"
-import { query } from "../lib/hyprsock"
+import { timeout } from "ags/time"
+import { queryAsync } from "../lib/hyprsock"
 import { Panel } from "../lib/tui"
 import { NoticeCard, groups, clearAll } from "./Notifications"
 import { VList } from "../lib/vlist"
@@ -86,28 +86,40 @@ const BAR_H = 36
 export function startHotEdge() {
   let since = 0
   let armedFor: string | null = null
-  interval(500, () => {
+  // Hyprland has no pointer-motion event, so the cursor is read: 2/s within NEAR px of a monitor
+  // edge, 1/s elsewhere.
+  const NEAR = 50
+  const step = async (): Promise<number> => {
     let x = 0, y = 0
-    try { [x, y] = query("cursorpos").split(",").map((v) => Number(v.trim())) } catch { return }
+    try { [x, y] = (await queryAsync("cursorpos")).split(",").map((v) => Number(v.trim())) } catch { return 1000 }
+    const mons = Hyprland.get_default().get_monitors()
+    const near = mons.some((m) => {
+      const w = m.width / m.scale, h = m.height / m.scale
+      return x >= m.x - NEAR && x < m.x + w + NEAR && y >= m.y - NEAR && y < m.y + h + NEAR
+        && (x < m.x + NEAR || x >= m.x + w - NEAR || y < m.y + NEAR || y >= m.y + h - NEAR)
+    })
+    const next = near ? 500 : 1000
     // open: nothing here — the hub and the deck close on Esc or a click outside, not on the
     // pointer leaving.
     // spent while open, as after a dwell: closed with the pointer still parked on the edge, it stays closed
-    if (hubWin?.visible || deckVisible()) { since = Date.now() + 1e9; return }
+    if (hubWin?.visible || deckVisible()) { since = Date.now() + 1e9; return next }
     // the right edge only: the deck opens on a click (Andrew, 2026-09-07: no hover for it)
-    const mons = Hyprland.get_default().get_monitors()
     // cursorpos is in layout coordinates, a monitor's size in pixels of its mode
     const mon = mons.find((m) => {
       const w = m.width / m.scale, h = m.height / m.scale
       return x >= m.x + w - 2 && x < m.x + w && y >= m.y + BAR_H && y < m.y + h - BAR_H
     })
     // no hot edge on a monitor showing a film
-    if (!mon || isFullscreen(mon.name)) { since = 0; armedFor = null; return }
-    if (armedFor !== mon.name) { armedFor = mon.name; since = Date.now(); return }
+    if (!mon || isFullscreen(mon.name)) { since = 0; armedFor = null; return next }
+    if (armedFor !== mon.name) { armedFor = mon.name; since = Date.now(); return next }
     if (Date.now() - since >= setting("feel.hotEdgeMs").peek()) {
       since = Date.now() + 1e9   // once per visit
       showHub(app.get_monitors().find((m) => m.connector === mon.name))
     }
-  })
+    return next
+  }
+  const loop = () => { step().then((ms) => timeout(ms, loop)) }
+  loop()
 }
 
 export default function Hub() {

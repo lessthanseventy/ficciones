@@ -162,8 +162,9 @@ hl.config({
 
     render = { direct_scanout = 0 },
 
-    -- $XDG_RUNTIME_DIR/hypr/<sig>/hyprland.log, the only trace a black-screen hang leaves
-    debug = { disable_logs = false },
+    -- Off: every socket query is a logged connection. Set false to get
+    -- $XDG_RUNTIME_DIR/hypr/<sig>/hyprland.log, the only trace a black-screen hang leaves.
+    debug = { disable_logs = true },
 
     -- Never warp the pointer: a focus change (movefocus, the bar's window cells, a new window)
     -- leaves the mouse where the hand left it.

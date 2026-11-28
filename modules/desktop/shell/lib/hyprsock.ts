@@ -19,3 +19,29 @@ export function query(cmd: string): string {
   conn.close(null)
   return s
 }
+
+Gio._promisify(Gio.SocketClient.prototype, "connect_async", "connect_finish")
+Gio._promisify(Gio.OutputStream.prototype, "write_all_async", "write_all_finish")
+Gio._promisify(Gio.InputStream.prototype, "read_bytes_async", "read_bytes_finish")
+
+/** `query` off the main loop: a stalled Hyprland rejects after `ms` instead of freezing the shell. */
+export async function queryAsync(cmd: string, ms = 1500): Promise<string> {
+  const cancel = new Gio.Cancellable()
+  const timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { cancel.cancel(); return GLib.SOURCE_REMOVE })
+  let conn: Gio.SocketConnection | null = null
+  try {
+    conn = (await new Gio.SocketClient().connect_async(new Gio.UnixSocketAddress({ path }), cancel)) as Gio.SocketConnection
+    await conn.get_output_stream().write_all_async(new TextEncoder().encode(cmd), GLib.PRIORITY_DEFAULT, cancel)
+    const inp = conn.get_input_stream()
+    let s = ""
+    for (;;) {
+      const bytes = (await inp.read_bytes_async(4096, GLib.PRIORITY_DEFAULT, cancel)) as GLib.Bytes
+      if (bytes.get_size() === 0) break
+      s += new TextDecoder().decode(bytes.get_data()!)
+    }
+    return s
+  } finally {
+    GLib.source_remove(timer)
+    try { conn?.close(null) } catch { /* already gone */ }
+  }
+}

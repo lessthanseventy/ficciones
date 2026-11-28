@@ -7,7 +7,7 @@
 import { soundPids } from "./sound"
 import { L, dispatch } from "./hyprlua"
 import { interval } from "ags/time"
-import { query } from "./hyprsock"
+import { queryAsync } from "./hyprsock"
 import { glass, setVideoPlaying, glassOpacity } from "./glass"
 
 type Client = { address: string; pid: number; class: string; title: string; mapped: boolean; inhibitingIdle?: boolean; fullscreen: number }
@@ -22,9 +22,16 @@ const termGlass = new Map<string, string>() // address → the opacity last set,
 
 // Which processes are making sound: PipeWire's running output streams (lib/sound) — Mpris
 // said Paused for a streaming site with the audio live, and the video window stayed glass.
-function tick() {
+let busy = false
+async function tick() {
+  if (busy) return
+  busy = true
+  try { await scan() } finally { busy = false }
+}
+
+async function scan() {
   let clients: Client[]
-  try { clients = JSON.parse(query("j/clients")) } catch { return }
+  try { clients = JSON.parse(await queryAsync("j/clients")) } catch { return }
   const pids = soundPids.peek()
   const perPid = new Map<number, number>()
   for (const c of clients) if (c.mapped) perPid.set(c.pid, (perPid.get(c.pid) ?? 0) + 1)
