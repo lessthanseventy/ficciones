@@ -83,5 +83,5 @@ the edit verbs (`rename_identifier`, `edit_clause`) and keeps introspection + ru
    library stays a library; tlon's MCP stays the coworkers' scoped door (Andrew, 2026-09-08:
    "is/should menard be an mcp?").
 
-Ties to `2026-09-08-tlon-shaped-flows.md` (the implement skill's toolbox) and the value-loop plan
+Ties to `archive/2026-09-08-tlon-shaped-flows.md` (the implement skill's toolbox) and the value-loop plan
 (review coworkers read `refs`/`diagnostics`, not raw diffs).

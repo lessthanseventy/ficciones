@@ -1,6 +1,6 @@
 # Piece H — the three experiments (2026-09-18)
 
-Master plan row H (`2026-09-17-ficciones-master-plan.md`), from the field survey's adopt #10
+Master plan row H (`../plans/archive/2026-09-17-ficciones-master-plan.md`), from the field survey's adopt #10
 and #12: evals and audits, not builds. Each section says what was measured, on what, and what
 it decides. Where the corpus is too small to decide, it says so; the eval shape is left in place
 so the question can be re-run when there are threads.

@@ -32,8 +32,8 @@ session that produced them, shared memory injected into every prompt, `@`-mentio
 a tokens · calls · $ footer). This doc is the steal-list for both, the gap-list of the astal shell
 measured against Omarchy's bar, and the pick for what gets built first.
 
-Sources of truth this ranks against: `AGENTS.md` (the mise loop), `2026-09-08-tlon-one-brain-umbrella.md`
-(pieces A–E), `2026-08-27-ai-native-sdlc-workline-design.md` (worklines), `2026-09-02-astal-shell-design.md`,
+Sources of truth this ranks against: `AGENTS.md` (the mise loop), `archive/2026-09-08-tlon-one-brain-umbrella.md`
+(pieces A–E), `archive/2026-08-27-ai-native-sdlc-workline-design.md` (worklines), `2026-09-02-astal-shell-design.md`,
 and the memory note *agent-mission-control-landscape* (six tmux managers already surveyed — this is
 NOT a seventh; Atlas is a different class: a durable record, not a pane manager).
 
