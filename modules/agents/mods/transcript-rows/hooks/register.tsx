@@ -173,7 +173,11 @@ export const register: Register = on => {
       return <Text dimColor>{movesLine(1, e.props.isRunning === true)}</Text>
     }
     const isRowed = ROWED.has(e.props.tool) || menardSaid(e.props) !== null
-    if (!canDraw || e.props.isExpanded || !isRowed || input?.run_in_background === true) return next(e)
+    if (!canDraw || e.props.isExpanded || !isRowed || input?.run_in_background === true) {
+      // Claude Code's own row draws this call's output, so its result must not be blanked
+      ours.delete(e.props.tool_use_id)
+      return next(e)
+    }
     const id = e.props.tool_use_id
     ours.add(id)
     const call = { ...e.props, output: e.props.output ?? replies.get(id) }
@@ -205,7 +209,7 @@ export const register: Register = on => {
       return (
         <Box flexDirection="column">
           <Text dimColor>{movesLine(calls.length, e.props.isActive === true)}</Text>
-          {failed.slice(0, MAX_GROUP_LINES).map(({ call, id }) => callRow($, e, opened, id, call, turnLine(call, true), took(durations.get(id))))}
+          {failed.map(({ call, id }) => callRow($, e, opened, id, call, turnLine(call, true), took(durations.get(id))))}
         </Box>
       )
     }
