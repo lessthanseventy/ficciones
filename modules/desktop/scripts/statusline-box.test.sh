@@ -88,6 +88,7 @@ grep -q '…' <<<"$tiny" || fail "an overlong segment was not cut with …"
 
 # an orchestrator's session is one line of icons and numbers, nothing of a box or the fable share
 used='{"session_id":"s2","model":{"display_name":"Opus 5.5"},"effort":{"level":"medium"},"context_window":{"used_percentage":12,"current_usage":{"input_tokens":200000}},"rate_limits":{"seven_day":{"used_percentage":52,"resets_at":'$(($(date +%s) + 2 * 86400 + 18 * 3600 + 600))'}}}'
+: >"$tmp/tmux.log"
 for name in orchestrator orchestrator-arena; do
 	one=$(INPUT=$used render TMUX_PANE=%1 STUB_WIDTH=45 STUB_SESSION=$name)
 	[ "$(printf '%s\n' "$one" | wc -l)" = 1 ] || fail "$name is not one line"
