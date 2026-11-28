@@ -15,5 +15,5 @@ is **generated from it** by `mise run manual:gen` and checked by `mise run manua
 | [update.md](update.md) | how a change reaches the running machine | hand |
 | [bring-up.md](bring-up.md) | what a new machine needs by hand, in order | hand |
 
-Where to look when a page here is not enough: `docs/plans/2026-09-17-ficciones-master-plan.md`
-(the plan), `AGENTS.md` (the loop), `modules/*/AGENTS.md` (per module).
+Where to look when a page here is not enough: `docs/what-it-is.md`
+(the design), `AGENTS.md` (the loop), `modules/*/AGENTS.md` (per module).

@@ -162,5 +162,4 @@ the agents' zsh. Each repo adds its own law in `AGENTS.md`; this one's is at the
 
 - `AGENTS.md`: the boundaries for a session at the repo root, and the loop.
 - `docs/manual/README.md`: the operator's manual.
-- `docs/plans/2026-08-14-machine-v2-and-funes-design.md`: the machine-level design and the
-  decisions behind it; `docs/plans/2026-09-17-ficciones-master-plan.md`: the plan.
+- `docs/what-it-is.md`: what the machine is, how its four repos fit and what passes between them.

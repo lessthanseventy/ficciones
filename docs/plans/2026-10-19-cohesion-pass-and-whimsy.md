@@ -126,7 +126,7 @@ else. Gate: `mise run manual:check` in both repos and a reviewer reading the dif
 - `ficciones/docs/plans/2026-10-08-shell-settings-plan.md`: hack scale is a setting now (A6 fixes the
   rest).
 - `ficciones/docs/plans/2026-09-07-deck-design.md`: "Not done: Tab cycling, keyboard on the log" — done.
-- `ficciones/docs/plans/2026-09-17-ficciones-master-plan.md`: already marked superseded; add that the
+- `ficciones/docs/plans/archive/2026-09-17-ficciones-master-plan.md`: already marked superseded; add that the
   console is retired (2026-10-05) so §2's table is read as history.
 
 ## 6 · Lane E — whimsy that is not already a ticket

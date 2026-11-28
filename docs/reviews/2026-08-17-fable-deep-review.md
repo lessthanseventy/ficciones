@@ -113,7 +113,7 @@ are runtime-writable by their plugins, so no store symlinks):
    orphan), a file_crash_issue integration test (would have caught the headline shape bug).
 10. Knob pass: `@tick_ms`/`@probe_ms`/coalesce, `@repo` hardcode in Profiles, Health panel
     thresholds (disk/mem 90, load 4.0), panel caps (30/10/5), `4040` literal.
-11. Workstream C build-out (design: `docs/plans/2026-08-17-coworker-surfaces-design.md`):
+11. Workstream C build-out (design: `docs/plans/archive/2026-08-17-coworker-surfaces-design.md`):
     Sessions coworkers through profiles ("project" profile), a `harness` dimension
     (claude-code coworkers), a Support Desk space, the Comms wake affordance, settings-panel
     growth (thinking level, per-space profile picker), and a "respawn coworker now" verb after

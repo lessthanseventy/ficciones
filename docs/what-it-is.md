@@ -27,3 +27,17 @@ agents.
 
 It grew from tlon, which is being archived: arena took tlon's good parts, and babylon was pulled out
 of arena.
+
+## What passes between them
+
+Each is written by one repo and read by another; none carries a version yet, so a change on one side
+is only caught by hand (babylon ticket #1607 tracks that).
+
+| Contract | Writer | Readers |
+|---|---|---|
+| `$XDG_RUNTIME_DIR/babylon/board.json` | babylon | arena, the shell, babylon's hooks |
+| `$XDG_RUNTIME_DIR/sessions/<id>.json` (and `.meter`, `.nudged`, `.checkpoint`, `.lock`) | arena's hooks, ficciones' statusline, babylon | the shell, babylon, the `brief` and `goal` skills |
+| tmux pane options `@arena_*`, `@babylon_named` | arena, babylon, the statusline | arena, babylon |
+| `~/.config/ficciones/theme/palette.sh` | ficciones' theme | arena, the statusline |
+| `arena` and `babylon` CLIs | arena, babylon | the shell, arena, hooks |
+| menard's `run` reply | menard | babylon's pipeline |
