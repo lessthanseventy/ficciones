@@ -9,5 +9,5 @@ description = "runner-vm: stop the runner VM and delete its disk, console log an
 run = "scripts/runner-vm.sh down"
 
 ["runner-vm:ssh"]
-description = "runner-vm: ssh into the runner VM (runner.local), or run a command there: mise run runner-vm:ssh -- epmd -names"
+description = "runner-vm: ssh into the runner VM (runner.local), or run a command there: mise run runner-vm:ssh -- ss -ltn"
 run = "scripts/runner-vm.sh ssh"

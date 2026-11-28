@@ -17,20 +17,13 @@
     graphics = false;
     # The disk lives where runner-vm.sh points NIX_DISK_IMAGE, and `down` deletes it.
     # User-mode networking: the guest has outbound access and the host reaches it only through
-    # these loopback forwards, which is the "private net" of the stand-in. epmd is 24369 on the
-    # host (its own epmd holds 4369): ERL_EPMD_PORT=24369 there.
+    # these loopback forwards, which is the "private net" of the stand-in.
     forwardPorts = [
       {
         from = "host";
         host.address = "127.0.0.1";
         host.port = 2222;
         guest.port = 22;
-      }
-      {
-        from = "host";
-        host.address = "127.0.0.1";
-        host.port = 24369;
-        guest.port = 4369;
       }
       {
         from = "host";
@@ -62,19 +55,15 @@
   };
   security.sudo.wheelNeedsPassword = false;
 
-  # Erlang distribution: epmd plus one fixed port, reachable on the private net only.
-  services.epmd.enable = true;
+  # Erlang distribution: one fixed port, no epmd; the node listens on the guest's address only.
   networking.firewall.allowedTCPPorts = [
     22
-    4369
     9100
   ];
 
   # babylon's runner node. The cookie is the host's, handed over in the hostkeys share.
   systemd.services.babylon-runner = {
     wantedBy = [ "multi-user.target" ];
-    after = [ "epmd.service" ];
-    requires = [ "epmd.service" ];
     unitConfig.RequiresMountsFor = "/mnt/hostkeys";
     path = [
       pkgs.beamPackages.erlang
@@ -86,7 +75,7 @@
       WorkingDirectory = "/home/runner";
       Restart = "always";
       ExecStartPre = "+${pkgs.coreutils}/bin/install -m 400 -o runner -g users /mnt/hostkeys/runner.cookie /home/runner/.erlang.cookie";
-      ExecStart = ''${pkgs.beamPackages.elixir}/bin/elixir --sname runner --erl "-kernel inet_dist_listen_min 9100 inet_dist_listen_max 9100" --no-halt -e ""'';
+      ExecStart = ''${pkgs.beamPackages.elixir}/bin/elixir --sname runner --erl "-start_epmd false -erl_epmd_port 9100 -kernel inet_dist_use_interface {10,0,2,15}" --no-halt -e ""'';
     };
   };
 

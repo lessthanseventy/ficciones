@@ -107,7 +107,7 @@ Every verb is `mise run <name>`; the same loop for the human and the agents (AGE
 | verb | does |
 |---|---|
 | `runner-vm:down` | runner-vm: stop the runner VM and delete its disk, console log and key share |
-| `runner-vm:ssh` | runner-vm: ssh into the runner VM (runner.local), or run a command there: mise run runner-vm:ssh -- epmd -names |
+| `runner-vm:ssh` | runner-vm: ssh into the runner VM (runner.local), or run a command there: mise run runner-vm:ssh -- ss -ltn |
 | `runner-vm:up` | runner-vm: build and start the throwaway runner VM (headless, 4 E-cores, 6 GB, ssh at runner.local); on demand only — it adds load to this machine |
 
 ## shell
