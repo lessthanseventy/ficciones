@@ -30,11 +30,12 @@ A review of a design or a UI change checks it against them.
    one that changes mode (and the Alt chords, until they retire).
 4. **Look, open, go: one ladder.** Hovering or resting on a thing shows a *peek*: small, live,
    read-only. Opening it (`space`, or a click on what is picked) shows a *modal*, where the thing
-   is shown whole with its actions. *Going* (`⏎`) goes there for real.
+   is shown whole with its actions. *Going* (`⏎`) goes there for real. On the desktop bar a click
+   opens and hover only swaps between open cards.
 5. **Looking never moves anything.** Peeks, modals and hover draw over the screen. No cell outside
    them changes, and the view behind them is as it was when they close.
-6. **One way to mark a selection.** Hover is not marked, focus is the turning gradient, and the
-   pick is the accent box. They look the same everywhere
+6. **One way to mark a selection.** Hover is a lighter ground, never the accent
+   box; focus is the turning gradient, and the pick is the accent box. They look the same everywhere
    ([board design](~/projects/arena/docs/board-design.md#hover-focus-and-pick-one-system)).
 7. **Anything clickable is also a command.** `arena show`, `arena board`, `arena gate`,
    `babylon …`: anything a click can do, a script, a hotkey or a Claude can do too.
@@ -84,5 +85,5 @@ A review of a design or a UI change checks it against them.
       already picked.
     - Every section, tab and pane focuses on a click.
     - Every key in a foot bar is a clickable button.
-    - Hover shows the peek (rule 4) wherever a peek exists, and a row's hover lights it (rule 6),
-      unmarked but visible as a lighter ground.
+    - Hover shows the peek (rule 4) wherever a peek exists, and a row's hover lights it with a
+      lighter ground (rule 6).
