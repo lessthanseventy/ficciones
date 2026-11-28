@@ -1,11 +1,5 @@
-# The Hyprland stack. home-manager places symlinks that point back at these files in the
-# working tree, so `hyprctl reload` picks up an edit immediately — a keybind tweak must not
-# cost a home:switch while this config is still being tuned: the real file, not a store snapshot.
-#
-# The price of that: the live compositor reads a file GIT owns, so a checkout is a desktop
-# change. A commit without this directory leaves ~/.config/hypr/hyprland.lua dangling, and
-# Hyprland answers a missing config by loading built-in defaults — silently, no error. Hence
-# the git hooks below, and hence this module belongs on every branch, not on a feature branch.
+# The Hyprland stack. Its config files are store files: an edit reaches the compositor at
+# home:switch, which reloads Hyprland when they changed (modules/switch-reload.sh).
 #
 # Individual files, never the `hypr/` directory: leftovers (caelestia's scheme/, hyprpaper.conf)
 # still sit there as real files, and linking the directory would push them into the tree.
