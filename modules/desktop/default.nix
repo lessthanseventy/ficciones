@@ -100,6 +100,14 @@ let
       ln -sf Discord $out/bin/discord
     '';
   };
+  # The browser is pacman's. Its RDD (media decoder) process opens /dev/nvidia* through glvnd's
+  # NVIDIA EGL vendor and keeps the dGPU awake while video plays; Mesa as the only vendor and
+  # the iHD driver put VA-API decode on the Intel GPU. Ahead of /usr/bin on PATH.
+  floorpIntel = pkgs.writeShellScriptBin "floorp" ''
+    export LIBVA_DRIVER_NAME=iHD
+    export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+    exec /usr/bin/floorp "$@"
+  '';
   linkTo = rel: { source = ./hypr + "/${rel}"; };
   # Unity Hub's sandbox has its own /usr, so its xdg-open finds no host browser and sign-in opens
   # nothing; through the portal the link is opened outside
@@ -263,6 +271,7 @@ in
       # user-level tools moved off pacman (2026-09-07 survey): the flake owns what the next box
       # needs; pacman keeps the kernel and drivers
       xssHost
+      floorpIntel
       fastfetch
       fd
       lazygit
