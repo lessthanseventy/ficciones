@@ -123,7 +123,7 @@ in
           fi
           f="$HOME/.claude/settings.json"
           if [ -f "$f" ]; then
-            tmp=$(mktemp)
+            tmp=$(mktemp "$f.XXXXXX")
             # the Mac's own plugin dirs stay; only the mods' store paths are swapped in
             if ${pkgs.jq}/bin/jq --arg pane "${../agents/mods/changes-pane}" --arg review "${../agents/mods/review-pane}" --arg rows "${../agents/mods/transcript-rows}" --arg image "${../agents/mods/inline-image}" '.theme = "custom:ficciones"
                  | .statusLine = {type: "command", command: "~/.claude/statusline-box.sh"}
@@ -140,7 +140,7 @@ in
           # the built-in diff sidebar opens on an edit otherwise and leaves the changes pane no columns
           state="$HOME/.claude.json"
           if [ -f "$state" ]; then
-            tmp=$(mktemp)
+            tmp=$(mktemp "$state.XXXXXX")
             if ${pkgs.jq}/bin/jq '.diffSidebarOpen = false' "$state" > "$tmp"; then
               run chmod 600 "$tmp"
               run mv -f "$tmp" "$state"
