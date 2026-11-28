@@ -39,9 +39,12 @@ in
       exec "$bin" "$@"
     '')
     # The service's PATH is the profile's bin and the system's, never ~/.local/bin, and its lint step
-    # runs `menard run credo`.
+    # runs `menard run credo` and `mix format --check-formatted`.
     (pkgs.writeShellScriptBin "menard" ''
       exec ${home}/.local/bin/menard "$@"
+    '')
+    (pkgs.writeShellScriptBin "mix" ''
+      exec ${home}/.local/share/mise/shims/mix "$@"
     '')
   ];
 
