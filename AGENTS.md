@@ -25,8 +25,9 @@ a task in `tasks/<group>.toml` (mise.toml includes them)** — never a prose ins
 
 ### Run once, read the log — never re-run to see more
 
-When you run a command whose output you'll inspect — a test suite, a build, a `scratchpad`
-script — run it through **`mise run cap -- <cmd>`**. It runs the command
+Tests, the gate and compiles of Elixir and Zig go through `menard run test|check|compile`, which
+answers once with every failure. Any other command whose output you'll inspect — `nix`, a mise
+task, a `scratchpad` script — goes through **`mise run cap -- <cmd>`**. It runs the command
 **once**, captures all output to a log under `.logs/`, and prints a lean summary: the exit code,
 a test/build-summary line, failure lines on a non-zero exit, and a short tail — plus the exact
 `tail`/`grep` to read more **from the saved log**. It runs in the directory you call it from; in
