@@ -1,4 +1,4 @@
-// The pure half of the desktop's needs-you notices: one notice per item id in board.json's needs_you whose tier is now.
+// The pure half of the desktop's needs-you notices: one notice per item id in shell.json's needs_you whose tier is now.
 import type { Item } from "./board-core"
 
 /** An item of any tier but "now" (later, system) is never noticed; one with no tier is, as before tiers existed. New ids are raised unless arena is in front, where they are only marked seen; ids that left are closed. */

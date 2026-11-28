@@ -1,5 +1,5 @@
-// babylon's board ($XDG_RUNTIME_DIR/babylon/board.json, rewritten within a second of a change),
-// read again whenever the file changes.
+// babylon's shell view ($XDG_RUNTIME_DIR/babylon/shell.json: open asks, auto, hold, orchestrator,
+// needs_you), read again whenever the file changes.
 import { createComputed, createState } from "ags"
 import Gio from "gi://Gio?version=2.0"
 import GLib from "gi://GLib?version=2.0"
@@ -7,12 +7,12 @@ import { parse, asking, type Board } from "./board-core"
 import { sessions } from "./sessions"
 import { waiting } from "./sessions-core"
 
-const FILE = `${GLib.get_user_runtime_dir()}/babylon/board.json`
+const FILE = `${GLib.get_user_runtime_dir()}/babylon/shell.json`
 
 export const [board, setBoard] = createState<Board | null>(null)
 
-// The file is over a megabyte and parsed on the main thread, so a change event that leaves it as
-// it was (one write raises several) costs a stat, not a parse.
+// Parsed on the main thread, so a change event that leaves the file as it was (one write raises
+// several) costs a stat, not a parse.
 let seen = ""
 function refresh() {
   try {
