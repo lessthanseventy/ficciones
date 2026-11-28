@@ -18,6 +18,8 @@ import { deckVisible } from "./Deck"
 import { armClickaway, closeAny, disarmClickaway, clickawayField } from "./Clickaway"
 import { setting } from "../lib/settings"
 import { closeKeys } from "../lib/keys"
+import { MACHINE_ACTIONS } from "../lib/machine-core"
+import { runMachine, running, output } from "../lib/machine"
 
 
 // The history is a virtualised list (lib/vlist): only the cards on screen exist as widgets,
@@ -154,6 +156,30 @@ export default function Hub() {
       />
       <box cssClasses={["sheet", "right"]} orientation={Gtk.Orientation.VERTICAL} widthRequest={420} hexpand={false} halign={Gtk.Align.END}>
         <Panel title={"\u{f009a}  NOTIFICATIONS"} cssClasses={["card", "card-notices"]}><History /></Panel>
+        <Panel title={"\u{f0493}  MACHINE"} cssClasses={["card", "card-machine"]} spacing={2}>
+          {MACHINE_ACTIONS.map((a) => (
+            <button
+              cssClasses={running((r) => ["toggle", ...(r.has(a.id) ? ["chip"] : [])])}
+              sensitive={running((r) => !r.has(a.id))}
+              tooltipText={a.does}
+              onClicked={() => void runMachine(a.id)}
+            >
+              <box spacing={8}>
+                <label label={running((r) => (r.has(a.id) ? "…" : "▸"))} />
+                <label label={a.label} xalign={0} hexpand />
+                <label cssClasses={["dim", "sm"]} label={a.does.split(";")[0]} />
+              </box>
+            </button>
+          ))}
+          <label
+            cssClasses={output((o) => ["sm", o.ok === false ? "crit" : "dim"])}
+            label={output((o) => o.lines.join("\n"))}
+            visible={output((o) => o.lines.length > 0)}
+            xalign={0}
+            wrap
+            maxWidthChars={48}
+          />
+        </Panel>
         <box vexpand />
         {/* the quick five, pinned to the bottom; the full set is the dashboard's */}
         <Panel title={"\u{f0493}  TOGGLES"} cssClasses={["card", "card-toggles"]}><Toggles perRow={5} only={["wifi", "bt", "dnd", "awake", "night"]} /></Panel>
