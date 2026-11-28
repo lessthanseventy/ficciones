@@ -68,7 +68,7 @@ def words(a):
         return {"ws": "", "to_ws": "window to ", "follow_ws": "follow the window to "}[f] + WS[x]
     e = re.match(r'exec\((.*)\)$', a)
     if not e: return WORDS.get(a)
-    cmd = re.sub(r'^shell \.\. "/', "shell/", e.group(1).strip()).strip('"')
+    cmd = re.sub(r'^home \.\. "/\.nix-profile/bin/', "", re.sub(r'^shell \.\. "/', "shell/", e.group(1).strip())).strip('"')
     return WORDS.get(re.sub(r"^(astal-shell|shell/shell-req\.sh) ", "", cmd))
 rows = []
 for line in src:

@@ -28,7 +28,7 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 
 hl.env("TERMINAL", "ghostty")
-hl.env("BROWSER", "floorp")
+hl.env("BROWSER", home .. "/.nix-profile/bin/floorp")
 hl.env("ZDOTDIR", home)
 hl.env("GHOSTTY_ZSH_ZDOTDIR", home)
 
@@ -490,7 +490,7 @@ bind(M .. " + Return", exec("ghostty"))
 bind(M .. " + CTRL + Return", exec("ghostty --title=arena --class=com.ghostty.arena -e arena")) -- tmux sessions as a strip
 bind(M .. " + SHIFT + Return", exec(shell .. "/arena-needs-you.sh")) -- arena forward, on what needs you
 bind(M .. " + E", exec("strata"))
-bind(M .. " + W", exec("floorp"))
+bind(M .. " + W", exec(home .. "/.nix-profile/bin/floorp"))
 bind(M .. " + X", exec("kate"))
 bind("CTRL + " .. M .. " + V", exec("pavucontrol"))
 bind("CTRL + SHIFT + Escape", exec("ghostty -e btop"))
