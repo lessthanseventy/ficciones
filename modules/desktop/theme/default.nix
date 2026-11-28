@@ -360,7 +360,7 @@ in
           run rm -f "$HOME/.claude/themes/uqbar.json" "$HOME/.claude/themes/zahir.json"
           cfg="$HOME/.claude/settings.json"
           if [ -f "$cfg" ]; then
-            tmp=$(mktemp)
+            tmp=$(mktemp "$cfg.XXXXXX")
             if ${pkgs.jq}/bin/jq '.theme = "custom:ficciones"' "$cfg" > "$tmp"; then
               run mv -f "$tmp" "$cfg"
             else

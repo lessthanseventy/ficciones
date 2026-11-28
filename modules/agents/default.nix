@@ -152,7 +152,7 @@ in
       PATH=/usr/bin:/nix/var/nix/profiles/default/bin:$PATH sh ${./plugin-snapshot.sh} root "mod-$(basename "$mod")" "$mod" || true
     done
     if [ -f "$cfg" ]; then
-      tmp=$(mktemp)
+      tmp=$(mktemp "$cfg.XXXXXX")
       if ${pkgs.jq}/bin/jq '.env.ZDOTDIR = (env.HOME + "/.claude/zsh")
          | .env.CLAUDE_CODE_PLUGIN_DIRS = ((.env.CLAUDE_CODE_PLUGIN_DIRS // "") | split(":")
              | map(select(. != "" and (endswith("-changes-pane") or endswith("-review-pane") or endswith("-transcript-rows") or endswith("-inline-image") or endswith("-next-step") | not)))
@@ -168,7 +168,7 @@ in
     fi
     state="$HOME/.claude.json"
     if [ -f "$state" ]; then
-      tmp=$(mktemp)
+      tmp=$(mktemp "$state.XXXXXX")
       if ${pkgs.jq}/bin/jq '.diffSidebarOpen = false' "$state" > "$tmp"; then
         run chmod 600 "$tmp"
         run mv -f "$tmp" "$state"

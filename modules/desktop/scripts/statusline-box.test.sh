@@ -105,6 +105,11 @@ grep -q '@arena_claude_ctx' "$tmp/tmux.log" || fail "arena's ctx option is not s
 sized=$(INPUT=$used render TMUX_PANE=%1 STUB_WIDTH=45 STUB_SESSION=orchestrator-arena STUB_ARGS='claude --model x --settings {"autoCompactWindow":633000} hi')
 grep -qF -- '󰧑 33%' <<<"$sized" || fail "ctx is not of the started window: $sized"
 
+# a 200k model under a 633k budget compacts at 167k: 100k used is 60%
+small='{"session_id":"s3","model":{"display_name":"Opus 5.5"},"effort":{"level":"medium"},"context_window":{"used_percentage":50,"context_window_size":200000,"current_usage":{"input_tokens":100000}}}'
+capped=$(INPUT=$small render TMUX_PANE=%1 STUB_WIDTH=45 STUB_SESSION=orchestrator-arena STUB_ARGS='claude --settings {"autoCompactWindow":633000} hi')
+grep -qF -- '󰧑 60%' <<<"$capped" || fail "ctx ignores the model's own window: $capped"
+
 # a cell the status does not carry is not drawn
 bare=$(INPUT='{"model":{"display_name":"Sonnet 5.5"},"effort":{"level":"low"}}' render TMUX_PANE=%1 STUB_WIDTH=45 STUB_SESSION=orchestrator)
 [ "$bare" = '✱ Sonnet 5.5  ◆ low' ] || fail "absent cells are not left out: $bare"

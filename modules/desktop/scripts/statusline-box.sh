@@ -61,11 +61,12 @@ started_with() {
 }
 window=$(started_with)
 [ -n "$window" ] || window=$(jq -r '.autoCompactWindow // empty' "$HOME/.claude/settings.json" 2>/dev/null)
-cap=$(jq -n --arg w "$window" '$w | tonumber? | . - 33000' 2>/dev/null)
-used=$(printf '%s' "$input" | jq -r --argjson cap "${cap:-null}" '
+# a model whose window is smaller than the budget compacts at its own window less the margin
+used=$(printf '%s' "$input" | jq -r --arg w "$window" '
   .context_window as $c | ($c.current_usage // {}) as $u
   | (($u.input_tokens // 0) + ($u.cache_creation_input_tokens // 0) + ($u.cache_read_input_tokens // 0)) as $t
-  | if ($cap | type) == "number" and $t > 0 then $t * 100 / $cap else ($c.used_percentage // empty) end' 2>/dev/null)
+  | ((($w | tonumber?) // null) as $win | if $win then ([$win, $c.context_window_size] | map(select(. != null)) | min) - 33000 else null end) as $cap
+  | if $cap and $t > 0 then $t * 100 / $cap else ($c.used_percentage // empty) end' 2>/dev/null)
 if [ -n "$used" ] && [ "${#L[@]}" -ge 2 ]; then
 	used=$(printf '%.0f' "$used")
 	L[1]=$(printf '%s' "${L[1]}" | sed -E "s/(ctx[^%]*[^0-9])[0-9]+%/\1${used}%/")
@@ -116,8 +117,8 @@ if [ -z "$(find "$usage" -mmin -5 2>/dev/null)" ]; then
 	touch "$usage"
 	(
 		tok=$(jq -r '.claudeAiOauth.accessToken // empty' "$HOME/.claude/.credentials.json" 2>/dev/null)
-		[ -n "$tok" ] && curl -sf -m 5 https://api.anthropic.com/api/oauth/usage \
-			-H "Authorization: Bearer $tok" -H 'anthropic-beta: oauth-2025-04-20' -o "$usage.new" &&
+		[ -n "$tok" ] && printf 'Authorization: Bearer %s\n' "$tok" | curl -sf -m 5 https://api.anthropic.com/api/oauth/usage \
+			-H @- -H 'anthropic-beta: oauth-2025-04-20' -o "$usage.new" &&
 			mv -f "$usage.new" "$usage"
 	) </dev/null >/dev/null 2>&1 &
 fi
