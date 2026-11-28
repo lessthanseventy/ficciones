@@ -17,7 +17,8 @@ const readGamma = async () => {
   try { setGamma(Math.max(0.3, Math.min(1, Number((await execAsync(["hyprctl", "hyprsunset", "gamma"])).trim()) / 100))) } catch { setGamma(1) }
 }
 void readGamma()
-interval(3000, () => void readGamma())
+// the backlight reads its own property; hyprsunset is asked only while it is the backend
+interval(3000, () => { if (usingGamma()) void readGamma() })
 const back = dev ? createBinding(dev, "brightness")((x) => (Number.isFinite(x) && x >= 0 ? x : 0)) : null
 export const brightness: Accessor<number> = createComputed(() => (external() || !back ? gamma() : back()))
 export const usingGamma = () => external.peek() || !dev

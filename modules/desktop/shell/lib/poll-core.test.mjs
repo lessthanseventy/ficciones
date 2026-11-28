@@ -8,6 +8,20 @@ test("a read that works passes through, sync or async", async () => {
   assert.equal(await kept(async (p) => p + 1)(1), 2)
 })
 
+test("equal plain data keeps the previous reference, so readers are not notified", async () => {
+  const prev = { a: [1, 2] }
+  assert.equal(kept(() => ({ a: [1, 2] }))(prev), prev)
+  assert.equal(await kept(async () => ({ a: [1, 2] }))(prev), prev)
+  const next = { a: [1, 3] }
+  assert.equal(kept(() => next)(prev), next)
+})
+
+test("a Set is never taken for equal", () => {
+  const prev = new Set([1])
+  const next = new Set([2])
+  assert.equal(kept(() => next)(prev), next)
+})
+
 test("a throw or a rejection is logged and the value stays", async () => {
   const log = mock.method(console, "error", () => {})
   assert.equal(kept(() => { throw new Error("x") })(7), 7)
