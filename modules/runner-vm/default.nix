@@ -64,6 +64,9 @@
   # babylon's runner node. The cookie is the host's, handed over in the hostkeys share.
   systemd.services.babylon-runner = {
     wantedBy = [ "multi-user.target" ];
+    # It binds 10.0.2.15 only, so it cannot start before DHCP has given the guest that address.
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
     unitConfig.RequiresMountsFor = "/mnt/hostkeys";
     path = [
       pkgs.beamPackages.erlang
