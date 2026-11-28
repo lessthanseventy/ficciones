@@ -12,7 +12,7 @@ design and every decision behind it.
 The human and any agent drive this repo through the **same mise tasks** (`mise tasks` lists them) — one
 control loop, not two, and no second way to run anything:
 
-- `mise run check` — the green-before-commit gate: every `check:*` task, the manual's drift check and the flake (its `depends` in `tasks/repo.toml` is the list).
+- `mise run check` — the repo's gate, which babylon runs once at `submit_ticket`: every `check:*` task, the manual's drift check and the flake (its `depends` in `tasks/repo.toml` is the list). While working, run only the tests of what you changed; do not run it yourself.
 - `mise run flake:check` — the machine-level Nix gate.
 - `mise run home:switch` — install/update this machine into the user profile via home-manager.
 - `mise run machine:update` — apply the checkout to the live machine: home:switch, then restart the shell (the one update verb).
@@ -137,7 +137,7 @@ The Project's design rules: `docs/principles.md` — every design and build in t
 
 ## Verify
 
-`mise run check` is the gate: every `check:*` task, the manual's drift check and `flake:check` (Nix).
+`submit_ticket` is the gate: babylon runs `mise run check` once — every `check:*` task, the manual's drift check and `flake:check` (Nix) — then lands the ticket. Run the tests of what you changed while working.
 The pre-commit hook also refuses a commit that touches the manual's sources while the manual drifts.
 `mise run check:names` (first in it) checks that every mise task a guide, script or `flake.nix` names
 exists — a rename that
