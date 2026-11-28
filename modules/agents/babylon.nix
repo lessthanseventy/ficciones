@@ -38,6 +38,11 @@ in
       [ -x "$bin" ] || bin=${arenaRepo}/zig-out/bin/arena
       exec "$bin" "$@"
     '')
+    # The service's PATH is the profile's bin and the system's, never ~/.local/bin, and its lint step
+    # runs `menard run credo`.
+    (pkgs.writeShellScriptBin "menard" ''
+      exec ${home}/.local/bin/menard "$@"
+    '')
   ];
 
   # After reloadSystemd, which stops a unit the new generation no longer links: install then starts
