@@ -18,6 +18,11 @@ up)
 	fi
 	vm="$(nix build --no-link --print-out-paths "$root#nixosConfigurations.runner.config.system.build.vm")"
 	mkdir -p "$state" "$keys"
+	# $keys is a fixed /tmp path and the cookie goes there: refuse a dir another user made.
+	[ -O "$keys" ] || {
+		echo "runner-vm: $keys is not yours; remove it" >&2
+		exit 1
+	}
 	cat ~/.ssh/id_ed25519.pub >"$keys/authorized_keys"
 	cookie=~/.config/babylon/runner.cookie
 	if [ ! -f "$cookie" ]; then

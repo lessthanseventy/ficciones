@@ -39,7 +39,7 @@
         guest.port = 9100;
       }
     ];
-    # The host's public keys arrive as a share at boot, so no key sits in the repo.
+    # The host's public keys and runner cookie arrive as a share at boot, so neither sits in the repo.
     sharedDirectories.hostkeys = {
       source = "/tmp/runner-vm-keys";
       target = "/mnt/hostkeys";
