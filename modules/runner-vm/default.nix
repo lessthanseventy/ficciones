@@ -70,6 +70,26 @@
     9100
   ];
 
+  # babylon's runner node. The cookie is the host's, handed over in the hostkeys share.
+  systemd.services.babylon-runner = {
+    wantedBy = [ "multi-user.target" ];
+    after = [ "epmd.service" ];
+    requires = [ "epmd.service" ];
+    unitConfig.RequiresMountsFor = "/mnt/hostkeys";
+    path = [
+      pkgs.beamPackages.erlang
+      pkgs.beamPackages.elixir
+    ];
+    environment.HOME = "/home/runner";
+    serviceConfig = {
+      User = "runner";
+      WorkingDirectory = "/home/runner";
+      Restart = "always";
+      ExecStartPre = "+${pkgs.coreutils}/bin/install -m 400 -o runner -g users /mnt/hostkeys/runner.cookie /home/runner/.erlang.cookie";
+      ExecStart = ''${pkgs.beamPackages.elixir}/bin/elixir --sname runner --erl "-kernel inet_dist_listen_min 9100 inet_dist_listen_max 9100" --no-halt -e ""'';
+    };
+  };
+
   programs.nix-ld.enable = true;
 
   environment.systemPackages = with pkgs; [

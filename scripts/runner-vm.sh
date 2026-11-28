@@ -19,6 +19,12 @@ up)
 	vm="$(nix build --no-link --print-out-paths "$root#nixosConfigurations.runner.config.system.build.vm")"
 	mkdir -p "$state" "$keys"
 	cat ~/.ssh/id_ed25519.pub >"$keys/authorized_keys"
+	cookie=~/.config/babylon/runner.cookie
+	if [ ! -f "$cookie" ]; then
+		mkdir -p "$(dirname "$cookie")"
+		(umask 077 && head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$cookie")
+	fi
+	cp "$cookie" "$keys/runner.cookie"
 	e_cores="$(cat /sys/devices/cpu_atom/cpus 2>/dev/null || true)"
 	pin=()
 	[ -z "$e_cores" ] || pin=(taskset -c "$e_cores")
