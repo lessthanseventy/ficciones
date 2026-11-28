@@ -15,13 +15,26 @@ printf '%s\n' '${esc}[0m${esc}[48;2;13;13;13m${esc}[38;2;185;138;255m ~/projects
 printf '%s\n' '${esc}[0m${esc}[48;2;13;13;13m${esc}[38;2;51;255;0m ◔ 12% ${esc}[0m${esc}[48;2;13;13;13m${esc}[38;2;51;255;0m ◱ 30% ${esc}[0m${esc}[48;2;13;13;13m${esc}[38;2;51;255;0m ◑ 41% ${esc}[0m${esc}[38;2;13;13;13m${esc}[0m'
 EOF
 # shellcheck disable=SC2016
-printf '#!/usr/bin/env bash\ncase "$1" in display) echo "$STUB_WIDTH" ;; esac\n' >"$tmp/bin/tmux"
-chmod +x "$tmp/cpl" "$tmp/bin/tmux"
+cat >"$tmp/bin/tmux" <<'EOF2'
+#!/usr/bin/env bash
+case "$1" in
+display) case "$*" in *session_name*) echo "${STUB_SESSION:-work}" ;; *) echo "$STUB_WIDTH" ;; esac ;;
+set) echo "$*" >>"$STUB_LOG" ;;
+esac
+EOF2
+# the process the statusline runs under: no window of its own, or the one in STUB_ARGS
+cat >"$tmp/bin/ps" <<'EOF2'
+#!/usr/bin/env bash
+case "$2" in ppid=) echo 4242 ;; args=) echo "${STUB_ARGS:-}" ;; esac
+EOF2
+chmod +x "$tmp/cpl" "$tmp/bin/tmux" "$tmp/bin/ps"
+mkdir -p "$tmp/run/sessions"
 echo '{"limits":[{"kind":"weekly_scoped","scope":{"model":{"display_name":"Fable"}},"percent":7}]}' >"$tmp/run/claude-usage.json"
 
+boxed='{"session_id":"s1","model":{"display_name":"Opus 5.5"},"effort":{"level":"medium"},"context_window":{"used_percentage":12}}'
 render() {
-	echo '{"effort":{"level":"medium"},"context_window":{"used_percentage":12}}' |
-		env -i PATH="$tmp/bin:$PATH" HOME="$tmp/home" XDG_RUNTIME_DIR="$tmp/run" XDG_CONFIG_HOME="$tmp/cfg" \
+	printf '%s\n' "${INPUT:-$boxed}" |
+		env -i PATH="$tmp/bin:$PATH" HOME="$tmp/home" XDG_RUNTIME_DIR="$tmp/run" XDG_CONFIG_HOME="$tmp/cfg" STUB_LOG="$tmp/tmux.log" \
 			LANG=en_US.UTF-8 CLAUDE_POWERLINE="$tmp/cpl" "$@" bash "$here/statusline-box.sh" | sed "s/${esc}\[[0-9;?]*[a-zA-Z]//g"
 }
 
@@ -72,6 +85,28 @@ while IFS= read -r l; do
 	case "$l" in *│ | *╮ | *╯) ;; *) fail "no right border at 14: $l" ;; esac
 done <<<"$tiny"
 grep -q '…' <<<"$tiny" || fail "an overlong segment was not cut with …"
+
+# an orchestrator's session is one line of icons and numbers, nothing of a box or the fable share
+used='{"session_id":"s2","model":{"display_name":"Opus 5.5"},"effort":{"level":"medium"},"context_window":{"used_percentage":12,"current_usage":{"input_tokens":200000}},"rate_limits":{"seven_day":{"used_percentage":52,"resets_at":'$(($(date +%s) + 2 * 86400 + 18 * 3600 + 600))'}}}'
+for name in orchestrator orchestrator-arena; do
+	one=$(INPUT=$used render TMUX_PANE=%1 STUB_WIDTH=45 STUB_SESSION=$name)
+	[ "$(printf '%s\n' "$one" | wc -l)" = 1 ] || fail "$name is not one line"
+	for want in '✱ Opus 5.5' '◆ medium' '󰧑 12%' '▦ 52% 2d18h'; do
+		grep -qF -- "$want" <<<"$one" || fail "$name misses $want: $one"
+	done
+	case "$one" in *fable* | *✦* | *─* | *│* | */projects/*) fail "$name keeps the box's parts: $one" ;; esac
+done
+[ "$(wc -l <"$tmp/run/sessions/s2.meter" 2>/dev/null)" = 1 ] || fail "the meter file is not written in an orchestrator's session"
+grep -q '@arena_claude_ctx' "$tmp/tmux.log" || fail "arena's ctx option is not set in an orchestrator's session"
+[ -s "$tmp/run/sessions/s1.meter" ] || fail "the meter file is not written in another session"
+
+# the window is the one the session was started with: 200k of 633k less the 33k margin is a third
+sized=$(INPUT=$used render TMUX_PANE=%1 STUB_WIDTH=45 STUB_SESSION=orchestrator-arena STUB_ARGS='claude --model x --settings {"autoCompactWindow":633000} hi')
+grep -qF -- '󰧑 33%' <<<"$sized" || fail "ctx is not of the started window: $sized"
+
+# a cell the status does not carry is not drawn
+bare=$(INPUT='{"model":{"display_name":"Sonnet 5.5"},"effort":{"level":"low"}}' render TMUX_PANE=%1 STUB_WIDTH=45 STUB_SESSION=orchestrator)
+[ "$bare" = '✱ Sonnet 5.5  ◆ low' ] || fail "absent cells are not left out: $bare"
 
 [ "$bad" = 0 ] && echo "ok  statusline box fits the pane"
 exit "$bad"

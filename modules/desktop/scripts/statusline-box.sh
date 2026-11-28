@@ -44,7 +44,24 @@ L[0]=$(printf '%s' "${L[0]}" | sed -E 's/((\x1b\[48;2;[0-9;]*m\x1b\[38;2;[0-9;]*
 # compaction comes at 40%, so ctx is the context's tokens over that budget when it is set.
 # Claude Code compacts 33k short of the window (20k kept for the summary, 13k of margin), and its
 # "N% until auto-compact" counts to there: so does this, or the two disagree by 8% at the end
-cap=$(jq -r '(.autoCompactWindow // null) | if type == "number" then . - 33000 else . end' "$HOME/.claude/settings.json" 2>/dev/null)
+# the window a session was started with (`claude --settings {"autoCompactWindow":N}`, as babylon
+# starts its Claudes) is on its own command line, not in settings.json: the nearest ancestor that has it
+started_with() {
+	local pid=$$ args
+	for _ in 1 2 3 4 5 6; do
+		pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+		[[ "$pid" =~ ^[0-9]+$ ]] && [ "$pid" -gt 1 ] || return 0
+		args=$(ps -o args= -p "$pid" 2>/dev/null)
+		case "$args" in *'--settings {'*)
+			sed -n 's/.*--settings \({[^ ]*}\).*/\1/p' <<<"$args" | jq -r '.autoCompactWindow // empty' 2>/dev/null
+			return 0
+			;;
+		esac
+	done
+}
+window=$(started_with)
+[ -n "$window" ] || window=$(jq -r '.autoCompactWindow // empty' "$HOME/.claude/settings.json" 2>/dev/null)
+cap=$(jq -n --arg w "$window" '$w | tonumber? | . - 33000' 2>/dev/null)
 used=$(printf '%s' "$input" | jq -r --argjson cap "${cap:-null}" '
   .context_window as $c | ($c.current_usage // {}) as $u
   | (($u.input_tokens // 0) + ($u.cache_creation_input_tokens // 0) + ($u.cache_read_input_tokens // 0)) as $t
@@ -67,6 +84,28 @@ if [ -n "$used" ] && [ -d "$meters" ] && [[ "$id" =~ ^[A-Za-z0-9_-]+$ ]]; then
 	if [ -n "$meter" ] && [ "$meter" != "$(cat "$meters/$id.meter" 2>/dev/null)" ]; then
 		printf '%s\n' "$meter" >"$meters/.$id.meter" && mv -f "$meters/.$id.meter" "$meters/$id.meter"
 	fi
+fi
+
+# an orchestrator's drawer is narrow: one line of what it needs, each cell only when the status has it
+session=
+[ -n "${TMUX_PANE:-}" ] && session=$(tmux display -p -t "$TMUX_PANE" '#{session_name}' 2>/dev/null)
+if [ "$session" = orchestrator ] || [[ "$session" == orchestrator-* ]]; then
+	shade() { if [ "$1" -ge 80 ]; then printf '%s' "$HOT"; elif [ "$1" -ge 50 ]; then printf '%s' "$WARM"; else printf '%s' "$LIVE"; fi; }
+	line=
+	effort=$(printf '%s' "$input" | jq -r '.effort.level // empty' 2>/dev/null)
+	[ -n "$used" ] && used=$(printf '%.0f' "$used")
+	model=$(printf '%s' "$input" | jq -r '.model.display_name // empty' 2>/dev/null)
+	[ -n "$model" ] && line="${PINK}✱ ${model}${RESET}"
+	[ -n "$effort" ] && line="${line:+$line  }${WARM}◆ ${effort}${RESET}"
+	[ -n "$used" ] && line="${line:+$line  }$(shade "$used")󰧑 ${used}%${RESET}"
+	week=$(printf '%s' "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty' 2>/dev/null)
+	if [ -n "$week" ]; then
+		week=$(printf '%.0f' "$week")
+		reset=$(printf '%s' "$input" | jq -r '(.rate_limits.seven_day.resets_at // empty) | tonumber? | . - now | if . <= 0 then empty elif . >= 86400 then "\(. / 86400 | floor)d\((. % 86400) / 3600 | floor)h" elif . >= 3600 then "\(. / 3600 | floor)h" else "\(. / 60 | floor)m" end' 2>/dev/null)
+		line="${line:+$line  }$(shade "$week")▦ ${week}%${reset:+ $reset}${RESET}"
+	fi
+	printf '%s\n' "$line"
+	exit 0
 fi
 
 # a model family's own weekly limit (Fable's, beside the all-models one) is not in the input:
