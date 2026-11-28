@@ -27,7 +27,9 @@ Gio._promisify(Gio.InputStream.prototype, "read_bytes_async", "read_bytes_finish
 /** `query` off the main loop: a stalled Hyprland rejects after `ms` instead of freezing the shell. */
 export async function queryAsync(cmd: string, ms = 1500): Promise<string> {
   const cancel = new Gio.Cancellable()
-  const timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { cancel.cancel(); return GLib.SOURCE_REMOVE })
+  let fired = false
+  const timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { fired = true; cancel.cancel(); return GLib.SOURCE_REMOVE })
+  const decoder = new TextDecoder()
   let conn: Gio.SocketConnection | null = null
   try {
     conn = (await new Gio.SocketClient().connect_async(new Gio.UnixSocketAddress({ path }), cancel)) as Gio.SocketConnection
@@ -37,11 +39,11 @@ export async function queryAsync(cmd: string, ms = 1500): Promise<string> {
     for (;;) {
       const bytes = (await inp.read_bytes_async(4096, GLib.PRIORITY_DEFAULT, cancel)) as GLib.Bytes
       if (bytes.get_size() === 0) break
-      s += new TextDecoder().decode(bytes.get_data()!)
+      s += decoder.decode(bytes.get_data()!, { stream: true })
     }
-    return s
+    return s + decoder.decode()
   } finally {
-    GLib.source_remove(timer)
+    if (!fired) GLib.source_remove(timer)
     try { conn?.close(null) } catch { /* already gone */ }
   }
 }

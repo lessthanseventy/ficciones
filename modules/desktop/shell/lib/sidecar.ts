@@ -182,11 +182,13 @@ let following: Timer | null = null
 let settleUntil = 0 // our own relayout moves floating windows about; the poll waits it out
 function startFollowing() {
   if (following) return
+  let reading = false
   following = interval(500, async () => {
     if (!sidecars.size) { following?.cancel(); following = null; return }
-    if (Date.now() < settleUntil) return
+    if (Date.now() < settleUntil || reading) return
     let clients: { address: string; size: [number, number]; pinned: boolean; monitor: number; mapped: boolean }[] = []
-    try { clients = JSON.parse(await queryAsync("j/clients")) } catch { return }
+    reading = true
+    try { clients = JSON.parse(await queryAsync("j/clients")) } catch { return } finally { reading = false }
     for (const [name, s] of sidecars) {
       const c = clients.find((x) => x.address === `0x${s.address.replace(/^0x/, "")}`)
       if (c && c.size[0] !== s.width) follow(name, c.size[0])

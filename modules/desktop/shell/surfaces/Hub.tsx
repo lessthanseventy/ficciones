@@ -118,7 +118,9 @@ export function startHotEdge() {
     }
     return next
   }
-  const loop = () => { step().then((ms) => timeout(ms, loop)) }
+  const loop = () => {
+    step().catch((e) => { console.error("hot edge:", e); return 1000 }).then((ms) => timeout(ms, loop))
+  }
   loop()
 }
 

@@ -4,7 +4,7 @@
 import type Gtk from "gi://Gtk?version=4.0"
 import { createState } from "ags"
 import { interval, type Timer } from "ags/time"
-import { createPoll } from "./poll"
+import { createDistinctPoll as createPoll } from "./poll"
 import { execAsync } from "ags/process"
 
 export type Proc = { pid: number; cpu: number; mem: number; comm: string }
