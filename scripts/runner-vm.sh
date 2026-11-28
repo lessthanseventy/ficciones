@@ -7,7 +7,6 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 state="${XDG_RUNTIME_DIR:-/tmp}/runner-vm"
 keys=/tmp/runner-vm-keys
-ssh_opts=(-F "$root/modules/runner-vm/ssh_config" -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o LogLevel=ERROR)
 
 running() { [ -f "$state/pid" ] && kill -0 "$(cat "$state/pid")" 2>/dev/null; }
 
@@ -27,7 +26,7 @@ up)
 		setsid "${pin[@]}" "$vm"/bin/run-runner-vm >"$state/qemu.out" 2>&1 &
 	echo $! >"$state/pid"
 	for _ in $(seq 120); do
-		if ssh "${ssh_opts[@]}" -o ConnectTimeout=2 -o BatchMode=yes runner.local true 2>/dev/null; then
+		if ssh -o ConnectTimeout=2 -o BatchMode=yes runner.local true 2>/dev/null; then
 			echo "runner-vm: up — mise run runner-vm:ssh"
 			exit 0
 		fi
@@ -55,7 +54,7 @@ down)
 	;;
 ssh)
 	shift
-	exec ssh "${ssh_opts[@]}" runner.local "$@"
+	exec ssh runner.local "$@"
 	;;
 status)
 	if running; then echo "runner-vm: up (pid $(cat "$state/pid"))"; else echo "runner-vm: down"; fi
