@@ -78,5 +78,34 @@ got=$(TMUX_BIN=false bash "$reload" "$t/old" "$t/new")
 	bad=1
 }
 
+hypr() {
+	local want=$1 got
+	shift
+	got=$(env "$@" XDG_RUNTIME_DIR="$t/run" TMUX_BIN=false bash "$reload" "$t/old" "$t/new")
+	[ "$got" = "$want" ] || {
+		printf 'FAIL hyprland %s\n--- want\n%s\n--- got\n%s\n' "$*" "$want" "$got"
+		bad=1
+	}
+}
+reset
+put "$t/new/home-files/.config/hypr/hyprland.lua" "-- hypr 2"
+put "$t/run/hypr/live/.socket.sock" ""
+put "$t/run/hypr/dead/.socket.sock" ""
+cat >"$t/hyprctl" <<'SH'
+#!/bin/sh
+[ "$HYPRLAND_INSTANCE_SIGNATURE" = live ] || exit 1
+[ "$1" = reload ] && echo "$HYPRLAND_INSTANCE_SIGNATURE" >>"$(dirname "$0")/reloads"
+exit 0
+SH
+chmod +x "$t/hyprctl"
+hypr "switch: reloaded Hyprland" HYPRCTL="$t/hyprctl"
+[ "$(cat "$t/reloads")" = live ] || {
+	printf 'FAIL hyprland reloads: %s\n' "$(cat "$t/reloads")"
+	bad=1
+}
+hypr "switch: did not reload (run it by hand) Hyprland (no hyprctl found)" HYPRCTL=
+rm -r "$t/run/hypr/live"
+hypr "switch: nothing running needs a reload" HYPRCTL="$t/hyprctl"
+
 [ "$bad" = 0 ] && echo "switch-reload: ok"
 exit "$bad"

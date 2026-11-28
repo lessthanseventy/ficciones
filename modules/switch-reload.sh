@@ -9,7 +9,7 @@ set -uo pipefail
 old=${1:-}
 new=$2
 dry=${SWITCH_RELOAD_DRY:-}
-if [ -z "${HYPRCTL:-}" ]; then
+if [ -z "${HYPRCTL+set}" ]; then
 	for c in "$(command -v hyprctl 2>/dev/null)" "$HOME/.nix-profile/bin/hyprctl"; do
 		[ -x "$c" ] && HYPRCTL=$c && break
 	done
@@ -34,11 +34,20 @@ attempt() {
 	if [ -n "$dry" ] || "$@" >/dev/null 2>&1; then reloaded+=("$name"); else failed+=("$name"); fi
 }
 
-hypr_reload() {
-	local inst ok=1
+# a dead instance leaves its socket behind: only one that answers is running
+hypr_live() {
+	local inst sig
 	for inst in "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/hypr/*/; do
-		[ -S "$inst.socket.sock" ] || continue
-		HYPRLAND_INSTANCE_SIGNATURE=$(basename "$inst") "$HYPRCTL" reload || ok=0
+		[ -e "$inst.socket.sock" ] || continue
+		sig=$(basename "$inst")
+		HYPRLAND_INSTANCE_SIGNATURE=$sig "$HYPRCTL" version >/dev/null 2>&1 && echo "$sig"
+	done
+}
+
+hypr_reload() {
+	local sig ok=1
+	for sig in "$@"; do
+		HYPRLAND_INSTANCE_SIGNATURE=$sig "$HYPRCTL" reload || ok=0
 	done
 	[ "$ok" = 1 ]
 }
@@ -48,18 +57,22 @@ ghostty_reload() {
 	[ ! -x "$HOME/.local/bin/ficciones-recolor" ] || "$HOME/.local/bin/ficciones-recolor"
 }
 
-hypr_running() {
-	[ -n "$dry" ] && return 0
-	[ -n "${HYPRCTL:-}" ] && compgen -G "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr/*/.socket.sock" >/dev/null
-}
-
 if changed .config/tmux/tmux.conf && { [ -n "$dry" ] || "${TMUX_BIN:-tmux}" has-session 2>/dev/null; }; then
 	attempt tmux "${TMUX_BIN:-tmux}" source-file "$HOME/.config/tmux/tmux.conf"
 fi
 # the theme files Hyprland and ghostty read are links into ~/.config/ficciones/theme, so a palette
 # change shows in the generation only under ficciones/themes
-if changed .config/hypr/hyprland.lua .config/hypr/host.lua .config/hypr/scripts .config/hypr/shaders .config/ficciones/themes && hypr_running; then
-	attempt Hyprland hypr_reload
+if changed .config/hypr/hyprland.lua .config/hypr/host.lua .config/hypr/scripts .config/hypr/shaders .config/ficciones/themes; then
+	if [ -n "$dry" ]; then
+		attempt Hyprland true
+	elif compgen -G "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr/*/.socket.sock" >/dev/null; then
+		if [ -z "${HYPRCTL:-}" ]; then
+			failed+=("Hyprland (no hyprctl found)")
+		else
+			mapfile -t live < <(hypr_live)
+			[ ${#live[@]} -eq 0 ] || attempt Hyprland hypr_reload "${live[@]}"
+		fi
+	fi
 fi
 # SIGUSR2 is ghostty's reload_config on Linux only; open surfaces keep their colours until recoloured
 if changed .config/ghostty .config/ficciones/themes && { [ -n "$dry" ] || { [ "$(uname)" = Linux ] && pgrep -x ghostty >/dev/null; }; }; then
