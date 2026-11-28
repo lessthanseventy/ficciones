@@ -1,0 +1,13 @@
+# tasks/runner-vm.toml — the throwaway NixOS VM that stands in for another box on the tailnet.
+
+["runner-vm:up"]
+description = "runner-vm: build and start the throwaway runner VM (headless, 4 E-cores, 6 GB, ssh at runner.local); on demand only — it adds load to this machine"
+run = "scripts/runner-vm.sh up"
+
+["runner-vm:down"]
+description = "runner-vm: stop the runner VM and delete its disk, console log and key share"
+run = "scripts/runner-vm.sh down"
+
+["runner-vm:ssh"]
+description = "runner-vm: ssh into the runner VM (runner.local), or run a command there: mise run runner-vm:ssh -- epmd -names"
+run = "scripts/runner-vm.sh ssh"

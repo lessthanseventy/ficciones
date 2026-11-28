@@ -15,4 +15,4 @@ OLLAMA_API_KEY = "{{ exec(command='p=\"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ag
 
 # Tasks live in tasks/<group>.toml. menard is its own repo with its own loop.
 [task_config]
-includes = ["tasks/repo.toml", "tasks/desktop.toml"]
+includes = ["tasks/repo.toml", "tasks/desktop.toml", "tasks/runner-vm.toml"]

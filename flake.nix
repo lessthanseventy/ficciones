@@ -388,6 +388,12 @@
         ];
       };
 
+      # The throwaway VM that stands in for another box on the tailnet (`mise run runner-vm:up`).
+      nixosConfigurations.runner = nixpkgs.lib.nixosSystem {
+        inherit system;
+        modules = [ ./modules/runner-vm ];
+      };
+
       # The gradual-adoption path: home-manager on the existing Arch install, applied
       # without touching the OS. Carries the Claude Code wiring.
       homeConfigurations.personalbox = home-manager.lib.homeManagerConfiguration {
