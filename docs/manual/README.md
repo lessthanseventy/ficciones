@@ -13,6 +13,7 @@ is **generated from it** by `mise run manual:gen` and checked by `mise run manua
 | [palette.md](palette.md) | the roles, the four palettes, the law | generated — `render.nix` |
 | [surfaces.md](surfaces.md) | the surfaces and which one does what | hand |
 | [update.md](update.md) | how a change reaches the running machine | hand |
+| [bring-up.md](bring-up.md) | what a new machine needs by hand, in order | hand |
 
 Where to look when a page here is not enough: `docs/plans/2026-09-17-ficciones-master-plan.md`
 (the plan), `AGENTS.md` (the loop), `modules/*/AGENTS.md` (per module).
