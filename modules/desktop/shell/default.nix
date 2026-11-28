@@ -74,6 +74,7 @@ in
         After = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
         StartLimitBurst = 10;
+        X-Restart-Triggers = [ "${config.xdg.configFile."astal-shell/config.json".source}" ];
       };
       Service = {
         ExecStart = "${lib.getExe nixGpu} ${lib.getExe cfg.package}";

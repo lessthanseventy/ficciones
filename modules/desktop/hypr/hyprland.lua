@@ -63,7 +63,7 @@ if not os.getenv("FICCIONES_HYPR_NO_AUTOSTART") then
         -- night light daemon; the shell's hub toggles it (hyprctl hyprsunset temperature / identity)
         hl.exec_cmd("hyprsunset")
 
-        hl.exec_cmd("hypridle")
+        hl.exec_cmd("systemctl --user start hypridle")
         -- hyprexpo, which modules/arch puts in ~/.local/share. Until it loads, the plugin.hyprexpo.*
         -- keys in theme.lua are "unknown".
         hl.exec_cmd("so=~/.local/share/hypr/plugins/hyprexpo.so; test -f $so && exec hyprctl plugin load $so")

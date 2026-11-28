@@ -377,6 +377,7 @@
           ./modules/agents/claude.nix
           ./modules/agents/babylon.nix
           ./modules/tmux.nix
+          ./modules/switch-reload.nix
           ./modules/menard-host.nix
           {
             home.username = "anmoore";
@@ -411,6 +412,7 @@
           ./modules/desktop
           ./modules/arch
           ./modules/tmux.nix
+          ./modules/switch-reload.nix
           ./modules/meatcheck.nix
           ./modules/menard-host.nix
           # agenix: decrypt age secrets at activation with the box's ssh key (identityPaths

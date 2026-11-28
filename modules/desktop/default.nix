@@ -118,23 +118,6 @@ let
     '';
   };
 
-  # Shared by both activation entries: reload every live instance, no-op when none (a headless
-  # switch). Activation's PATH may lack the profiles, so probe them too: Hyprland is the user
-  # profile's (modules/arch). A store path would name this nixpkgs' hyprctl, not the running
-  # compositor's.
-  reloadHyprland = ''
-    hyprctl=""
-    for c in "$(command -v hyprctl 2>/dev/null)" "$HOME/.nix-profile/bin/hyprctl" /run/current-system/sw/bin/hyprctl; do
-      [ -x "$c" ] && { hyprctl="$c"; break; }
-    done
-    if [ -n "$hyprctl" ]; then
-      for inst in "''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/hypr/*/; do
-        [ -d "$inst" ] || continue
-        run env HYPRLAND_INSTANCE_SIGNATURE="$(basename "$inst")" "$hyprctl" reload >/dev/null 2>&1 || true
-      done
-    fi
-  '';
-
   # ivysaur's built-in speakers, as PipeWire names the sink
   speakerSink = "alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Speaker__sink";
   # the Bose QuietComfort Headphones, by Bluetooth address
@@ -484,12 +467,6 @@ in
       fi
     '';
 
-    # linkGeneration's batched `ln -sfn` is atomic, so a steady-state switch does not disturb a
-    # running compositor. The first switch on a fresh box does: taking over an existing real
-    # hyprland.lua goes down home-manager's slow path, which is `mv` to the backup and THEN
-    # `ln` — a window with no file, which is all Hyprland needs to fall back to defaults.
-    home.activation.hyprlandReload = lib.hm.dag.entryAfter [ "linkGeneration" ] reloadHyprland;
-
     # Loudness levelling on every output, then a limiter that keeps what it raises under full
     # scale; the laptop speakers and the Bose headphones each get an equaliser before them.
     # easyeffects picks the preset by the output in use (the autoload files below), and falls
@@ -587,6 +564,25 @@ in
           };
         }
         // level;
+    };
+
+    # Hyprland starts it (hyprland.lua); a switch that changes hypridle.conf restarts it here.
+    # The pkill takes over one Hyprland started bare: two would each lock, and a lock over a lock hangs.
+    systemd.user.services.hypridle = {
+      Unit = {
+        Description = "hypridle";
+        PartOf = [ "graphical-session.target" ];
+        After = [ "graphical-session.target" ];
+        X-Restart-Triggers = [ "${./hypr/hypridle.conf}" ];
+      };
+      Service = {
+        Environment = [ "PATH=${config.home.profileDirectory}/bin:/usr/bin:/bin" ];
+        ExecStartPre = "-/usr/bin/pkill -x -u %U hypridle";
+        ExecStart = "${config.home.profileDirectory}/bin/hypridle";
+        Restart = "on-failure";
+        RestartSec = 1;
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
     };
 
     # The journal keeps only hours here, so each Bluetooth drop's reason (Timeout = radio lost,
