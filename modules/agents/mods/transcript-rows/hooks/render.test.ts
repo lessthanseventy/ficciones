@@ -53,7 +53,8 @@ test("a call that fails after it was folded gets its own result back", async ($,
   await draw($, 'ToolUse', { ...props, isErrored: true })
   const own = await raw($, 'ToolResult', { tool_use_id: 'never-folded', output: 'Error: 404' })
   expect(await raw($, 'ToolResult', { tool_use_id: 'w1', output: 'Error: 404' })).toBe(own)
-
+  await draw($, 'ToolUse', { ...props, tool_use_id: 'w2', isRunning: true })
+  expect(await raw($, 'ToolResult', { tool_use_id: 'w2', output: 'Error: 404' })).not.toBe(own)
 })
 
 test('expanded, the rows are as they were', async ($, on) => {
