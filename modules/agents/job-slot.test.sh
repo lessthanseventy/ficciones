@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2016 # the single-quoted $JOB_SLOT is for the inner shell
+# job-slot.sh: a heavy run waits for one of N slots; N shrinks when the package is hot or the load is high
+here=$(cd "$(dirname "$0")" && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/bin"
+ln -s "$here/job-slot.sh" "$tmp/bin/job-slot"
+export PATH="$tmp/bin:$PATH" JOB_SLOT_DIR="$tmp/slots" JOB_SLOT_TEMP="$tmp/temp" JOB_SLOT_LOADAVG="$tmp/loadavg"
+unset JOB_SLOT JOB_SLOTS
+cool() { echo 60000 >"$tmp/temp"; }
+hot() { echo 97000 >"$tmp/temp"; }
+idle() { echo "0.50 0.50 0.50 1/100 1" >"$tmp/loadavg"; }
+loaded() { echo "$(($(nproc --all) + 1)).00 0 0 1/100 1" >"$tmp/loadavg"; }
+slots() { job-slot --status | sed 's/.*slots=\([0-9]*\).*/\1/'; }
+busy() { job-slot --status | sed 's/.*busy=\([0-9]*\).*/\1/'; }
+bad=0
+is() {
+	if [ "$2" = "$3" ]; then echo "ok    $1"; else
+		echo "WRONG $1: got '$2', want '$3'"
+		bad=1
+	fi
+}
+cool
+idle
+is "arguments survive" "$(job-slot printf '%s|' 'a b' c)" "a b|c|"
+is "exit status passes through" "$(
+	job-slot sh -c 'exit 3'
+	echo $?
+)" "3"
+is "the run knows its slot" "$(job-slot sh -c 'echo $JOB_SLOT')" "0"
+is "three slots when cool and idle" "$(slots)" "3"
+hot
+is "one fewer when the package is hot" "$(slots)" "2"
+loaded
+is "one fewer again under load" "$(slots)" "1"
+is "never below one" "$(JOB_SLOTS=1 slots)" "1"
+cool
+idle
+
+export JOB_SLOTS=1
+job-slot sleep 2 &
+for _ in $(seq 50); do
+	[ "$(busy)" = 1 ] && break
+	sleep 0.1
+done
+is "a held slot shows busy" "$(busy)" "1"
+is "a nested run takes no second slot" "$(JOB_SLOT=0 job-slot echo in)" "in"
+out=$(job-slot echo after 2>"$tmp/err")
+is "a run waits for the slot, then runs" "$out" "after"
+grep -q "all 1 slots busy, waiting" "$tmp/err"
+is "the wait is said" "$?" "0"
+grep -q "got slot 0 after" "$tmp/err"
+is "the slot it got is said" "$?" "0"
+wait
+
+job-slot sh -c 'sleep 3 & exit 0'
+is "a daemon left behind holds no slot" "$(busy)" "0"
+
+is "agent-work --slot runs in a slot" "$(bash "$here/agent-work.sh" --slot 'echo $JOB_SLOT')" "0"
+is "agent-work alone takes none" "$(bash "$here/agent-work.sh" 'echo ${JOB_SLOT:-none}')" "none"
+exit $bad

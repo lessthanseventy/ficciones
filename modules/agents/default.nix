@@ -77,6 +77,8 @@ in
 
     # the `claude` function in modules/os/zshrc sets it as CLAUDE_CODE_SHELL_PREFIX
     (pkgs.writeShellScriptBin "agent-work" (builtins.readFile ./agent-work.sh))
+    # heavy runs (agent-work --slot, menard run) wait here for one of the machine's few job slots
+    (pkgs.writeShellScriptBin "job-slot" (builtins.readFile ./job-slot.sh))
 
     # `asterion` — the house window, the built app; `asterion dev` runs it from source,
     # `asterion widget` the small always-on-top one, `asterion demo` the made-up one with no server.

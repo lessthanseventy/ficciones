@@ -7,6 +7,13 @@ export AGENT_WORK=1
 # the desktop wherever they share one. Work already lower stays where it is.
 [ "$(nice)" -ge 10 ] || renice -n 10 -p $$ >/dev/null 2>&1
 ionice -c 3 -p $$ 2>/dev/null
+# --slot: a heavy run (a gate, an install) waits for one of the machine's job slots first.
+run=()
+if [ "$1" = --slot ]; then
+	run=(job-slot)
+	shift
+fi
+run+=("$SHELL" -c "$1")
 ecores=$(cat /sys/devices/cpu_atom/cpus 2>/dev/null)
-[ -n "$ecores" ] || exec "$SHELL" -c "$1"
-exec taskset -c "$ecores" "$SHELL" -c "$1"
+[ -n "$ecores" ] || exec "${run[@]}"
+exec taskset -c "$ecores" "${run[@]}"
