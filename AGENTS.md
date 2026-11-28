@@ -94,12 +94,6 @@ The Project's design rules: `docs/principles.md` — every design and build in t
 - **Nix on Arch, not NixOS.** The laptop stays a minimal Arch base with the flake (home-manager)
   above it; there is no NixOS host. What needs root on Arch is a `machine (sudo)` task. Do not
   propose replacing the OS.
-- **Commit as who you are.** An agent's commit ends with a `Co-Authored-By:` trailer naming the model
-  that wrote it — YOUR model, never a name copied from an example or another model's commit.
-  Format: `Co-Authored-By: <your model> <noreply@anthropic.com>`.
-  `git log` is part of the machine's memory; a commit that hides its author — or names the wrong one —
-  lies to it. (The first dogfood branch shipped 7 unattributed machine commits — that's the incident
-  this rule comes from.)
 - **Sandboxed Bash — phantom dotfiles and unreachable localhost are the sandbox, not the repo.**
   Claude Code's sandbox wraps each Bash call. Two symptoms follow, and neither is a bug to chase:
   - *Phantom untracked dotfiles.* The wrapper bind-mounts over shell-rc / `.gitconfig` / editor paths,
@@ -116,17 +110,6 @@ The Project's design rules: `docs/principles.md` — every design and build in t
     from its own process, outside bubblewrap — so use them, or ask the human to check from the host.
 
   To get true git state or real host network, run the command outside the sandbox.
-- **Comments earn their place — load-bearing only.** A comment survives only if it states a non-obvious
-  *why* or a real gotcha the code can't. Narrative, lore, dated incident references, decorative
-  `# --- section ---` dividers, and restatements of what the next line plainly does are noise — don't
-  write them, and trim them when you touch a file. Prose belongs in docstrings (`@moduledoc`/`@doc`/
-  `@spec`, JSDoc) and the `*.md` files; inline comments are load-bearing only. (A repo-wide pass cut
-  ~320 comment lines to this standard — don't grow them back.)
-  - **No devlog.** A comment describes what IS, never how it got here. Cut the evolution storytelling:
-    *"used to X / now Y instead"*, *"supersedes / replaces / reverses the old…"*, *"the bug this
-    replaces was…"*, *"before the fix / pre-B1.4"*, rename & migration history, "we tried X then…".
-    Keep the current-state constraint even when it grew out of a past bug — just state the constraint,
-    drop the incident. The git history holds the story; the code holds the present.
 - **Secrets: agenix for the machine, rbw for you.** A secret a non-interactive process needs — a
   service, a spawned pane (e.g. `OLLAMA_API_KEY`) — lives age-encrypted in
   `secrets/*.age` (agenix), decrypted at `home:switch` to `$XDG_RUNTIME_DIR/agenix/<name>` with *no*
