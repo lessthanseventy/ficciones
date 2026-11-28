@@ -1,7 +1,7 @@
 import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
-import { callText, lastSaid, menardSaid, patchCounts, shellEdits, steps, took, turnLine, whyFailed } from './calls'
+import { callText, isOrchestratorSession, lastSaid, menardSaid, movesLine, patchCounts, shellEdits, steps, took, turnLine, whyFailed } from './calls'
 
 test('a menard call is named by what it did', async () => {
   const reply = [{ type: 'text', text: '{"did":"edit cart.ex: 2 replacements","changed":[]}' }]
@@ -137,4 +137,12 @@ test("a worker's long turn is summarised for its box", async ($, on) => {
 
 test("the orchestrator's session gets no turn box", async ($, on) => {
   expect(await turnIn($, on, 'orchestrator')).toEqual([])
+})
+
+test('an orchestrator is named orchestrator or orchestrator-<project>', async () => {
+  expect(['orchestrator', 'orchestrator-arena', 'work', 'orchestratorx', ''].map(isOrchestratorSession)).toEqual([true, true, false, false, false])
+})
+
+test("an orchestrator's calls fold to a count of moves", async () => {
+  expect([movesLine(6, false), movesLine(1, false), movesLine(3, true)]).toEqual(['· 6 moves', '· 1 move', '· 3 moves (running)'])
 })

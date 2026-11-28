@@ -211,3 +211,9 @@ export const shellEdits = (output: unknown): { name: string; adds: number; dels:
     name: filePath.split('/').pop() ?? filePath,
     ...patchCounts({ structuredPatch: hunks }),
   })) ?? []
+
+// babylon names a project's orchestrator session `orchestrator-<project>`.
+export const isOrchestratorSession = (name: string): boolean => name === 'orchestrator' || name.startsWith('orchestrator-')
+
+// What an orchestrator's turn of tool calls folds to.
+export const movesLine = (count: number, isActive: boolean): string => `· ${count} ${count === 1 ? 'move' : 'moves'}${isActive ? ' (running)' : ''}`

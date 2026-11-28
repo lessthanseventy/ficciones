@@ -1,6 +1,6 @@
 import type { Register } from 'claude-code'
 
-import { callText, menardSaid, shellEdits, took, turnLine, whyFailed } from './calls'
+import { callText, isOrchestratorSession, menardSaid, movesLine, shellEdits, took, turnLine, whyFailed } from './calls'
 import type { Call } from './calls'
 
 // Fewer calls than this and the turn's own rows say it; more lines than the cap and the oldest go.
@@ -14,7 +14,6 @@ const MAX_GROUP_LINES = 12
 const MAX_KEPT_DURATIONS = 2000
 // each is a call's whole output
 const MAX_KEPT_REPLIES = 500
-const ORCHESTRATOR_SESSION = 'orchestrator'
 
 // The calls drawn as one line each; any other tool keeps Claude Code's own row.
 const ROWED = new Set(['Bash', 'Read', 'Edit', 'Write', 'Grep', 'Glob'])
@@ -98,7 +97,7 @@ export const register: Register = on => {
     canDraw = e.surface === 'terminal' || e.surface === 'desktop'
     // babylon starts the orchestrator in tmux's session of that name; its column is too narrow for a box that repeats its own reply
     const named = await $.process.run(['sh', '-c', 'tmux display-message -p -t "$TMUX_PANE" "#{session_name}"'])
-    isOrchestrator = named.exitCode === 0 && named.stdout.trim() === ORCHESTRATOR_SESSION
+    isOrchestrator = named.exitCode === 0 && isOrchestratorSession(named.stdout.trim())
     // a resumed session draws its old turns again, each still known by its duration
     const kept = await $.store.get('summaries')
     if (Array.isArray(kept)) for (const [durationMs, text] of kept as [number, string][]) summaries.set(durationMs, text)
@@ -167,6 +166,12 @@ export const register: Register = on => {
   // output; a click opens that one call and folds it again.
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
     const input = e.props.input as { run_in_background?: boolean } | undefined
+    // the orchestrator's drawer is narrow: a call is a count, and a failed one keeps its row
+    if (isOrchestrator && canDraw && !e.props.isExpanded && e.props.isErrored !== true && e.props.isInterrupted !== true) {
+      ours.add(e.props.tool_use_id)
+      const { Text } = $.ui.resolve(e)
+      return <Text dimColor>{movesLine(1, e.props.isRunning === true)}</Text>
+    }
     const isRowed = ROWED.has(e.props.tool) || menardSaid(e.props) !== null
     if (!canDraw || e.props.isExpanded || !isRowed || input?.run_in_background === true) return next(e)
     const id = e.props.tool_use_id
@@ -195,6 +200,15 @@ export const register: Register = on => {
     // the rows; when the more is a failed call's own lines, its row here says it
     const isWhole = e.props.isCallsOnly === true || calls.some(({ call }) => call.isErrored === true)
     const { Box, Text } = $.ui.resolve(e)
+    if (isOrchestrator) {
+      const failed = calls.filter(({ call }) => call.isErrored === true || call.isInterrupted === true)
+      return (
+        <Box flexDirection="column">
+          <Text dimColor>{movesLine(calls.length, e.props.isActive === true)}</Text>
+          {failed.slice(0, MAX_GROUP_LINES).map(({ call, id }) => callRow($, e, opened, id, call, turnLine(call, true), took(durations.get(id))))}
+        </Box>
+      )
+    }
     return (
       <Box flexDirection="column">
         {isWhole ? null : await next(e)}
