@@ -60,7 +60,7 @@ in
     record="$HOME/.claude/.ficciones-allow.json"
     prev='[]'
     [ -f "$record" ] && prev=$(cat "$record")
-    dead='["Write(~/projects/*/.worktrees/**)","Write(~/.cache/babylon/work/**)","mcp__plugin_menard_menard__edit","mcp__plugin_menard_menard__write"]'
+    dead='["Write(~/projects/*/.worktrees/**)","Write(~/.cache/babylon/work/**)","mcp__plugin_menard_menard__edit","mcp__plugin_menard_menard__write","mcp__tlon"]'
     arena="$HOME/projects/arena"
     has_arena=false
     [ -f "$arena/hooks/hooks.json" ] && has_arena=true
@@ -77,7 +77,7 @@ in
     [ -f "$cfg" ] || { run mkdir -p "$HOME/.claude"; run sh -c 'echo "{}" > "$1"' _ "$cfg"; }
     if [ -f "$cfg" ]; then
       tmp=$(mktemp)
-      if ${pkgs.jq}/bin/jq --slurpfile sessions ${sessionHooks} --arg arena "$arena_dir" --arg babylon "$babylon_dir" --arg arena_live "$arena" --arg babylon_live "$babylon" --argjson has_babylon "$has_babylon" --argjson allow "$allow" --argjson env "$env" --argjson prev "$prev" --argjson dead "$dead" --argjson has_arena "$has_arena" '.env += $env
+      if ${pkgs.jq}/bin/jq --slurpfile sessions ${sessionHooks} --arg arena "$arena_dir" --arg babylon "$babylon_dir" --arg arena_live "$arena" --arg babylon_live "$babylon" --argjson has_babylon "$has_babylon" --argjson allow "$allow" --argjson env "$env" --argjson prev "$prev" --argjson dead "$dead" --argjson has_arena "$has_arena" '.env += $env | del(.env.TLON_HOUSE_GATE)
          | .env.CLAUDE_CODE_PLUGIN_DIRS = ((.env.CLAUDE_CODE_PLUGIN_DIRS // "") | split(":")
              | map(select(. != "" and . != $arena_live and . != $babylon_live and (endswith("-arena-plugin") or endswith("-babylon-plugin") | not))) + (if $has_arena then [$arena] else [] end)
                + (if $has_babylon then [$babylon] else [] end) | join(":"))
