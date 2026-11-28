@@ -51,7 +51,7 @@ test("the notice carries the item's runnable actions; words and picks stay in ar
 test("only a tier-now item is raised; a later one is not, and one with no tier is", () => {
   const later = { ...proposal, id: "try:1", kind: "try", tier: "later" }
   const now = { ...words, tier: "now" }
-  assert.deepEqual(plan(new Set(), [later], false), { raise: [], seen: [], close: [] })
+  assert.deepEqual(plan(new Set(), [later, { ...later, id: "sendback:2", kind: "sendback", tier: "system" }], false), { raise: [], seen: [], close: [] })
   assert.deepEqual(plan(new Set(), [later, now, proposal], false).raise.map((i) => i.id), ["ask:5", "proposal:3"])
   assert.deepEqual(plan(new Set(["try:1"]), [later], false).close, ["try:1"])
 })

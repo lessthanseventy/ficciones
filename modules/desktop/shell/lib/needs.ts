@@ -1,4 +1,4 @@
-// Desktop notices for board.json's needs_you (lib/needs-core.ts): one per item id, taken back when
+// Desktop notices for board.json's needs_you (lib/needs-core.ts): one per tier-now item id, taken back when
 // the id leaves, none while arena's window is the one in focus. Their actions run the item's argv.
 import Gio from "gi://Gio?version=2.0"
 import GLib from "gi://GLib?version=2.0"
