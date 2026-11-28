@@ -390,6 +390,41 @@ in
     ];
 
     xdg = {
+      # Shadows pacman's floorp.desktop (the nix profile is first in XDG_DATA_DIRS) so the
+      # launcher, xdg-open and the http(s) handler start the wrapper, whatever PATH holds.
+      desktopEntries.floorp = {
+        name = "Floorp";
+        genericName = "Web Browser";
+        exec = "${floorpIntel}/bin/floorp %u";
+        icon = "floorp";
+        startupNotify = true;
+        categories = [
+          "Network"
+          "WebBrowser"
+        ];
+        mimeType = [
+          "text/html"
+          "text/xml"
+          "application/xhtml+xml"
+          "x-scheme-handler/http"
+          "x-scheme-handler/https"
+        ];
+        settings.StartupWMClass = "floorp";
+        actions = {
+          new-window = {
+            name = "Open a New Window";
+            exec = "${floorpIntel}/bin/floorp --new-window %u";
+          };
+          new-private-window = {
+            name = "Open a New Private Window";
+            exec = "${floorpIntel}/bin/floorp --private-window %u";
+          };
+          profile-manager-window = {
+            name = "Open the Profile Manager";
+            exec = "${floorpIntel}/bin/floorp --ProfileManager";
+          };
+        };
+      };
       # Asterion is a sibling repo's Godot project; `asterion` runs its installed build
       desktopEntries.asterion = {
         name = "Asterion";
