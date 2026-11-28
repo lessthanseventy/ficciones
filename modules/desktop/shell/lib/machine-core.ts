@@ -20,14 +20,23 @@ export const MACHINE_ACTIONS: MachineAction[] = [
   { id: "hypr", label: "hypr:check", does: "loads the Hyprland config in a nested instance; touches nothing live", argv: mise("hypr:check") },
   { id: "gpu", label: "gpu-hang report", does: "shows the GPU-hang watch's last lines", argv: ["sh", "-c", 'tail -n 20 "$HOME/.local/state/gpu-hang.log" || echo "no report"'] },
   {
-    id: "failed", label: "failed unit's journal", does: "shows the last failed user unit's log",
+    id: "failed", label: "failed unit's journal", does: "shows a failed user unit's log",
     argv: ["sh", "-c", 'u=$(systemctl --user --failed --no-legend --plain | head -n 1 | cut -d" " -f1); if [ -n "$u" ]; then journalctl --user -u "$u" -n 30 --no-pager; else echo "no failed unit"; fi'],
   },
 ]
 
+// The unit ends its own run with the notice: a restart of the shell takes the shell's reader away,
+// and the tee keeps logging (SIGPIPE ignored, tee warns instead of exiting) until the action ends.
+const WRAP = [
+  'trap "" PIPE; set -o pipefail; log=$(mktemp); label=$1; shift',
+  '"$@" 2>&1 | tee --output-error=warn "$log"; rc=$?',
+  'if [ "$rc" -eq 0 ]; then s=ok; else s=failed; fi',
+  'notify-send -a machine "$label: $s" "$(tail -n 4 "$log")"; rm -f "$log"; exit "$rc"',
+].join("\n")
+
 /** Run in a transient user unit: a restart of the shell does not take its own run with it. */
 export const runArgv = (a: MachineAction, repo: string) =>
-  ["systemd-run", "--user", "--pipe", "--wait", "--collect", "--quiet", `--working-directory=${repo}`, ...a.argv]
+  ["systemd-run", "--user", "--pipe", "--wait", "--collect", "--quiet", `--working-directory=${repo}`, "bash", "-c", WRAP, "_", a.label, ...a.argv]
 
 export const lastLines = (lines: string[], n = 6) => lines.slice(-n).map((l) => l.trimEnd())
 

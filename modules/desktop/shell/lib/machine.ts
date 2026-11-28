@@ -3,7 +3,7 @@
 import { createState } from "ags"
 import Gio from "gi://Gio?version=2.0"
 import GLib from "gi://GLib?version=2.0"
-import { execAsync } from "ags/process"
+
 import { logEvent } from "./log"
 import { MACHINE_ACTIONS, lastLines, runArgv } from "./machine-core"
 
@@ -13,12 +13,15 @@ export const [running, setRunning] = createState<Set<string>>(new Set())
 /** the last run's output, newest lines last */
 export const [output, setOutput] = createState<{ id: string; lines: string[]; ok: boolean | null }>({ id: "", lines: [], ok: null })
 
-const notify = (summary: string, body: string) => execAsync(["notify-send", "-a", "machine", summary, body]).catch(() => {})
+// Two actions may run together; the panel follows the one started last.
+let latest = ""
+const show = (id: string, lines: string[], ok: boolean | null) => { if (latest === id) setOutput({ id, lines, ok }) }
 
 export async function runMachine(id: string) {
   const a = MACHINE_ACTIONS.find((x) => x.id === id)
   if (!a || running.peek().has(id)) return
   setRunning((s) => new Set(s).add(id))
+  latest = id
   setOutput({ id, lines: [`$ ${a.label}`], ok: null })
   logEvent("shell", `machine: ${a.label}`)
   const lines: string[] = []
@@ -34,7 +37,7 @@ export async function runMachine(id: string) {
         out.read_line_async(GLib.PRIORITY_DEFAULT, null, (_s, r) => { try { res([out.read_line_finish_utf8(r)[0]]) } catch (e) { rej(e) } }))
       if (line === null) break
       lines.push(line)
-      setOutput({ id, lines: lastLines(lines, 8), ok: null })
+      show(id, [`$ ${a.label}`, ...lastLines(lines, 7)], null)
     }
     await new Promise<void>((res) => p.wait_async(null, () => res()))
     ok = p.get_successful()
@@ -43,7 +46,6 @@ export async function runMachine(id: string) {
   } finally {
     setRunning((s) => { const n = new Set(s); n.delete(id); return n })
   }
-  setOutput({ id, lines: lastLines(lines, 8), ok })
+  show(id, [`$ ${a.label} ${ok ? "ok" : "failed"}`, ...lastLines(lines, 7)], ok)
   logEvent("shell", `machine: ${a.label} ${ok ? "ok" : "failed"}`, ok ? "normal" : "warn")
-  void notify(ok ? `${a.label}: ok` : `${a.label}: failed`, ok ? "" : lastLines(lines, 4).join("\n"))
 }

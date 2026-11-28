@@ -56,6 +56,7 @@ window.hub, window.clickaway { background: transparent; }
 
 .card-notices .panel-title { color: $body; }
 .card-toggles .panel-title { color: $key; }
+.card-machine .machine-out { color: $meta; &.failed { color: $alarm; } }
 .hub-head { min-height: $cell-h; }
 .card-notices .toast { margin-top: $sp-2; }
 // toggles: outlined, not filled — amber when on, dim when off, both brighten on hover

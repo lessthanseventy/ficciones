@@ -14,6 +14,7 @@ test("a run goes through a transient unit from the repo", () => {
   assert.deepEqual(argv.slice(0, 3), ["systemd-run", "--user", "--pipe"])
   assert.ok(argv.includes("--working-directory=/r"))
   assert.deepEqual(argv.slice(-3), ["mise", "run", "home:switch"])
+  assert.ok(argv.includes("bash") && argv.some((x) => x.includes("notify-send")), "the unit sends its own notice")
 })
 
 test("the tail keeps the last lines only", () => {

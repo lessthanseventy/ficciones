@@ -172,7 +172,7 @@ export default function Hub() {
             </button>
           ))}
           <label
-            cssClasses={output((o) => ["sm", o.ok === false ? "crit" : "dim"])}
+            cssClasses={output((o) => ["sm", "machine-out", ...(o.ok === false ? ["failed"] : [])])}
             label={output((o) => o.lines.join("\n"))}
             visible={output((o) => o.lines.length > 0)}
             xalign={0}
