@@ -15,7 +15,7 @@
     memorySize = 6144;
     cores = 4;
     graphics = false;
-    # The disk lives where runner-vm.sh points NIXOS_DISK_IMAGE, and `down` deletes it.
+    # The disk lives where runner-vm.sh points NIX_DISK_IMAGE, and `down` deletes it.
     # User-mode networking: the guest has outbound access and the host reaches it only through
     # these loopback forwards, which is the "private net" of the stand-in. epmd is 24369 on the
     # host (its own epmd holds 4369): ERL_EPMD_PORT=24369 there.
@@ -75,8 +75,8 @@
   environment.systemPackages = with pkgs; [
     git
     mise
-    erlang
-    elixir
+    beamPackages.erlang
+    beamPackages.elixir
     zig
     gcc
     gnumake

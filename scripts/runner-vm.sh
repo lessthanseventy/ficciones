@@ -23,7 +23,7 @@ up)
 	e_cores="$(cat /sys/devices/cpu_atom/cpus 2>/dev/null || true)"
 	pin=()
 	[ -z "$e_cores" ] || pin=(taskset -c "$e_cores")
-	NIXOS_DISK_IMAGE="$state/disk.qcow2" QEMU_OPTS="-display none -serial file:$state/console.log" \
+	NIX_DISK_IMAGE="$state/disk.qcow2" TMPDIR="$state" QEMU_OPTS="-display none -serial file:$state/console.log" \
 		setsid "${pin[@]}" "$vm"/bin/run-runner-vm >"$state/qemu.out" 2>&1 &
 	echo $! >"$state/pid"
 	for _ in $(seq 120); do
