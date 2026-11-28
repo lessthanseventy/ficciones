@@ -60,7 +60,7 @@ in
     record="$HOME/.claude/.ficciones-allow.json"
     prev='[]'
     [ -f "$record" ] && prev=$(cat "$record")
-    dead='["Write(~/projects/*/.worktrees/**)","Write(~/.cache/babylon/work/**)"]'
+    dead='["Write(~/projects/*/.worktrees/**)","Write(~/.cache/babylon/work/**)","mcp__plugin_menard_menard__edit","mcp__plugin_menard_menard__write"]'
     arena="$HOME/projects/arena"
     has_arena=false
     [ -f "$arena/hooks/hooks.json" ] && has_arena=true

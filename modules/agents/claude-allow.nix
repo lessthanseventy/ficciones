@@ -1,6 +1,6 @@
 # The permission rules the Claude Code wiring (./claude.nix) merges into settings.json.
 let
-  board = map (t: "mcp__plugin_arena_babylon__" + t) [
+  board = map (t: "mcp__plugin_babylon_babylon__" + t) [
     "claim_ticket"
     "submit_ticket"
     "release_ticket"

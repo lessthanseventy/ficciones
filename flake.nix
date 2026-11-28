@@ -293,7 +293,7 @@
           let
             allow = import ./modules/agents/claude-allow.nix;
             expected =
-              map (t: "mcp__plugin_arena_babylon__" + t) [
+              map (t: "mcp__plugin_babylon_babylon__" + t) [
                 "claim_ticket"
                 "submit_ticket"
                 "release_ticket"
@@ -316,7 +316,7 @@
             missing = builtins.filter (r: !(builtins.elem r allow)) expected;
             forbidden =
               builtins.filter (r: builtins.elem r allow) [
-                "mcp__plugin_arena_babylon__answer_proposal"
+                "mcp__plugin_babylon_babylon__answer_proposal"
                 "mcp__plugin_menard_menard__edit"
                 "mcp__plugin_menard_menard__write"
               ]
