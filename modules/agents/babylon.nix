@@ -58,6 +58,8 @@ in
       else
         printf 'babylon: install failed: %s\n' "$(printf '%s\n' "$out" | tail -n 1)" >&2
       fi
+    else
+      echo "babylon: no checkout at ${home}/projects/babylon, service not installed; mise run stack:clone" >&2
     fi
   '';
 }

@@ -4,7 +4,8 @@ One person's computer, as a repository: the installer, the desktop, the dotfiles
 wiring, declared in one place so the machine can be rebuilt on any box or in a throwaway VM and
 come back the same. Named after Borges' *Ficciones*, a collection of stories; this is a collection
 of modules. The programs it runs that are repos of their own, like [menard](https://github.com/lessthanseventy/menard)
-(Elixir editing for agents), are pinned here by path and wired in, not vendored.
+(Elixir editing for agents), are checkouts beside this one, wired in by path and not vendored:
+`mise run stack:clone` clones arena, babylon and menard, and `mise run check` fails while one is missing.
 
 ![The desktop in the uqbar palette: a rail of workspaces, clock and toggles down the left, a bar of meters across the top, the deck along the bottom, and the synthwavecity hack behind them, a striped sun setting over a neon grid](docs/screenshots/desktop.webp)
 
@@ -102,6 +103,8 @@ cd ~/projects/ficciones
 mise run hyprland:install   # once, sudo: the flake's mesa for /run/opengl-driver, a ly session for Hyprland
 mise run keyd:install       # once, sudo: the keyboard remap
 mise run home:switch        # the profile; afterwards, `mise run machine:update` applies a checkout
+mise run stack:clone        # arena, babylon and menard beside this checkout, each one installed
+mise run home:switch        # again, to wire their plugins into Claude Code
 ```
 
 On the Mac it is `mise run home:switch:mac`. Machine secrets are agenix files in `secrets/`, so a

@@ -27,6 +27,8 @@ Every verb is `mise run <name>`; the same loop for the human and the agents (AGE
 | `check:sandbox-sweep` | the sweep removes the placeholders a killed Claude sandbox leaves, and nothing live, tracked or real |
 | `check:session` | the session command sets a session's goal and next, and briefs them |
 | `check:shell` | the desktop shell's own gate (shell:check), where ags is installed |
+| `check:stack` | arena, babylon and menard are checked out where the modules read them, with the files the switch wires in |
+| `check:stack-script` | stack:clone and check:stack against throwaway repos: red naming what is missing, clone fills only the gaps |
 | `check:statusline` | the Claude statusline box fits the pane: unchanged at a full width, wrapped between whole segments and bordered at a narrow one |
 | `check:switch-reload` | a switch reloads the running programs whose files changed, and names what needs a new terminal, Claude session or login |
 | `check:tmux-save` | the tmux save filter keeps hand-made sessions and windows and drops babylon's |
@@ -128,6 +130,12 @@ Every verb is `mise run <name>`; the same loop for the human and the agents (AGE
 | `shot:monitor` | desktop: grim the focused monitor to ~/pictures/screenshots, print the path |
 | `shot:region` | desktop: grim an arbitrary rectangle in global compositor coords (arg: 'X,Y WxH', e.g. '1920,40 48x280') — the escape hatch when the thing you want is not a window or a layer |
 | `shot:window` | desktop: grim one window (arg: class/title regex; none = focused) to ~/pictures/screenshots, print the path |
+
+## stack
+
+| verb | does |
+|---|---|
+| `stack:clone` | clone arena, babylon and menard beside this checkout (BABYLON_PROJECTS, default ~/projects; remotes from STACK_REMOTE) and run each one's install; one already there is left alone |
 
 ## theme
 

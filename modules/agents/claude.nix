@@ -67,6 +67,8 @@ in
     babylon="$HOME/projects/babylon"
     has_babylon=false
     [ -f "$babylon/hooks/hooks.json" ] && has_babylon=true
+    $has_arena || echo "claude: no arena plugin at $arena, sessions start without it; mise run stack:clone" >&2
+    $has_babylon || echo "claude: no babylon plugin at $babylon, sessions start without it; mise run stack:clone" >&2
     snap() { PATH=/usr/bin:/nix/var/nix/profiles/default/bin:$PATH sh ${./plugin-snapshot.sh} snapshot "$1" "$2" || printf '%s\n' "$1"; }
     arena_dir="$arena"
     babylon_dir="$babylon"

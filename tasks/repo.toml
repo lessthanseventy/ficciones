@@ -93,4 +93,16 @@ run = "command -v ags >/dev/null || { echo 'check:shell — no ags on PATH, not 
 
 ["check"]
 description = "Everything green: the names gate, the cap hook, the session hook and command, the mods' tests, the desktop shell's gate, the manual's drift check, and the flake"
-depends = ["check:names", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:switch-reload", "check:sandbox-sweep", "check:hypr-dpms", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:shell", "manual:check", "flake:check"]
+depends = ["check:names", "check:stack", "check:stack-script", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:switch-reload", "check:sandbox-sweep", "check:hypr-dpms", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:shell", "manual:check", "flake:check"]
+
+["stack:clone"]
+description = "clone arena, babylon and menard beside this checkout (BABYLON_PROJECTS, default ~/projects; remotes from STACK_REMOTE) and run each one's install; one already there is left alone"
+run = "scripts/stack.sh clone"
+
+["check:stack"]
+description = "arena, babylon and menard are checked out where the modules read them, with the files the switch wires in"
+run = "scripts/stack.sh check"
+
+["check:stack-script"]
+description = "stack:clone and check:stack against throwaway repos: red naming what is missing, clone fills only the gaps"
+run = "scripts/stack.test.sh"
