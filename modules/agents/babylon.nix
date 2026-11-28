@@ -48,17 +48,17 @@ in
     '')
   ];
 
-  # After reloadSystemd, which stops a unit the new generation no longer links: install then starts
-  # babylon again, and never leaves it stopped by that step.
-  # install puts the PATH it finds (tmux, git, mise, claude, jq, curl) into the service, so the
-  # profile's bin leads; coreutils is there for the Mac's `timeout`, which it only needs there.
   # The board's hourly dump goes to this checkout of the private babylon-board repo, cloned by hand
-  # (docs/manual/bring-up.md). force: the file was hand-made before it was declared.
+  # (docs/manual/bring-up.md). force: a hand-made file at this path would otherwise stop the switch.
   xdg.configFile."babylon/backups" = {
     force = true;
     text = "${home}/.local/share/babylon/backup\n";
   };
 
+  # After reloadSystemd, which stops a unit the new generation no longer links: install then starts
+  # babylon again, and never leaves it stopped by that step.
+  # install puts the PATH it finds (tmux, git, mise, claude, jq, curl) into the service, so the
+  # profile's bin leads; coreutils is there for the Mac's `timeout`, which it only needs there.
   home.activation.babylonService = lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
     if [ -x ${babylonBin} ]; then
       if out=$(BABYLON_OFFER=${offerRepos} \
