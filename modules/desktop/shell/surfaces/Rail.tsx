@@ -52,11 +52,15 @@ function Workspaces({ connector }: { connector: string }) {
       <For each={mine}>
         {(ws) => {
           // clients too: a window opening on a workspace you are not on changes no focus
-          const classes = createComputed(() => { focusedWorkspace(); clients(); return [
-            "ws",
-            ...(active()?.id === ws.id ? ["focused"] : []),
-            ...(ws.get_clients().length > 0 ? ["occupied"] : []),
-          ] })
+          let last = ""
+          let held: string[] = []
+          const classes = createComputed(() => {
+            focusedWorkspace(); clients()
+            const next = ["ws", ...(active()?.id === ws.id ? ["focused"] : []), ...(ws.get_clients().length > 0 ? ["occupied"] : [])]
+            // the same classes keep the same array: every client event would re-set them otherwise
+            if (next.join(" ") !== last) { last = next.join(" "); held = next }
+            return held
+          })
           // Super held + hover shows the workspace's windows off to the right; a click goes there
           return (
             <menubutton

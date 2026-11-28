@@ -3,9 +3,15 @@ import Apps from "gi://AstalApps"
 import type Hyprland from "gi://AstalHyprland"
 
 const apps = new Apps.Apps()
+const byClass = new Map<string, string>()
 export function iconFor(c: Hyprland.Client): string {
-  const q = apps.exact_query(c.class)[0] ?? apps.fuzzy_query(c.class)[0]
-  return q?.iconName ?? "application-x-executable"
+  let icon = byClass.get(c.class)
+  if (icon === undefined) {
+    const q = apps.exact_query(c.class)[0] ?? apps.fuzzy_query(c.class)[0]
+    icon = q?.iconName ?? "application-x-executable"
+    byClass.set(c.class, icon)
+  }
+  return icon
 }
 
 /** The speaker glyph for a volume: mute, off (0), no wave (<20%), one wave (<60%), two. */

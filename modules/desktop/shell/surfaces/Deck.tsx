@@ -48,7 +48,10 @@ function pick() {
   const pids = soundPids.peek()
   const playing = (x: Mpris.Player) => x.playbackStatus === Mpris.PlaybackStatus.PLAYING || playerSounding(x.busName, pids)
   const p = ps.find(playing) ?? ps.find((x) => x.title) ?? null
-  setNow(p ? { p, title: p.title ?? "", artist: p.artist ?? "", playing: playing(p) } : null)
+  const next = p ? { p, title: p.title ?? "", artist: p.artist ?? "", playing: playing(p) } : null
+  const was = nowPlaying.peek()
+  if (was?.p === next?.p && was?.title === next?.title && was?.artist === next?.artist && was?.playing === next?.playing) return
+  setNow(next)
 }
 soundPids.subscribe(pick)
 function hook() {

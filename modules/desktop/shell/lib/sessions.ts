@@ -68,7 +68,7 @@ async function refresh() {
     const now = all.filter((s) => alive(s, live, at, (cwd) => GLib.file_test(cwd, GLib.FileTest.IS_DIR)))
     const before = new Map(sessions.peek().map((s) => [s.id, s]))
     for (const sfx of new Set(chimes(before, now, at))) play(sfx)
-    setSessions(now)
+    if (JSON.stringify(now) !== JSON.stringify(sessions.peek())) setSessions(now)
   } finally {
     reading = false
     if (again) { again = false; void refresh() }
