@@ -46,5 +46,12 @@ rm "$BABYLON_PROJECTS/babylon/hooks/hooks.json"
 out=$(bash "$stack" check 2>&1) && fail "check passes with babylon's hooks gone" "$out"
 case $out in *hooks/hooks.json*) ;; *) fail "check names the missing file" "$out" ;; esac
 
+printf '[tasks.install]\nrun = "exit 1"\n' >"$t/src/arena/mise.toml"
+git -C "$t/src/arena" -c user.name=t -c user.email=t@t commit -qam broken
+export BABYLON_PROJECTS=$t/fresh
+out=$(bash "$stack" clone 2>&1) && fail "clone passes when an install fails" "$out"
+case $out in *"arena: cloned, but its install failed"*) ;; *) fail "clone names the install that failed" "$out" ;; esac
+[ -e "$BABYLON_PROJECTS/babylon" ] && fail "clone stops at the failed install" "$out"
+
 [ $bad = 0 ] && echo "stack: ok"
 exit $bad

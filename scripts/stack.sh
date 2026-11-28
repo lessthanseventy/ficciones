@@ -2,7 +2,8 @@
 # The agent stack the flake's modules expect beside this checkout: arena, babylon and menard.
 #   stack.sh check   red, naming each one, when a checkout or a file the modules read is missing
 #   stack.sh clone   clone the missing ones from $STACK_REMOTE/<repo> and run each one's install
-# The modules read $HOME/projects/<repo>; BABYLON_PROJECTS moves it for babylon and arena alike.
+# The modules and arena always read $HOME/projects/<repo>; BABYLON_PROJECTS moves only this script's
+# folder, so check:stack tests what a switch wires in only at the default.
 set -u
 dir=${BABYLON_PROJECTS:-$HOME/projects}
 remote=${STACK_REMOTE:-https://github.com/lessthanseventy}
