@@ -26,10 +26,11 @@ export const MACHINE_ACTIONS: MachineAction[] = [
 ]
 
 // The unit ends its own run with the notice: a restart of the shell takes the shell's reader away,
-// and the tee keeps logging (SIGPIPE ignored, tee warns instead of exiting) until the action ends.
+// and the tee keeps logging until the action ends. warn-nopipe, not warn: a lost reader must not
+// turn tee's exit, and with pipefail the run's, into a failure.
 const WRAP = [
   'trap "" PIPE; set -o pipefail; log=$(mktemp); label=$1; shift',
-  '"$@" 2>&1 | tee --output-error=warn "$log"; rc=$?',
+  '"$@" 2>&1 | tee --output-error=warn-nopipe "$log"; rc=$?',
   'if [ "$rc" -eq 0 ]; then s=ok; else s=failed; fi',
   'notify-send -a machine "$label: $s" "$(tail -n 4 "$log")"; rm -f "$log"; exit "$rc"',
 ].join("\n")
