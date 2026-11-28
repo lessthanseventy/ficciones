@@ -20,7 +20,7 @@ import { hhmm, duration } from "../lib/format"
 import { execAsync } from "ags/process"
 import { timer, left, stopTimer, startCountdown, startPomodoro, parseSpec } from "../lib/timer"
 import { groups, dismissGroup, urgencyOf, type Group } from "./Notifications"
-import { fullscreenMonitors } from "../lib/hypr"
+import { fullscreenMonitors, hypr } from "../lib/hypr"
 import { MediaCard } from "../panes/Media"
 import { soundPids, playerSounding, volumeWheel } from "../lib/sound"
 
@@ -79,12 +79,16 @@ const trackText = createComputed(() => {
   const d = loop + loop
   return d.slice(off % loop.length, (off % loop.length) + TRACK_W)
 })
-nowPlaying.subscribe(() => {
+// no row, nothing to slide, while every monitor shows a fullscreen window
+const rowShown = () => hypr.get_monitors().some((m) => !fullscreenMonitors.peek().has(m.name))
+const retime = () => {
   const n = nowPlaying.peek()
   const long = !!n && [n.title, n.artist].filter(Boolean).join(" — ").length > TRACK_W
-  if (long && n?.playing) { slider ??= interval(300, () => setSlide((x) => x + 1)) }
+  if (long && n?.playing && rowShown()) { slider ??= interval(300, () => setSlide((x) => x + 1)) }
   else { slider?.cancel(); slider = null; setSlide(0) }
-})
+}
+nowPlaying.subscribe(retime)
+fullscreenMonitors.subscribe(retime)
 
 // ── the log line, shared by row and drawer ────────────────────────────────────────────────
 function Line({ e, wide = false }: { e: Entry; wide?: boolean }) {

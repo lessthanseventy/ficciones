@@ -33,6 +33,7 @@ export default function Spectrum({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
         }
         size()
         onCleanup(height.subscribe(size))
+        onCleanup(() => self.destroy())
         // on every map, as hiding drops the surface: clicks fall through to the desktop
         self.connect("map", () => self.get_surface()?.set_input_region(new Cairo.Region()))
       }}
