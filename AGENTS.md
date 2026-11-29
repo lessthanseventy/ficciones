@@ -127,3 +127,4 @@ exists — a rename that
 strands a reference fails here instead of at 2am. A claim that something works is backed by the
 command that proved it — and the agent and human run the *same* `mise` tasks, so "it works" means the
 shared task passed, not two private ones.
+A check whose tool is missing prints `SKIPPED …` and passes; `CHECK_STRICT=1` makes it fail instead.

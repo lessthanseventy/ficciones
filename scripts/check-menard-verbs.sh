@@ -4,8 +4,9 @@
 set -euo pipefail
 menard="${MENARD:-$HOME/projects/menard/bin/menard}"
 [ -x "$menard" ] || {
-	echo "check-menard-verbs — no menard at $menard, not run"
-	exit 0
+	echo "SKIPPED check-menard-verbs — no menard at $menard"
+	[ -z "${CHECK_STRICT:-}" ]
+	exit
 }
 calls="$(dirname "$0")/../modules/agents/mods/transcript-rows/hooks/calls.ts"
 ours="$(sed -n "s/^const VERBS = '\(.*\)'.*/\1/p" "$calls" | tr ' ' '\n' | sort)"
