@@ -43,6 +43,10 @@ run = "scripts/hypr-lua-check.sh"
 description = "hypr: open and close a window in a nested Hyprland with HyprWindowShade loaded, and photograph the close shader as a contact sheet — the burn, seen without logging out"
 run = "scripts/hypr-close-frames.sh"
 
+["hypr:decoration-cost"]
+description = "hypr: the live compositor's CPU with shadow, glow, wobble, glass and dim_inactive each turned off in turn (hands off the desktop while it runs; options are restored on exit)"
+run = "scripts/hypr-decoration-cost.sh"
+
 
 # The desktop shell (modules/desktop/shell). `ags` on PATH comes from home:switch (the same
 # build the package used), so the dev loop and the store package see one Astal.
