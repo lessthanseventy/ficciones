@@ -5,7 +5,7 @@
 # X server and every child; nothing touches the screen. Safe: under 5 % of a core, no /dev/dri fd,
 # alive for the whole run. JOBS hacks run at once, each niced and on one thread.
 #   scripts/xss-measure.sh [--check] [HACK…]   SECS=60 FPS=10 W=960 H=600 JOBS=4
-# --check only compares the file's xscreensaver version with xss-host's (exit 1 when stale).
+# --check only compares the file's xscreensaver version with the flake's (exit 1 when stale).
 set -u
 cd "$(dirname "$0")/.." || exit 1
 out=modules/desktop/xss-safe.tsv

@@ -33,7 +33,7 @@ Every verb is `mise run <name>`; the same loop for the human and the agents (AGE
 | `check:statusline` | the Claude statusline box fits the pane: unchanged at a full width, wrapped between whole segments and bordered at a narrow one |
 | `check:switch-reload` | a switch reloads the running programs whose files changed, and names what needs a new terminal, Claude session or login |
 | `check:tmux-save` | the tmux save filter keeps hand-made sessions and windows and drops babylon's |
-| `check:xss-safe` | the measured safe set of screensaver hacks was measured on the installed xscreensaver's version |
+| `check:xss-safe` | the measured safe set of screensaver hacks was measured on the flake's xscreensaver version |
 
 ## desktop
 

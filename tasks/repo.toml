@@ -90,11 +90,11 @@ run = "modules/tmux-save-filter.test.sh"
 description = "the session command sets a session's goal and next, and briefs them"
 run = "modules/agents/session.test.sh"
 
-# The flake builds the shell's bundle, which checks no types.
 ["check:xss-safe"]
-description = "the measured safe set of screensaver hacks was measured on the installed xscreensaver's version"
+description = "the measured safe set of screensaver hacks was measured on the flake's xscreensaver version"
 run = "scripts/xss-measure.sh --check"
 
+# The flake builds the shell's bundle, which checks no types.
 ["check:shell"]
 description = "the desktop shell's own gate (shell:check), where ags is installed"
 run = "command -v ags >/dev/null || { echo 'SKIPPED check:shell — no ags on PATH'; [ -z \"${CHECK_STRICT:-}\" ]; exit; }; mise run shell:check"
