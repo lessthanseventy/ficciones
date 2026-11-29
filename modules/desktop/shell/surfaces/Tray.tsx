@@ -22,7 +22,7 @@ import { hypr, focusedWorkspace } from "../lib/hypr"
 import Pango from "gi://Pango?version=1.0"
 import { vpn, mullvad, mullvadToggle, wgConfigs, wgToggle } from "../lib/vpn"
 import { timeout } from "ags/time"
-import { createPoll } from "../lib/poll"
+
 import { toggleLauncher } from "./Launcher"
 import { screenshot, annotate, startRecording, stopRecording, recording, lastRegion, type Target } from "../lib/capture"
 
@@ -240,7 +240,8 @@ function Sni() {
  * The clipboard: the last few clips cliphist holds — an image clip is a thumbnail (decoded once
  * into the cache), a text clip its first line with its length — click one to copy it back to
  * the top, with a line to the full picker (the launcher in clip mode). The bar cell names the
- * newest clip's kind: cliphist's count sits at its cap and says nothing.
+ * newest clip's kind: cliphist's count sits at its cap and says nothing. The list is read at
+ * startup and each time the card opens.
  */
 type Clip = { id: string; kind: "text" | "image"; text: string; meta: string; file?: string }
 const CLIP_DIR = `${GLib.get_user_cache_dir()}/astal-shell/clips`
@@ -259,9 +260,8 @@ const THUMB_H = 48
 const thumb = (file: string): Gdk.Texture | null => {
   try { return Gdk.Texture.new_for_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(file, 160, THUMB_H, true)) } catch { return null }
 }
-const newestKind = createPoll("—", 15_000, async () => {
-  try { const c = parseClip((await execAsync(["sh", "-c", "cliphist list | head -n 1"])).trim()); return c ? (c.kind === "image" ? "img" : "txt") : "—" } catch { return "—" }
-})
+// read when the card opens, not on a timer: the cell shows the kind as of the last look
+const newestKind = recentClips((l) => (l[0] ? (l[0].kind === "image" ? "img" : "txt") : "—"))
 // a decoded clip outlives its entry in cliphist otherwise: a wiped screenshot stays on disk
 function pruneClips(keep: Set<string>) {
   try {
@@ -285,6 +285,7 @@ async function refreshClips() {
     pruneClips(new Set(clips.map((c) => c.id)))
   } catch { setRecentClips([]) }
 }
+refreshClips()
 const copyClip = (c: Clip) => execAsync(["sh", "-c", 'cliphist decode "$1" | wl-copy', "_", c.id]).then(refreshClips).catch(console.error)
 function ClipItem() {
   let pop: HoverPop | null = null

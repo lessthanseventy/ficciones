@@ -3,7 +3,9 @@
 // /etc/wireguard. The rail's item shows on/off; its card lists them, click to toggle.
 // Nothing here is exercised by tests — a tunnel change is Andrew's to make.
 import { createDistinctPoll as createPoll } from "./poll"
-import { execAsync } from "ags/process"
+import { createState } from "ags"
+import { execAsync, subprocess } from "ags/process"
+import { timeout, type Timer } from "ags/time"
 import Gio from "gi://Gio?version=2.0"
 import { logEvent } from "./log"
 
@@ -18,9 +20,12 @@ export const vpn = createPoll<string[]>([], 5000, async () => {
 
 export type Mullvad = { present: boolean; connected: boolean; state: string; location: string; relay: string; expires: string }
 const NONE: Mullvad = { present: false, connected: false, state: "", location: "", relay: "", expires: "" }
-// the relay and the account's expiry barely change: fetched every 5 min, the status every poll
+// the relay and the account's expiry barely change: fetched every 5 min. The status is read when
+// `mullvad status listen` says the tunnel changed, not on a timer.
 let relay = "", expires = "", slowAt = 0
-export const mullvad = createPoll<Mullvad>(NONE, 5000, async () => {
+const [mullvad, setMullvad] = createState<Mullvad>(NONE)
+export { mullvad }
+async function readMullvad(): Promise<Mullvad> {
   try {
     const st = (await execAsync(["mullvad", "status"])).trim().split("\n")
     const state = st[0]?.trim() ?? ""
@@ -32,7 +37,29 @@ export const mullvad = createPoll<Mullvad>(NONE, 5000, async () => {
     }
     return { present: true, connected: /^connected/i.test(state), state, location, relay, expires }
   } catch { return NONE }
-})
+}
+let reading = false, again = false, burst: Timer | null = null
+async function refreshMullvad() {
+  if (reading) { again = true; return }
+  reading = true
+  try {
+    const next = await readMullvad()
+    if (JSON.stringify(next) !== JSON.stringify(mullvad.peek())) setMullvad(next)
+  } finally {
+    reading = false
+    if (again) { again = false; refreshMullvad() }
+  }
+}
+// one read per burst: a connect prints several lines
+const onMullvadLine = () => { if (!burst) burst = timeout(200, () => { burst = null; refreshMullvad() }) }
+function listenMullvad() {
+  refreshMullvad()
+  try {
+    // a daemon restart ends the listener: read again and re-attach in a while
+    subprocess(["mullvad", "status", "listen"], onMullvadLine, () => {}).connect("exit", () => timeout(30_000, listenMullvad))
+  } catch { /* no mullvad CLI: the status stays NONE */ }
+}
+listenMullvad()
 export const mullvadToggle = async () => {
   const on = mullvad.peek().connected
   logEvent("shell", `mullvad ${on ? "disconnect" : "connect"}`)

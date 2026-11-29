@@ -1,6 +1,6 @@
 // What is actually making sound: PipeWire's output streams in state "running" (pw-dump), read
-// when PulseAudio's event stream names a stream and every 10 s besides: a stream that goes
-// idle without being corked says nothing. Mpris says PLAYING/Paused as the page feels like it — Floorp on a streaming
+// when PulseAudio's event stream names a stream, and every 10 s while one is running: a stream
+// that goes idle without being corked says nothing. Mpris says PLAYING/Paused as the page feels like it — Floorp on a streaming
 // site sat on Paused with the audio live — and AstalWp's stream state never
 // leaves CREATING here, so this is the one honest signal. Per process, so a player can be
 // matched to its stream (its Mpris bus name → pid, through the bus).
@@ -35,7 +35,8 @@ const onEvent = (line: string) => {
 // without pactl (no pipewire-pulse) the old pace is the only signal there is
 let evented = true
 try { subprocess(["pactl", "subscribe"], onEvent, () => {}) } catch { evented = false }
-interval(evented ? 10_000 : 2000, poll)
+// a stream that starts says so; one that goes idle does not, so only a sounding shell re-reads
+interval(evented ? 10_000 : 2000, () => { if (!evented || soundPids.peek().size > 0) poll() })
 poll()
 
 // an Mpris bus name → its process; 0 while unresolved, -1 when the bus has no answer. Asked again
