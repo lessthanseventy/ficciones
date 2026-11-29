@@ -1,9 +1,12 @@
 // The pure half of the desktop's needs-you notices: one notice per item id in shell.json's needs_you whose tier is now.
 import type { Item } from "./board-core"
 
-/** An item of any tier but "now" (later, system) is never noticed, nor is a status-only one (it asks nothing of the human); one with no tier is, as before tiers existed. New ids are raised unless arena is in front, where they are only marked seen; ids that left are closed. */
+/** The items that raise a notice, and so the N of "▲ N need you": tier now, or none, as before tiers existed; later and system never, nor a status-only one (it asks nothing of the human). */
+export const noticed = (all: Item[]) => all.filter((i) => !i.status && (i.tier === null || i.tier === "now"))
+
+/** New ids are raised unless arena is in front, where they are only marked seen; ids that left are closed. */
 export function plan(raised: ReadonlySet<string>, all: Item[], arenaInFront: boolean) {
-  const now = all.filter((i) => !i.status && (i.tier === null || i.tier === "now"))
+  const now = noticed(all)
   const ids = new Set(now.map((i) => i.id))
   return {
     raise: arenaInFront ? [] : now.filter((i) => !raised.has(i.id)),

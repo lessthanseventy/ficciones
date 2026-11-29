@@ -8,7 +8,7 @@ import { hypr } from "./hypr"
 import { logEvent } from "./log"
 import { goToArena } from "./sessions"
 import { findArena, itemArgs } from "./sessions-core"
-import { HINT, chosen, noticeArgv, parseRaised, plan } from "./needs-core"
+import { HINT, chosen, noticeArgv, noticed, parseRaised, plan } from "./needs-core"
 import type { Item } from "./board-core"
 
 const notifd = Notifd.get_default()
@@ -74,7 +74,8 @@ function follow() {
   const p = plan(new Set(raised.keys()), b.needsYou, inFront())
   for (const id of p.close) close(id)
   for (const id of p.seen) raised.set(id, null)
-  for (const i of p.raise) raise(i, b.needsYou.length, b.socket)
+  const n = noticed(b.needsYou).length
+  for (const i of p.raise) raise(i, n, b.socket)
   if (p.close.length || p.seen.length) save()
 }
 

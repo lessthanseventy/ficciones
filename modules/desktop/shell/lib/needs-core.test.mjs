@@ -1,7 +1,7 @@
 // node --test lib/needs-core.test.mjs (mise shell:test): which notices a needs_you list raises and closes.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { plan, noticeArgv, chosen, parseRaised } from "./needs-core.ts"
+import { plan, noticed, noticeArgv, chosen, parseRaised } from "./needs-core.ts"
 import { items } from "./board-core.ts"
 import { itemArgs } from "./sessions-core.ts"
 
@@ -54,6 +54,12 @@ test("only a tier-now item is raised; a later one is not, and one with no tier i
   assert.deepEqual(plan(new Set(), [later, { ...later, id: "sendback:2", kind: "sendback", tier: "system" }], false), { raise: [], seen: [], close: [] })
   assert.deepEqual(plan(new Set(), [later, now, proposal], false).raise.map((i) => i.id), ["ask:5", "proposal:3"])
   assert.deepEqual(plan(new Set(["try:1"]), [later], false).close, ["try:1"])
+})
+
+test("the N in the title counts the noticed items, not later or system ones", () => {
+  const later = { ...proposal, id: "try:1", kind: "try", tier: "later" }
+  const system = { ...later, id: "sendback:2", kind: "sendback", tier: "system" }
+  assert.equal(noticed([later, system, { ...words, tier: "now" }, proposal]).length, 2)
 })
 
 test("a now notice is critical; one with no tier keeps the default urgency", () => {
