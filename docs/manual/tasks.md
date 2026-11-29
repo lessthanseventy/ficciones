@@ -122,7 +122,7 @@ Every verb is `mise run <name>`; the same loop for the human and the agents (AGE
 | `shell:dev` | shell: run the shell from source (Ctrl+C stops it); pkill -x gjs first — the dbus name is taken while the installed shell runs |
 | `shell:logs` | shell: follow the astal-shell unit's journal |
 | `shell:restart` | shell: restart the astal-shell user unit (VM / post-cutover) |
-| `shell:test` | shell: the pure-logic tests (node --test, no gi): lib/*.test.mjs |
+| `shell:test` | shell: the pure-logic tests (node --test, no gi): lib/*.test.mjs, then lib/*.gjs.ts under gjs |
 
 ## shot
 

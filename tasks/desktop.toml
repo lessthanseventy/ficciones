@@ -130,12 +130,14 @@ run = [
   # tsc does not report @deprecated, so gnim's two deprecated forms are refused by grep
   "dep=$(grep -rnE 'createComputed\\(\\s*\\[|\\.get\\(\\)' --include=*.ts --include=*.tsx --exclude-dir=node_modules --exclude-dir=@girs . || true); if [ -n \"$dep\" ]; then echo \"$dep\"; echo 'shell:check — deprecated gnim API: createComputed(() => …) not the deps array, .peek() not .get()'; exit 1; fi; echo 'shell:check — no deprecated gnim API'",
   "node --test lib/*.test.mjs",
+  # gjs's TextDecoder is not node's (no stream option), so what decodes the Hyprland socket is tested in gjs itself
+  "gt=$(mktemp -d)/t; ags bundle --gtk 4 lib/hyprsock-core.gjs.ts \"$gt\" && \"$gt\"",
 ]
 
 ["shell:test"]
-description = "shell: the pure-logic tests (node --test, no gi): lib/*.test.mjs"
+description = "shell: the pure-logic tests (node --test, no gi): lib/*.test.mjs, then lib/*.gjs.ts under gjs"
 dir = "modules/desktop/shell"
-run = "node --test lib/*.test.mjs"
+run = ["node --test lib/*.test.mjs", "gt=$(mktemp -d)/t; ags bundle --gtk 4 lib/hyprsock-core.gjs.ts \"$gt\" && \"$gt\""]
 
 ["shell:restart"]
 description = "shell: restart the astal-shell user unit (VM / post-cutover)"

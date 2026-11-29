@@ -1,6 +1,7 @@
 // Hyprland's request socket, spoken directly: `query("cursorpos")` without spawning hyprctl.
 import Gio from "gi://Gio?version=2.0"
 import GLib from "gi://GLib?version=2.0"
+import { decodeChunks } from "./hyprsock-core"
 
 const path = `${GLib.getenv("XDG_RUNTIME_DIR")}/hypr/${GLib.getenv("HYPRLAND_INSTANCE_SIGNATURE")}/.socket.sock`
 
@@ -10,15 +11,14 @@ export function query(cmd: string): string {
   const out = conn.get_output_stream()
   out.write_all(new TextEncoder().encode(cmd), null)
   const inp = new Gio.DataInputStream({ base_stream: conn.get_input_stream() })
-  const decoder = new TextDecoder()
-  let s = ""
+  const chunks: Uint8Array[] = []
   for (;;) {
     const bytes = inp.read_bytes(4096, null)
     if (bytes.get_size() === 0) break
-    s += decoder.decode(bytes.get_data() ?? new Uint8Array(), { stream: true })
+    chunks.push(bytes.get_data() ?? new Uint8Array())
   }
   conn.close(null)
-  return s + decoder.decode()
+  return decodeChunks(chunks)
 }
 
 Gio._promisify(Gio.SocketClient.prototype, "connect_async", "connect_finish")
@@ -30,19 +30,18 @@ export async function queryAsync(cmd: string, ms = 1500): Promise<string> {
   const cancel = new Gio.Cancellable()
   let fired = false
   const timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { fired = true; cancel.cancel(); return GLib.SOURCE_REMOVE })
-  const decoder = new TextDecoder()
   let conn: Gio.SocketConnection | null = null
   try {
     conn = (await new Gio.SocketClient().connect_async(new Gio.UnixSocketAddress({ path }), cancel)) as Gio.SocketConnection
     await conn.get_output_stream().write_all_async(new TextEncoder().encode(cmd), GLib.PRIORITY_DEFAULT, cancel)
     const inp = conn.get_input_stream()
-    let s = ""
+    const chunks: Uint8Array[] = []
     for (;;) {
       const bytes = (await inp.read_bytes_async(4096, GLib.PRIORITY_DEFAULT, cancel)) as GLib.Bytes
       if (bytes.get_size() === 0) break
-      s += decoder.decode(bytes.get_data()!, { stream: true })
+      chunks.push(bytes.get_data() ?? new Uint8Array())
     }
-    return s + decoder.decode()
+    return decodeChunks(chunks)
   } finally {
     if (!fired) GLib.source_remove(timer)
     try { conn?.close(null) } catch { /* already gone */ }
