@@ -191,6 +191,9 @@ function Backdrop() {
         <Row label="hacks in the pile" hint="the xscreensaver hacks rotate beside the ambients; software GL: about half a core, and the whole monitor repainted every frame">
           <OnOff k="backdrop.hacks" />
         </Row>
+        <Row label="every hack" hint="Live rotates only the hacks measured light and off the GPU (xss-safe.tsv); on, all of them">
+          <OnOff k="backdrop.everyHack" />
+        </Row>
         <Row label="hack frame rate" hint="frames a second at most, from the next hack; fewer is fewer repaints, and a slower hack">
           <Stepper k="backdrop.hackHz" stops={[5, 10, 15, 20, 30, 60]} fmt={(n) => `${n} Hz`} />
         </Row>

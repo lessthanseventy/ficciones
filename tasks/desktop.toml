@@ -11,6 +11,10 @@ run = "scripts/theme-gen.sh"
 description = "theme: check EVERY palette against the WCAG floors in contrast.nix (same check as flake's palette-contrast, with the full table printed)"
 run = "nix build --no-link --print-build-logs .#checks.x86_64-linux.palette-contrast"
 
+["xss-safe:measure"]
+description = "desktop: measure every screensaver hack headless (60 s each, CPU at the capped rate, GPU fds, crashes) and rewrite modules/desktop/xss-safe.tsv, the set Live rotates; about two hours"
+run = "scripts/xss-measure.sh"
+
 ["flake:bump"]
 description = "machine: nix flake update — every input, Expert included (it builds from its own flake)"
 run = "nix flake update"

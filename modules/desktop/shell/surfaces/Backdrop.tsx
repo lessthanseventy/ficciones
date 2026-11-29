@@ -19,7 +19,7 @@ import Graphene from "gi://Graphene?version=1.0"
 import Gsk from "gi://Gsk?version=4.0"
 import { showText } from "./Osd"
 import { closeAny } from "./Clickaway"
-import { loadHacks, hackNames, startHack, stopHack, pauseHack } from "../lib/xscreensaver"
+import { loadHacks, rotationHacks, startHack, stopHack, pauseHack } from "../lib/xscreensaver"
 import { pickTurn, type Turn } from "../lib/rotation-core"
 import { fullscreenMonitors } from "../lib/hypr"
 
@@ -109,7 +109,7 @@ class Canvas {
     const ambientsOff = setting("backdrop.ambientsOff").peek(), hacksOff = setting("backdrop.hacksOff").peek()
     return pickTurn(
       this.modes.map((m) => m.name).filter((n) => !ambientsOff.includes(n)),
-      setting("backdrop.hacks").peek() ? hackNames().filter((n) => !hacksOff.includes(n)) : [],
+      setting("backdrop.hacks").peek() ? rotationHacks().filter((n) => !hacksOff.includes(n)) : [],
       [...canvases.values()].map((c) => c.showing()),
     )
   }
@@ -225,7 +225,7 @@ const offNow = () => {
   const ambientsOff = setting("backdrop.ambientsOff").peek()
   for (const c of canvases.values()) {
     if (!c.timer) continue
-    if (c.hack ? !hacksOn || hacksOff.includes(c.hack) : !c.hold && ambientsOff.includes(c.modes[c.idx].name)) c.wake()
+    if (c.hack ? !hacksOn || hacksOff.includes(c.hack) || !rotationHacks().includes(c.hack) : !c.hold && ambientsOff.includes(c.modes[c.idx].name)) c.wake()
   }
 }
 // the new rate re-times every running canvas; the step counter carries on. One asleep through a
@@ -234,7 +234,7 @@ setting("backdrop.smoothHz").subscribe(() => {
   setFastHz(setting("backdrop.smoothHz").peek())
   for (const c of canvases.values()) if (c.timer && !c.asleep) { c.timer.cancel(); c.timer = interval(tickMs(), c.step) }
 })
-for (const k of ["backdrop.hacks", "backdrop.hacksOff", "backdrop.ambientsOff"] as const) setting(k).subscribe(offNow)
+for (const k of ["backdrop.hacks", "backdrop.hacksOff", "backdrop.everyHack", "backdrop.ambientsOff"] as const) setting(k).subscribe(offNow)
 
 const ORDER: BackdropMode[] = [...MODE_NAMES, "random", "photo"]
 /**

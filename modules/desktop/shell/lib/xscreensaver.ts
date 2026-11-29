@@ -10,14 +10,20 @@ import { setting } from "./settings"
 import { xwdFrame } from "./xwd-core"
 
 let hacks: string[] = []
+let safe: string[] = []
 const running = new Map<string, { p: Process; display: number; paused?: boolean }>() // monitor connector → its xss-host
 let display = 40 // an X display per start, so a stopping server never holds the next one's socket
 
-/** The hacks there are, once (empty when xss-host is missing). */
+const lines = async (flag: string) => (await execAsync(["xss-host", flag])).split("\n").map((s) => s.trim()).filter(Boolean)
+
+/** The hacks there are, and the measured-safe ones among them, once (empty when xss-host is missing). */
 export async function loadHacks() {
-  try { hacks = (await execAsync(["xss-host", "--list"])).split("\n").map((s) => s.trim()).filter(Boolean) } catch { hacks = [] }
+  try { hacks = await lines("--list") } catch { hacks = [] }
+  try { safe = await lines("--safe") } catch { safe = [] }
   return hacks
 }
+/** The hacks Live rotates: the safe ones, or every one with backdrop.everyHack. */
+export const rotationHacks = () => (setting("backdrop.everyHack").peek() ? hacks : hacks.filter((n) => safe.includes(n)))
 /** Every hack there is (after loadHacks), switched off or not. */
 export const hackNames = () => hacks
 

@@ -38,35 +38,50 @@ let
       ls "$hacks" | grep -vxE 'xscreensaver-.*|webcollage.*|vidwhacker|blitspin|bumps|carousel|decayscreen|distort|flipscreen3d|gleidescope|glslideshow|jigsaw|mirrorblob|photopile|ripples|rotzoomer|slidescreen|spotlight|twang|zoom|xanalogtv|esper|glitchpeg|mapscroller.*|xshadertoy|xsublim|alienbeacon|batteredplanet|bestill|bubblecolors|downfall|fluxcore|prococean|rigrekt|skyline|universeball'
       exit 0
     fi
+    # the hacks scripts/xss-measure.sh found light and GPU-free (xss-safe.tsv), which Live rotates
+    if [ "''${1:-}" = --safe ]; then
+      awk -F'\t' '!/^#/ && $5 == "yes" { print $1 }' ${./xss-safe.tsv}
+      exit 0
+    fi
+    if [ "''${1:-}" = --version ]; then
+      echo ${xscreensaver.version}
+      exit 0
+    fi
     export __EGL_VENDOR_LIBRARY_FILENAMES=${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json
     export __GLX_VENDOR_LIBRARY_NAME=mesa LIBGL_DRIVERS_PATH=${pkgs.mesa}/lib/dri
     export GBM_BACKENDS_PATH=${pkgs.mesa}/lib/gbm LD_LIBRARY_PATH=${pkgs.mesa}/lib
-    # `--preview D DIR W H HACK`: the settings picker's preview, on a headless X server that keeps
-    # its screen in DIR/Xvfb_screen0 (an XWD file, mmapped), which the shell reads as frames
+    # Each frame is a repaint of the whole monitor and every window over it, so the hack's own
+    # frame delay (the "Frame rate" slider of its config, in µs) is raised to FPS at most. A hack
+    # without that slider runs as it is: --delay means something else there, or nothing.
+    delay_cap() {
+      hack=$1 fps=$2 cap=
+      conf=${xscreensaver}/share/xscreensaver/config/$hack.xml
+      if [ -n "$fps" ] && [ -r "$conf" ]; then
+        own=$(tr '\n' ' ' < "$conf" | grep -oE '<number[^>]*arg="--delay %"[^>]*>' | grep 'label="Frame rate"' | grep -oE ' default="[0-9]+"' | grep -oE '[0-9]+')
+        [ -n "$own" ] && [ "$own" -lt $((1000000 / fps)) ] && cap="--delay $((1000000 / fps))"
+      fi
+      echo "$cap"
+    }
+    # `--preview D DIR W H HACK [FPS]`: the settings picker's preview, on a headless X server that
+    # keeps its screen in DIR/Xvfb_screen0 (an XWD file, mmapped), which the shell reads as frames;
+    # with FPS, the cost measurement's run, capped as the background is
     if [ "$1" = --preview ]; then
       d=$2 dir=$3 w=$4 h=$5 hack=$6
+      cap=$(delay_cap "$hack" "''${7:-}")
       ${pkgs.xvfb}/bin/Xvfb ":$d" -screen 0 "''${w}x''${h}x24" -fbdir "$dir" -nolisten tcp 2>/dev/null &
       host=$!
       trap 'kill $run $watch $host 2>/dev/null; wait' EXIT TERM INT
       (while kill -0 $PPID 2>/dev/null; do sleep 2; done; kill $$) &
       watch=$!
       for _ in $(seq 50); do [ -S "/tmp/.X11-unix/X$d" ] && break; sleep 0.1; done
-      DISPLAY=":$d" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=1 nice -n 19 "$hacks/$hack" -root &
+      DISPLAY=":$d" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=1 nice -n 19 "$hacks/$hack" -root $cap &
       run=$!
       wait $run
       exit 0
     fi
     # W×H is the size the hack draws at, not the monitor's (the shell scales it: backdrop.hackScale)
     out=$1 d=$2 w=$3 h=$4 hack=$5 fps=''${6:-}
-    # Each frame is a repaint of the whole monitor and every window over it, so the hack's own
-    # frame delay (the "Frame rate" slider of its config, in µs) is raised to FPS at most. A hack
-    # without that slider runs as it is: --delay means something else there, or nothing.
-    cap=
-    conf=${xscreensaver}/share/xscreensaver/config/$hack.xml
-    if [ -n "$fps" ] && [ -r "$conf" ]; then
-      own=$(tr '\n' ' ' < "$conf" | grep -oE '<number[^>]*arg="--delay %"[^>]*>' | grep 'label="Frame rate"' | grep -oE ' default="[0-9]+"' | grep -oE '[0-9]+')
-      [ -n "$own" ] && [ "$own" -lt $((1000000 / fps)) ] && cap="--delay $((1000000 / fps))"
-    fi
+    cap=$(delay_cap "$hack" "$fps")
     # stretched to the monitor by the compositor (rootful -fullscreen scales through the
     # viewporter): software GL is fill-bound, so half size is 2–3× the frames for no more CPU.
     # -shm: the X server hands the compositor plain memory instead of compositing with glamor on
