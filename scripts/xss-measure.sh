@@ -13,7 +13,7 @@ secs=${SECS:-60} fps=${FPS:-10} w=${W:-960} h=${H:-600} jobs=${JOBS:-4} warm=5 l
 
 command -v nix >/dev/null || {
 	echo "SKIPPED xss-measure — no nix on PATH"
-	[ -z "${CHECK_STRICT:-}" ]
+	[ -n "${CHECK_ALLOW_SKIP:-}" ]
 	exit
 }
 version=$(nix eval --raw .#homeConfigurations.personalbox.pkgs.xscreensaver.version) || exit 1

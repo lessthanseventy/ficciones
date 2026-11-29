@@ -5,7 +5,7 @@ set -euo pipefail
 menard="${MENARD:-$HOME/projects/menard/bin/menard}"
 [ -x "$menard" ] || {
 	echo "SKIPPED check-menard-verbs — no menard at $menard"
-	[ -z "${CHECK_STRICT:-}" ]
+	[ -n "${CHECK_ALLOW_SKIP:-}" ]
 	exit
 }
 calls="$(dirname "$0")/../modules/agents/mods/transcript-rows/hooks/calls.ts"

@@ -4,7 +4,7 @@
 set -euo pipefail
 if ! command -v nix >/dev/null || ! [ -e /run/opengl-driver ] || ! ls /dev/dri/renderD* >/dev/null 2>&1; then
 	echo "SKIPPED shader-host — needs nix, /run/opengl-driver and a GPU render node"
-	[ -z "${CHECK_STRICT:-}" ]
+	[ -n "${CHECK_ALLOW_SKIP:-}" ]
 	exit
 fi
 here=$(cd "$(dirname "$0")" && pwd)
