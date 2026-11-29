@@ -5,7 +5,8 @@
 set -euo pipefail
 
 secs=${1:-10}
-pid=$(pgrep -x Hyprland | head -1)
+pid=$(pgrep -x Hyprland | head -1) || true
+[[ -n $pid ]] || { echo "no Hyprland running" >&2; exit 1; }
 hz=$(getconf CLK_TCK)
 
 ticks() { awk '{print $14 + $15}' "/proc/$pid/stat"; }
@@ -43,9 +44,13 @@ cases=(
 declare -A saved
 for c in "${cases[@]}"; do
 	IFS='|' read -r _ opts _ <<<"$c"
-	for o in $opts; do saved[$o]=$(val "$o"); done
+	for o in $opts; do
+		saved[$o]=$(val "$o")
+		[[ -n ${saved[$o]} ]] || { echo "cannot read $o; nothing changed" >&2; exit 1; }
+	done
 done
-restore() { for o in "${!saved[@]}"; do setopt "$o" "${saved[$o]}"; done; }
+# one failed restore must not leave the rest off
+restore() { for o in "${!saved[@]}"; do setopt "$o" "${saved[$o]}" || echo "could not restore $o=${saved[$o]}" >&2; done; }
 trap restore EXIT
 
 echo "load: $(cut -d' ' -f1-3 /proc/loadavg)   sample: ${secs}s   pid: $pid"
