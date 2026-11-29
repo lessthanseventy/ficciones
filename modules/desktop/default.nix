@@ -363,6 +363,7 @@ in
       # wl-paste --watch at start); pacman's went in the 2026-09-07 sweep as a dependency
       cliphist
       wl-clipboard
+      wl-clip-persist
       jq
       # more of the 2026-09-08 sweep's collateral: grim + slurp came off as hyprshot's deps (the
       # shell's thumbnails, capture card and `mise shot:*` are grim); zoxide/sesh/cliamp were

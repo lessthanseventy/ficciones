@@ -101,6 +101,10 @@ in
       # A pane's kitty graphics reach the terminal only wrapped in passthrough (with focus-events).
       set -g allow-passthrough on
 
+      # A program in a pane (an editor, Claude Code) copies with OSC 52. The default, external,
+      # passes on tmux's own copies and drops theirs.
+      set -s set-clipboard on
+
       set -g status-keys emacs
       set -g mode-keys vi
       bind -T copy-mode-vi v send-keys -X begin-selection
