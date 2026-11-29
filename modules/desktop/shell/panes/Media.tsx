@@ -11,7 +11,7 @@ import GLib from "gi://GLib?version=2.0"
 import { execAsync } from "ags/process"
 import { interval, type Timer } from "ags/time"
 import { hypr } from "../lib/hypr"
-import { mediaShown } from "../surfaces/Deck"
+import { mediaShown } from "./NowPlaying"
 const [curSel, setCurSel] = createState(0)
 
 const players = createBinding(Mpris.get_default(), "players")
