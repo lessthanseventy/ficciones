@@ -83,9 +83,9 @@ function Workspaces({ connector }: { connector: string }) {
                   </box>
                 )
               })()}
-              <popover cssClasses={["pop", "pop-workspaces"]}>
-                <Panel title={focusedWorkspace(() => `\u{f0e18}  WS ${ws.id} · ${ws.monitor?.name ?? ""}`)} cssClasses={["card", "card-workspaces"]}><WorkspacePop ws={ws} /></Panel>
-              </popover>
+              <LazyPopover cssClasses={["pop", "pop-workspaces"]}>
+                {() => <Panel title={focusedWorkspace(() => `\u{f0e18}  WS ${ws.id} · ${ws.monitor?.name ?? ""}`)} cssClasses={["card", "card-workspaces"]}><WorkspacePop ws={ws} /></Panel>}
+              </LazyPopover>
             </menubutton>
           )
         }}

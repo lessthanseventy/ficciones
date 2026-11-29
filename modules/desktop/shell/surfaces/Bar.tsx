@@ -88,8 +88,8 @@ function Windows({ connector }: { connector: string }) {
                 <label cssClasses={["klass"]} label={c.class} visible={focused} />
                 <label cssClasses={["title"]} label={title} visible={focused} ellipsize={Pango.EllipsizeMode.END} maxWidthChars={40} xalign={0} />
               </box>
-              <popover cssClasses={["pop", "pop-window"]}>
-                <Panel title={`\u{f05af}  ${(c.class || "window").toUpperCase()}`} cssClasses={["card", "card-window"]} spacing={4}>
+              <LazyPopover cssClasses={["pop", "pop-window"]}>
+                {() => <Panel title={`\u{f05af}  ${(c.class || "window").toUpperCase()}`} cssClasses={["card", "card-window"]} spacing={4}>
                   <label cssClasses={["amber"]} label={title} xalign={0} wrap maxWidthChars={44} />
                   <box cssClasses={["kv"]} spacing={16}>
                     <label cssClasses={["dim", "sm"]} label={`pid ${c.pid}`} />
@@ -107,8 +107,8 @@ function Windows({ connector }: { connector: string }) {
                     <box hexpand />
                     <button cssClasses={["act", "red"]} onClicked={() => dispatch(L.close(w))}><label label="close" /></button>
                   </box>
-                </Panel>
-              </popover>
+                </Panel>}
+              </LazyPopover>
             </menubutton>
           )
         }}
@@ -210,8 +210,8 @@ function BatteryCell() {
         />
         <label cssClasses={["num"]} label={pctA(pct)} widthChars={4} xalign={1} />
       </box>
-      <popover cssClasses={["pop", "pop-power"]}>
-        <Panel title={"\u{f0079}  POWER"} cssClasses={["card", "card-power"]} spacing={4}>
+      <LazyPopover cssClasses={["pop", "pop-power"]}>
+        {() => <Panel title={"\u{f0079}  POWER"} cssClasses={["card", "card-power"]} spacing={4}>
           <box cssClasses={["row"]} spacing={12}>
             <label label={createBinding(bat, "energyRate")((r) => `${r.toFixed(1)} W`)} />
             <label cssClasses={["dim"]} label={eta} hexpand xalign={0} />
@@ -227,8 +227,8 @@ function BatteryCell() {
               <label label={profile} xalign={0} hexpand />
             </button>
           ))}
-        </Panel>
-      </popover>
+        </Panel>}
+      </LazyPopover>
     </menubutton>
   )
 }
