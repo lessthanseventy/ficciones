@@ -90,6 +90,10 @@ run = "modules/tmux-save-filter.test.sh"
 description = "the session command sets a session's goal and next, and briefs them"
 run = "modules/agents/session.test.sh"
 
+["check:shader-host"]
+description = "the backdrop's shaders compile, draw and keep to their frame cap on a headless Sway with no Xwayland, on the GPU"
+run = "modules/desktop/shader-host/headless-test.sh"
+
 ["check:xss-safe"]
 description = "the measured safe set of screensaver hacks was measured on the flake's xscreensaver version"
 run = "scripts/xss-measure.sh --check"
@@ -101,7 +105,7 @@ run = "command -v ags >/dev/null || { echo 'SKIPPED check:shell — no ags on PA
 
 ["check"]
 description = "Everything green: the names gate, the cap hook, the session hook and command, the mods' tests, the desktop shell's gate, the manual's drift check, and the flake"
-depends = ["check:names", "check:secrets", "check:stack", "check:stack-script", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:switch-reload", "check:sandbox-sweep", "check:hypr-dpms", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shell", "manual:check", "flake:check"]
+depends = ["check:names", "check:secrets", "check:stack", "check:stack-script", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:switch-reload", "check:sandbox-sweep", "check:hypr-dpms", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shader-host", "check:shell", "manual:check", "flake:check"]
 
 ["stack:clone"]
 description = "clone arena, babylon and menard beside this checkout (BABYLON_PROJECTS, default ~/projects; remotes from STACK_REMOTE) and run each one's install; one already there is left alone"

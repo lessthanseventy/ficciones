@@ -249,6 +249,7 @@
         inherit expert astalShell dbx;
         astal-shell = astalShell;
         floorp-xpi = pkgs.callPackage ./modules/desktop/theme/floorp-ext { };
+        shader-host = pkgs.callPackage ./modules/desktop/shader-host { };
       };
 
       # The checked-in palette outputs (the shell's scss/ts) must equal what
