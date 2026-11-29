@@ -66,3 +66,10 @@ test("open goes to the item's ticket, or to the inbox when it has none", () => {
   assert.deepEqual(itemArgs(proposal.ticket, null), ["board", "9"])
   assert.deepEqual(itemArgs(null, "/tmp/tmux-1000/default"), ["-L", "default", "inbox"])
 })
+
+test("a status-only item is never raised, whatever its tier", () => {
+  const status = { ...words, id: "pause:1", status: true }
+  assert.deepEqual(plan(new Set(), [status, { ...status, id: "x", tier: "now" }], false), { raise: [], seen: [], close: [] })
+  assert.equal(items([{ id: "a", text: "t", status: true }])[0].status, true)
+  assert.equal(items([{ id: "a", text: "t" }])[0].status, false)
+})
