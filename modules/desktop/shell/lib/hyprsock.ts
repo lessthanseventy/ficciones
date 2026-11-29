@@ -10,14 +10,15 @@ export function query(cmd: string): string {
   const out = conn.get_output_stream()
   out.write_all(new TextEncoder().encode(cmd), null)
   const inp = new Gio.DataInputStream({ base_stream: conn.get_input_stream() })
+  const decoder = new TextDecoder()
   let s = ""
   for (;;) {
     const bytes = inp.read_bytes(4096, null)
     if (bytes.get_size() === 0) break
-    s += new TextDecoder().decode(bytes.get_data()!)
+    s += decoder.decode(bytes.get_data() ?? new Uint8Array(), { stream: true })
   }
   conn.close(null)
-  return s
+  return s + decoder.decode()
 }
 
 Gio._promisify(Gio.SocketClient.prototype, "connect_async", "connect_finish")
