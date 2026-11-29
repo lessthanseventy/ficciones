@@ -1,7 +1,9 @@
 # ~/.claude/settings.json as every Claude on the machine reads it: the lean shell and the compact
-# window set, and what only a Claude inside arena gets (./arena-settings.jq) taken out. Every
-# other key is the human's. Args: $home, $arena_live and $babylon_live (the plugins' checkouts),
-# $allow (the permission rules the install writes, ./claude-allow.nix).
+# window set, the bar as its status line, and what only a Claude inside arena gets
+# (./arena-settings.jq) taken out. Every other key is the human's, a status line of their own
+# with them. Args: $home, $arena_live and $babylon_live (the plugins' checkouts), $allow (the
+# permission rules the install writes, ./claude-allow.nix), $bar (the bar's command, or "" on a
+# machine without it, which gets no status line).
 def arena_only:
   . == $arena_live or . == $babylon_live
   or (test("-(arena|babylon)-plugin$|-(changes-pane|review-pane|transcript-rows|inline-image|next-step)$"));
@@ -15,4 +17,6 @@ def arena_only:
 | .env.CLAUDE_CODE_PLUGIN_DIRS = ((.env.CLAUDE_CODE_PLUGIN_DIRS // "") | split(":")
     | map(select(. != "" and (arena_only | not))) | join(":"))
 | if .env.CLAUDE_CODE_PLUGIN_DIRS == "" then del(.env.CLAUDE_CODE_PLUGIN_DIRS) else . end
-| if (.statusLine.command? // "" | test("statusline-box\\.sh")) then del(.statusLine) else . end
+| if (.statusLine.command? // "" | . == "" or test("statusline-(box|bar)\\.sh")) then
+    if $bar != "" then .statusLine = {type: "command", command: $bar} else del(.statusLine) end
+  else . end

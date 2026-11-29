@@ -2,7 +2,7 @@
 # stock-settings.jq takes the arena-only settings out of settings.json and leaves the human's keys;
 # arena-settings.jq writes them as arena.json. A second run of either changes nothing.
 here=$(cd "$(dirname "$0")" && pwd)
-stock() { jq -S --arg home /h --arg arena_live /h/projects/arena --arg babylon_live /h/projects/babylon --argjson allow '["board","Edit(wt)"]' -f "$here/stock-settings.jq"; }
+stock() { jq -S --arg home /h --arg arena_live /h/projects/arena --arg babylon_live /h/projects/babylon --argjson allow '["board","Edit(wt)"]' --arg bar "${BAR-bash /h/.claude/statusline-bar.sh}" -f "$here/stock-settings.jq"; }
 fail=0
 check() {
 	if [ "$2" = "$3" ]; then echo "ok    $1"; else
@@ -30,17 +30,22 @@ want='{
   "env": {"CLAUDE_CODE_PLUGIN_DIRS": "/h/own-plugin", "GIT_EDITOR": "true", "ZDOTDIR": "/h/.claude/zsh"},
   "hooks": {"PreToolUse": [{"matcher": "x", "hooks": [{"type": "command", "command": "/nix/store/a-menard-scope scope"}]}]},
   "model": "m",
-  "permissions": {"allow": ["hand"], "defaultMode": "auto"}
+  "permissions": {"allow": ["hand"], "defaultMode": "auto"},
+  "statusLine": {"type": "command", "command": "bash /h/.claude/statusline-bar.sh"}
 }'
 after=$(stock <<<"$before")
-check "the mods, the plugins, the installed allow rules, arena's env and the status line go; the rest stays" \
+check "the mods, the plugins, the installed allow rules and arena's env go, its box gives way to the bar; the rest stays" \
 	"$after" "$(jq -S . <<<"$want")"
 check "a second run changes nothing" "$(stock <<<"$after")" "$after"
 
 check "no plugin dir left: the key goes, and a status line of the human's own stays" \
 	"$(stock <<<'{"statusLine":{"type":"command","command":"mine"},"env":{"CLAUDE_CODE_PLUGIN_DIRS":"/nix/store/d-review-pane"}}' | jq -c .)" \
 	'{"autoCompactWindow":433000,"env":{"ZDOTDIR":"/h/.claude/zsh"},"statusLine":{"command":"mine","type":"command"}}'
-check "an empty settings file" "$(stock <<<'{}' | jq -c .)" '{"autoCompactWindow":433000,"env":{"ZDOTDIR":"/h/.claude/zsh"}}'
+check "an empty settings file gets the bar" "$(stock <<<'{}' | jq -c .)" \
+	'{"autoCompactWindow":433000,"env":{"ZDOTDIR":"/h/.claude/zsh"},"statusLine":{"command":"bash /h/.claude/statusline-bar.sh","type":"command"}}'
+check "a machine without the bar: the flake's status line goes and none is set" \
+	"$(BAR='' stock <<<'{"statusLine":{"type":"command","command":"bash /h/.claude/statusline-box.sh"}}' | jq -c .)" \
+	'{"autoCompactWindow":433000,"env":{"ZDOTDIR":"/h/.claude/zsh"}}'
 check "only installed allow rules: the list goes, the mode stays" \
 	"$(stock <<<'{"permissions":{"allow":["board"],"defaultMode":"auto"}}' | jq -c .permissions)" '{"defaultMode":"auto"}'
 

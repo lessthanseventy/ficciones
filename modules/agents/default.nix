@@ -135,7 +135,8 @@ in
   home.file.".claude/zsh/.zshrc".source = ./zsh/zshrc;
   # ...by ZDOTDIR, merged into settings.json (Claude Code rewrites that file, so it stays mutable)
   # beside the env every machine's shells get (./claude.nix). A Claude outside arena reads only that
-  # file and is otherwise stock; what arena's sessions add is ~/.claude/arena.json, written whole
+  # file and is otherwise stock but for its status line, the bar (desktop/scripts/statusline-bar.sh,
+  # where the theme module installs it); what arena's sessions add is ~/.claude/arena.json, written whole
   # here and read with `claude --settings` (the `claude` function in modules/os/zshrc; babylon's
   # own starts). So ./stock-settings.jq also takes out of settings.json what ./claude.nix's step,
   # which runs first, put there for the plugins.
@@ -181,8 +182,10 @@ in
               else
                 rm -f "$tmp"
               fi
+              bar=""
+              [ -e "$HOME/.claude/statusline-bar.sh" ] && bar="bash $HOME/.claude/statusline-bar.sh"
               tmp=$(mktemp "$cfg.XXXXXX")
-              if ${pkgs.jq}/bin/jq --arg home "$HOME" --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" --argjson allow "$allow" \
+              if ${pkgs.jq}/bin/jq --arg home "$HOME" --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" --argjson allow "$allow" --arg bar "$bar" \
                 -f ${./stock-settings.jq} "$cfg" > "$tmp"; then
                 run chmod 600 "$tmp"
                 run mv -f "$tmp" "$cfg"

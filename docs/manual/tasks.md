@@ -31,7 +31,7 @@ Every verb is `mise run <name>`; the same loop for the human and the agents (AGE
 | `check:shell` | the desktop shell's own gate (shell:check), where ags is installed |
 | `check:stack` | arena, babylon and menard are checked out where the modules read them, with the files the switch wires in |
 | `check:stack-script` | stack:clone and check:stack against throwaway repos: red naming what is missing, clone fills only the gaps |
-| `check:statusline` | the Claude statusline box fits the pane: unchanged at a full width, wrapped between whole segments and bordered at a narrow one |
+| `check:statusline` | the Claude statusline box fits the pane: unchanged at a full width, wrapped between whole segments and bordered at a narrow one; and the bar outside arena says each git state within 80 columns |
 | `check:stock-settings` | the install takes the arena-only settings out of settings.json, keeps the human's keys and writes arena.json; a second run changes nothing |
 | `check:switch-reload` | a switch reloads the running programs whose files changed, and names what needs a new terminal, Claude session or login |
 | `check:tmux-save` | the tmux save filter keeps hand-made sessions and windows and drops babylon's |
