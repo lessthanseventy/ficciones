@@ -5,13 +5,14 @@ import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
 import { moveToFocusedMonitor } from "../lib/monitors"
-import { createState, createComputed, createRoot, type Accessor } from "ags"
+import { createState, createRoot } from "ags"
 import { Panel } from "../lib/tui"
 import { duration } from "../lib/format"
 import { closeKeys } from "../lib/keys"
 import { clickawayField } from "./Clickaway"
 import { setting, setSetting, PATH, type NumberKey, type BoolKey } from "../lib/settings"
-import { hackNames, startPreview, stopPreview } from "../lib/xscreensaver"
+import { Chip, toggleIn } from "../panes/SettingsControls"
+import { HackPicker, fillHacks, focusSearch, syncPreview } from "../panes/HackPicker"
 import { MODE_NAMES, backdropMode, setBackdrop } from "./Backdrop"
 import { SOURCES, source } from "../lib/rotation-core"
 import { theme, setTheme, THEMES } from "../lib/theme"
@@ -20,30 +21,13 @@ import { previewMarkup } from "../lib/themePreview"
 import { crt, setCrt, MODES as CRT_MODES } from "../lib/crt"
 
 let win: Astal.Window | null = null
-let hackList: Gtk.Box | null = null
-let shot: Gtk.Picture | null = null
-let search: Gtk.Entry | null = null
-const [hacks, setHacks] = createState<string[]>([])
-const [picked, setPicked] = createState<string | null>(null)
 const SECTIONS = ["backdrop", "look", "notifications", "feel"] as const
 const [section, setSection] = createState<(typeof SECTIONS)[number]>("backdrop")
 const [advanced, setAdvanced] = createState(false)
-const PREVIEW_W = 440, PREVIEW_H = 330
 
-/** The picked hack runs in the preview while it can be seen, and nothing runs while it cannot. */
-function syncPreview() {
-  const name = picked.peek()
-  if (!win?.visible || section.peek() !== "backdrop" || !advanced.peek() || !name) return stopPreview()
-  startPreview(name, PREVIEW_W, PREVIEW_H, (t) => shot?.set_paintable(t))
-}
-section.subscribe(syncPreview)
-advanced.subscribe(syncPreview)
-const pick = (name: string) => {
-  if (picked.peek() === name) return
-  shot?.set_paintable(null)
-  setPicked(name)
-  syncPreview()
-}
+const syncPreviewNow = () => syncPreview(!!win?.visible && section.peek() === "backdrop" && advanced.peek())
+section.subscribe(syncPreviewNow)
+advanced.subscribe(syncPreviewNow)
 
 /** Open (on `sec` when named) or close the surface. */
 export function toggleSettings(sec?: string) {
@@ -53,18 +37,9 @@ export function toggleSettings(sec?: string) {
   if ((SECTIONS as readonly string[]).includes(sec ?? "")) setSection(sec as (typeof SECTIONS)[number])
   if (win.visible && !sec) return void (win.visible = false)
   moveToFocusedMonitor(win)
-  fillHacks()
+  fillHacks(syncPreviewNow)
   win.visible = true
-  search?.grab_focus()
-}
-
-/** An outlined toggle, amber when on — the dashboard's shape, a word wide. */
-function Chip({ label, on, onClicked }: { label: string | Accessor<string>; on: Accessor<boolean>; onClicked: () => void }) {
-  return (
-    <button cssClasses={on((o) => ["toggle", "set-chip", ...(o ? ["chip"] : [])])} onClicked={onClicked}>
-      <label cssClasses={["sm"]} label={label} />
-    </button>
-  )
+  focusSearch()
 }
 
 /** A setting's row: what it is on the left, its control on the right. */
@@ -98,11 +73,6 @@ const flow = (children: JSX.Element[], perLine = 7) => (
   </Gtk.FlowBox>
 )
 
-const toggleIn = (key: "backdrop.ambientsOff" | "backdrop.hacksOff", name: string) => {
-  const off = setting(key).peek()
-  setSetting(key, off.includes(name) ? off.filter((x) => x !== name) : [...off, name])
-}
-
 /** − value +, stepping a number setting through `stops` (a value between two stops goes to the next) */
 function Stepper({ k, stops, fmt }: { k: NumberKey; stops: number[]; fmt: (n: number) => string }) {
   const step = (dir: 1 | -1) => {
@@ -125,41 +95,9 @@ const OnOff = ({ k }: { k: BoolKey }) => (
   </box>
 )
 
-/** The hack rows, built once the list has loaded (it comes after startup, from xss-host); in a
- * root of their own, as they are made outside the surface's render. A row is its mark (in the
- * rotation or not) and its name, which picks it for the preview. */
-function fillHacks() {
-  if (!hackList || hackList.get_first_child() || !hackNames().length) return
-  const list = hackList, off = setting("backdrop.hacksOff")
-  setHacks(hackNames())
-  createRoot(() => {
-    for (const name of hackNames())
-      list.append(
-        <box spacing={4} name={name}>
-          <button
-            cssClasses={off((o) => ["toggle", "set-mark", ...(o.includes(name) ? [] : ["chip"])])}
-            tooltipText="in the rotation"
-            onClicked={() => toggleIn("backdrop.hacksOff", name)}
-          >
-            <label cssClasses={["sm"]} label={off((o) => (o.includes(name) ? " " : "✓"))} />
-          </button>
-          <button hexpand cssClasses={picked((p) => ["toggle", "set-hack", ...(p === name ? ["tab"] : [])])} onClicked={() => pick(name)}>
-            <label cssClasses={["sm"]} label={name} xalign={0} />
-          </button>
-        </box> as Gtk.Widget,
-      )
-  })
-}
-
-function filterHacks(q: string) {
-  q = q.trim().toLowerCase()
-  for (let row = hackList?.get_first_child(); row; row = row.get_next_sibling()) row.visible = !q || row.name.includes(q)
-}
-
 function Backdrop() {
   const startup = setting("backdrop.startup")
   const ambientsOff = setting("backdrop.ambientsOff")
-  const hacksOff = setting("backdrop.hacksOff")
   const live = backdropMode((m) => m !== "photo")
   const choose = (m: "photo" | "random") => { setSetting("backdrop.startup", m); setBackdrop(m) }
   const startChips = ["photo", "random", ...MODE_NAMES].map((m) => (
@@ -214,38 +152,7 @@ function Backdrop() {
           <Stepper k="backdrop.spectrumOpacity" stops={[0.15, 0.25, 0.35, 0.45, 0.6, 0.8, 1]} fmt={(n) => `${Math.round(n * 100)} %`} />
         </Row>
         <Row label="hacks" hint="pick one to watch it; ✓ puts it in the rotation">
-          <box orientation={Gtk.Orientation.VERTICAL} spacing={6} hexpand>
-            <box spacing={8} cssClasses={["prompt", "set-search"]}>
-              <label cssClasses={["ps"]} label="/" />
-              <entry
-                hexpand
-                placeholderText="filter"
-                $={(self) => { search = self; self.connect("changed", () => filterHacks(self.text)) }}
-              />
-              <label cssClasses={["dim", "sm"]} label={createComputed(() => `${hacks().filter((x) => !hacksOff().includes(x)).length} of ${hacks().length} on`)} />
-              <button cssClasses={["toggle", "set-step"]} onClicked={() => setSetting("backdrop.hacksOff", [])}><label cssClasses={["sm"]} label="all" /></button>
-              <button cssClasses={["toggle", "set-step"]} onClicked={() => setSetting("backdrop.hacksOff", [...hackNames()])}><label cssClasses={["sm"]} label="none" /></button>
-            </box>
-            <box spacing={12} cssClasses={["set-hacks"]}>
-              <Gtk.ScrolledWindow hexpand hscrollbarPolicy={Gtk.PolicyType.NEVER} minContentHeight={PREVIEW_H + 40} maxContentHeight={PREVIEW_H + 40}>
-                <box orientation={Gtk.Orientation.VERTICAL} spacing={2} valign={Gtk.Align.START} $={(self) => { hackList = self }} />
-              </Gtk.ScrolledWindow>
-              <box orientation={Gtk.Orientation.VERTICAL} spacing={6} valign={Gtk.Align.START}>
-                <overlay cssClasses={["set-preview"]}>
-                  <Gtk.Picture widthRequest={PREVIEW_W} heightRequest={PREVIEW_H} canShrink contentFit={Gtk.ContentFit.FILL} $={(self) => { shot = self }} />
-                  <label $type="overlay" cssClasses={["dim", "sm"]} label="pick a hack to watch it" visible={picked((p) => !p)} />
-                </overlay>
-                <box spacing={8} visible={picked((p) => !!p)}>
-                  <label cssClasses={["k"]} hexpand xalign={0} label={picked((p) => p ?? "")} />
-                  <Chip
-                    label={createComputed(() => (hacksOff().includes(picked() ?? "") ? "not in the rotation" : "in the rotation"))}
-                    on={createComputed(() => !hacksOff().includes(picked() ?? ""))}
-                    onClicked={() => { const p = picked.peek(); if (p) toggleIn("backdrop.hacksOff", p) }}
-                  />
-                </box>
-              </box>
-            </box>
-          </box>
+          <HackPicker />
         </Row>
       </Advanced>
     </Panel>
@@ -342,7 +249,7 @@ export default function Settings() {
     <window
       $={(self) => {
         win = self
-        self.connect("notify::visible", syncPreview)
+        self.connect("notify::visible", syncPreviewNow)
         // capture: Esc closes before the focused filter can take it
         self.add_controller(closeKeys({ close: () => (self.visible = false), capture: true }))
       }}
