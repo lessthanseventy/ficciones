@@ -11,7 +11,7 @@ import Gio from "gi://Gio?version=2.0"
 import Tray from "gi://AstalTray"
 import Wp from "gi://AstalWp"
 import Audio from "./Audio"
-import { For, With, createBinding, createComputed, createState, type Accessor } from "ags"
+import { For, With, createBinding, createComputed, createState, onCleanup, type Accessor } from "ags"
 import { execAsync } from "ags/process"
 import { meter, pct } from "../lib/format"
 import { Panel, RuleH } from "../lib/tui"
@@ -289,6 +289,7 @@ refreshClips()
 const copyClip = (c: Clip) => execAsync(["sh", "-c", 'cliphist decode "$1" | wl-copy', "_", c.id]).then(refreshClips).catch(console.error)
 function ClipItem() {
   let pop: HoverPop | null = null
+  onCleanup(() => { if (cards.get("clipboard") === pop) cards.delete("clipboard") })
   return (
     <menubutton cssClasses={["item", "clip"]} direction={Gtk.ArrowType.RIGHT} $={(self) => { pop = hoverPopover(self, "rail", undefined, { onShow: refreshClips }); cards.set("clipboard", pop) }}>
       <box orientation={Gtk.Orientation.VERTICAL}>
@@ -326,6 +327,7 @@ function ClipItem() {
 /** Screenshots and recordings: the card closes first, so slurp's overlay is not under it. */
 function CaptureItem() {
   let pop: HoverPop | null = null
+  onCleanup(() => { if (cards.get("capture") === pop) cards.delete("capture") })
   // the card fades out as a layer (hyprland.lua's layersOut: 150 ms, linear) after GTK unmaps it: a
   // shot taken inside that took the half-faded card into the picture, so it waits the fade out and more
   const go = (fn: () => void) => { pop?.close(); timeout(400, fn) }

@@ -54,6 +54,8 @@ function Workspaces({ connector }: { connector: string }) {
           // clients too: a window opening on a workspace you are not on changes no focus
           let last = ""
           let held: string[] = []
+          let pop: HoverPop | null = null
+          onCleanup(() => { if (wsPops.get(ws.id) === pop) wsPops.delete(ws.id) })
           const classes = createComputed(() => {
             focusedWorkspace(); clients()
             const next = ["ws", ...(active()?.id === ws.id ? ["focused"] : []), ...(ws.get_clients().length > 0 ? ["occupied"] : [])]
@@ -68,7 +70,7 @@ function Workspaces({ connector }: { connector: string }) {
               direction={Gtk.ArrowType.RIGHT}
               halign={Gtk.Align.CENTER}
               // opens on Super+hover after feel.superHoverMs; the showing workspace's thumbs refresh first
-              $={(self) => { watchThumbs(self.popover as Gtk.Popover); wsPops.set(ws.id, hoverPopover(self, "rail", () => dispatch(L.workspace(String(ws.id))), { hover: () => superHeld.peek(), dwell: () => setting("feel.superHoverMs").peek(), onShow: () => captureShowing() })) }}
+              $={(self) => { watchThumbs(self.popover as Gtk.Popover); pop = hoverPopover(self, "rail", () => dispatch(L.workspace(String(ws.id))), { hover: () => superHeld.peek(), dwell: () => setting("feel.superHoverMs").peek(), onShow: () => captureShowing() }); wsPops.set(ws.id, pop) }}
             >
               {/* the last active window's icon; the number when empty, or while Super is held */}
               {(() => {
