@@ -4,7 +4,7 @@
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
-import Hyprland from "gi://AstalHyprland"
+import { moveToFocusedMonitor } from "../lib/monitors"
 import { createState, createComputed, createRoot, type Accessor } from "ags"
 import { Panel } from "../lib/tui"
 import { duration } from "../lib/format"
@@ -52,9 +52,7 @@ export function toggleSettings(sec?: string) {
   if (!win) return
   if ((SECTIONS as readonly string[]).includes(sec ?? "")) setSection(sec as (typeof SECTIONS)[number])
   if (win.visible && !sec) return void (win.visible = false)
-  const name = Hyprland.get_default().focusedMonitor?.name
-  const mon = app.get_monitors().find((m) => m.connector === name)
-  if (mon) win.gdkmonitor = mon
+  moveToFocusedMonitor(win)
   fillHacks()
   win.visible = true
   search?.grab_focus()

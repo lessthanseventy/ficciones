@@ -5,7 +5,7 @@
 import { volumeGlyph } from "../lib/icons"
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
-import Hyprland from "gi://AstalHyprland"
+import { moveToFocusedMonitor } from "../lib/monitors"
 import Wp from "gi://AstalWp"
 import Brightness from "gi://AstalBrightness"
 import { createState } from "ags"
@@ -27,9 +27,7 @@ function show(kind: Kind, frac: number, muted = false) {
   if (Date.now() < quietUntil) return
   const icon = kind === "brightness" ? "\u{f00e0}" : volumeGlyph(frac, muted)
   setOsd({ kind, frac, muted, icon })
-  const name = Hyprland.get_default().focusedMonitor?.name
-  const mon = app.get_monitors().find((m) => m.connector === name)
-  if (win && mon) win.gdkmonitor = mon
+  if (win) moveToFocusedMonitor(win)
   hide?.cancel()
   hide = timeout(setting("feel.osdHoldMs").peek(), () => setOsd(null))
 }
@@ -39,9 +37,7 @@ let win: Astal.Window | null = null
 /** A word on screen for a moment: the backdrop mode, a theme change. */
 export function showText(title: string, text: string, icon = "\u{f0e2a}") {
   setOsd({ kind: "text", frac: 0, muted: false, icon, title, text })
-  const name = Hyprland.get_default().focusedMonitor?.name
-  const mon = app.get_monitors().find((m) => m.connector === name)
-  if (win && mon) win.gdkmonitor = mon
+  if (win) moveToFocusedMonitor(win)
   hide?.cancel()
   hide = timeout(setting("feel.osdHoldMs").peek(), () => setOsd(null))
 }

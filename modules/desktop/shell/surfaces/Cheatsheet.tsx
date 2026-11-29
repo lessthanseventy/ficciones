@@ -5,7 +5,7 @@
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
-import Hyprland from "gi://AstalHyprland"
+import { moveToFocusedMonitor } from "../lib/monitors"
 import { createState, createComputed, For } from "ags"
 import { readFileAsync } from "ags/file"
 import { Panel } from "../lib/tui"
@@ -51,9 +51,7 @@ const shown = createComputed(() => {
 export function toggleCheatsheet() {
   if (!win) return
   if (win.visible) return void (win.visible = false)
-  const name = Hyprland.get_default().focusedMonitor?.name
-  const mon = app.get_monitors().find((m) => m.connector === name)
-  if (mon) win.gdkmonitor = mon
+  moveToFocusedMonitor(win)
   load().then(() => {
     if (!win) return
     win.visible = true

@@ -6,6 +6,7 @@ import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
 import Hyprland from "gi://AstalHyprland"
+import { moveToFocusedMonitor } from "../lib/monitors"
 import { createRoot, createState } from "ags"
 import { timeout } from "ags/time"
 import { queryAsync } from "../lib/hyprsock"
@@ -58,9 +59,7 @@ export function showHub(on?: Gdk.Monitor) {
   if (!hubWin) return
   // one panel at a time: the clickaway holds a single closer
   closeAny()
-  const name = Hyprland.get_default().focusedMonitor?.name
-  const mon = on ?? app.get_monitors().find((m) => m.connector === name)
-  if (mon) hubWin.gdkmonitor = mon
+  moveToFocusedMonitor(hubWin, on)
   hubWin.keymode = Astal.Keymode.EXCLUSIVE
   hubWin.visible = true
   armClickaway(() => hideHub())

@@ -9,7 +9,7 @@ import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
 import Mpris from "gi://AstalMpris"
-import Hyprland from "gi://AstalHyprland"
+import { moveToFocusedMonitor } from "../lib/monitors"
 import { For, createBinding, createComputed, createState, onCleanup, type Accessor } from "ags"
 import { interval, type Timer as T } from "ags/time"
 import { Panel } from "../lib/tui"
@@ -190,9 +190,7 @@ export function showDeck(on?: Gdk.Monitor) {
   if (!deckWin) return
   // one panel at a time: the clickaway holds a single closer
   closeAny()
-  const name = Hyprland.get_default().focusedMonitor?.name
-  const mon = on ?? app.get_monitors().find((m) => m.connector === name)
-  if (mon) deckWin.gdkmonitor = mon
+  moveToFocusedMonitor(deckWin, on)
   deckWin.keymode = Astal.Keymode.EXCLUSIVE
   deckWin.visible = true
   armClickaway(() => hideDeck())

@@ -5,7 +5,7 @@ import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
 import Gio from "gi://Gio?version=2.0"
-import Hyprland from "gi://AstalHyprland"
+import { moveToFocusedMonitor } from "../lib/monitors"
 import { createState } from "ags"
 import { closeKeys } from "../lib/keys"
 import { clickawayField } from "./Clickaway"
@@ -45,9 +45,7 @@ async function send() {
 
 export function showTell(to: Dest = "work") {
   if (!win) return
-  const name = Hyprland.get_default().focusedMonitor?.name
-  const mon = app.get_monitors().find((x) => x.connector === name)
-  if (mon) win.gdkmonitor = mon
+  moveToFocusedMonitor(win)
   setRefusal("")
   setDest(to)
   win.visible = true

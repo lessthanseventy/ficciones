@@ -6,7 +6,7 @@ import { L, dispatch } from "../lib/hyprlua"
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
-import Hyprland from "gi://AstalHyprland"
+import { moveToFocusedMonitor } from "../lib/monitors"
 import { execAsync } from "ags/process"
 import { Panel } from "../lib/tui"
 import GLib from "gi://GLib?version=2.0"
@@ -36,9 +36,7 @@ export const dashboardOpen = () => !!win?.visible
 export function hideDashboard() { if (win) win.visible = false }
 export function showDashboard() {
   if (!win) return
-  const name = Hyprland.get_default().focusedMonitor?.name
-  const mon = app.get_monitors().find((m) => m.connector === name)
-  if (mon) win.gdkmonitor = mon
+  moveToFocusedMonitor(win)
   win.visible = true
 }
 export const toggleDashboard = () => (dashboardOpen() ? hideDashboard() : showDashboard())
