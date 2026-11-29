@@ -24,7 +24,7 @@ AGS 3 (gnim JSX) over Astal, GTK4, SCSS. Design: `docs/plans/2026-09-02-astal-sh
 Hyprland stacks BACKGROUND < BOTTOM < windows < TOP < fullscreen windows < OVERLAY. A surface that omits
 `layer` is TOP.
 
-- BACKGROUND: `backdrop`, and a screensaver hack (`xss-host`'s own surface).
+- BACKGROUND: `backdrop`, and a screensaver hack or a shader (`xss-host`'s and `shader-host`'s own surfaces).
 - BOTTOM: `spectrum`, so it shows over both.
 - TOP (exclusive zones; a floating window cannot cover them): `rail`, `bar`, `deck`, and the
   sidecar. A panel's clickaway field is inside the panel's own OVERLAY window.

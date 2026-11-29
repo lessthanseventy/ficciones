@@ -283,6 +283,7 @@ in
       # user-level tools moved off pacman (2026-09-07 survey): the flake owns what the next box
       # needs; pacman keeps the kernel and drivers
       xssHost
+      (pkgs.callPackage ./shader-host { })
       floorpIntel
       fastfetch
       fd

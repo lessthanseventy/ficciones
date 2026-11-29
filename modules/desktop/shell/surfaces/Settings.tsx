@@ -13,6 +13,7 @@ import { clickawayField } from "./Clickaway"
 import { setting, setSetting, PATH, type NumberKey, type BoolKey } from "../lib/settings"
 import { hackNames, startPreview, stopPreview } from "../lib/xscreensaver"
 import { MODE_NAMES, backdropMode, setBackdrop } from "./Backdrop"
+import { SOURCES, source } from "../lib/rotation-core"
 import { theme, setTheme, THEMES } from "../lib/theme"
 import { PREVIEWS } from "../lib/themes"
 import { previewMarkup } from "../lib/themePreview"
@@ -188,16 +189,18 @@ function Backdrop() {
       <Advanced>
         <Row label="at login" hint="photo, the rotation, or one ambient held">{flow(startChips)}</Row>
         <Row label="ambients" hint="in the rotation; off ones can still be held">{flow(ambientChips)}</Row>
-        <Row label="hacks in the pile" hint="the xscreensaver hacks rotate beside the ambients; software GL: about half a core, and the whole monitor repainted every frame">
-          <OnOff k="backdrop.hacks" />
+        <Row label="source" hint="what rotates beside the ambients: xscreensaver hacks (software GL through an X server: about half a core, the whole monitor repainted every frame), GLSL shaders (on the GPU, no X server), or both">
+          {flow(SOURCES.map((s) => (
+            <Chip label={s} on={setting("backdrop.source")((v) => source(v) === s)} onClicked={() => setSetting("backdrop.source", s)} />
+          )))}
         </Row>
         <Row label="every hack" hint="Live rotates only the hacks measured light and off the GPU (xss-safe.tsv); on, all of them">
           <OnOff k="backdrop.everyHack" />
         </Row>
-        <Row label="hack frame rate" hint="frames a second at most, from the next hack; fewer is fewer repaints, and a slower hack">
+        <Row label="frame rate" hint="frames a second at most for a hack or a shader, from the next one; fewer is fewer repaints, and a slower hack">
           <Stepper k="backdrop.hackHz" stops={[5, 10, 15, 20, 30, 60]} fmt={(n) => `${n} Hz`} />
         </Row>
-        <Row label="hack sharpness" hint="drawn at this size, stretched; smaller is smoother, softer">
+        <Row label="sharpness" hint="a hack or a shader drawn at this size, stretched; smaller is smoother, softer">
           <Stepper k="backdrop.hackScale" stops={[0.25, 0.33, 0.5, 0.67, 0.75, 1]} fmt={(n) => `${Math.round(n * 100)} %`} />
         </Row>
         <Row label="ambient smoothness" hint="how often the smooth ambients step; costs CPU">

@@ -20,8 +20,10 @@ import Gsk from "gi://Gsk?version=4.0"
 import { showText } from "./Osd"
 import { closeAny } from "./Clickaway"
 import { loadHacks, rotationHacks, startHack, stopHack, pauseHack } from "../lib/xscreensaver"
-import { pickTurn, type Turn } from "../lib/rotation-core"
+import { loadShaders, shaderNames, startShader, stopShader, pauseShader } from "../lib/shaders"
+import { pickTurn, source, type Turn } from "../lib/rotation-core"
 import { fullscreenMonitors } from "../lib/hypr"
+import { board } from "../lib/board"
 
 import { setting } from "../lib/settings"
 
@@ -86,37 +88,48 @@ class Canvas {
   /** the dot field, told to redraw each step; text modes go through the labels */
   area: Gtk.Widget | null = null
   textMode = createState(false)
-  /** an xscreensaver hack's turn (lib/xscreensaver.ts): it draws under this window, which steps
-   * aside for it; `monitor` and `win` are set once the window is up */
-  hack: string | null = null
+  /** a hack's or a shader's turn (lib/xscreensaver.ts, lib/shaders.ts): it draws under this
+   * window, which steps aside for it; `monitor` and `win` are set once the window is up */
+  hack: Turn | null = null
   monitor: Gdk.Monitor | null = null
   win: Astal.Window | null = null
-  private showing = (): Turn => (this.hack ? { hack: true, name: this.hack } : { hack: false, name: this.modes[this.idx].name })
+  private showing = (): Turn => this.hack ?? { kind: "ambient", name: this.modes[this.idx].name }
   private endHack() {
-    if (this.hack && this.monitor?.connector) stopHack(this.monitor.connector)
+    const c = this.monitor?.connector
+    if (this.hack && c) (this.hack.kind === "shader" ? stopShader : stopHack)(c)
     this.hack = null
     if (this.win) this.win.visible = true
   }
-  private beginHack(name: string): boolean {
+  private beginHack(turn: Turn): boolean {
     const m = this.monitor, g = m?.get_geometry()
-    if (!m?.connector || !g || !startHack(m.connector, g.width, g.height, name)) return false
-    this.hack = name
+    if (!m?.connector || !g) return false
+    // a shader that ends by itself (it failed, or the GPU reset) gives the rest of its turn to the
+    // ambient it replaced: one failure a turn at most, never a respawn loop
+    const ended = () => { if (this.hack === turn) { this.endHack(); this.resume() } }
+    if (!(turn.kind === "shader" ? startShader(m.connector, turn.name, ended) : startHack(m.connector, g.width, g.height, turn.name))) return false
+    this.hack = turn
     if (this.win) this.win.visible = false
     return true
+  }
+  private pauseDrawn(p: boolean) {
+    const c = this.monitor?.connector
+    if (this.hack && c) (this.hack.kind === "shader" ? pauseShader : pauseHack)(c, p)
   }
   /** the next turn from the one pile, leaving out what any monitor is showing */
   private nextTurn() {
     const ambientsOff = setting("backdrop.ambientsOff").peek(), hacksOff = setting("backdrop.hacksOff").peek()
+    const s = source(setting("backdrop.source").peek())
     return pickTurn(
       this.modes.map((m) => m.name).filter((n) => !ambientsOff.includes(n)),
-      setting("backdrop.hacks").peek() ? rotationHacks().filter((n) => !hacksOff.includes(n)) : [],
+      s === "hacks" || s === "both" ? rotationHacks().filter((n) => !hacksOff.includes(n)) : [],
+      s === "shaders" || s === "both" ? shaderNames() : [],
       [...canvases.values()].map((c) => c.showing()),
     )
   }
   setPaused(p: boolean) {
     if (this.paused === p) return
     this.paused = p
-    if (this.hack && this.monitor?.connector) pauseHack(this.monitor.connector, p)
+    this.pauseDrawn(p)
   }
   /** a hack draws itself: no tick until its turn is over, then the next turn starts */
   asleep = false
@@ -141,9 +154,9 @@ class Canvas {
     if (this.ticks === 0 || (!this.hold && this.ticks % switchTicks() === 0)) {
       const turn = this.hold ? null : this.nextTurn()
       this.endHack()
-      if (turn?.hack && this.beginHack(turn.name)) { this.sleepThroughHack(); return }
+      if (turn && turn.kind !== "ambient" && this.beginHack(turn)) { this.sleepThroughHack(); return }
       // with the whole pile switched off, or a hack that would not start, simply the next ambient
-      if (!this.hold) this.idx = turn && !turn.hack ? this.modes.findIndex((m) => m.name === turn.name) : (this.idx + 1) % this.modes.length
+      if (!this.hold) this.idx = turn?.kind === "ambient" ? this.modes.findIndex((m) => m.name === turn.name) : (this.idx + 1) % this.modes.length
       this.modes[this.idx].init(this.grid)
     }
     this.ticks++
@@ -216,16 +229,18 @@ const canvases = new Map<Astal.Window, Canvas>()
 const nexts: (() => void)[] = []
 /** Skip every monitor to its next photo (the dashboard's "next wp"). */
 export const nextWallpaper = () => nexts.forEach((n) => n())
-// the list comes after the first frames: every rotating monitor picks again, from the whole pile
-void loadHacks().then(() => { for (const c of canvases.values()) if (c.timer && !c.hold) c.ticks = 0 })
-// a hack or an ambient switched off while it is up ends its turn now, not at the next rotation
-// (a held ambient stays: holding it was the explicit ask)
+// the lists come after the first frames: every rotating monitor picks again, from the whole pile
+void Promise.all([loadHacks(), loadShaders()]).then(() => { for (const c of canvases.values()) if (c.timer && !c.hold) c.ticks = 0 })
+// a hack, a shader or an ambient switched off while it is up ends its turn now, not at the next
+// rotation (a held ambient stays: holding it was the explicit ask)
 const offNow = () => {
-  const hacksOn = setting("backdrop.hacks").peek(), hacksOff = setting("backdrop.hacksOff").peek()
+  const s = source(setting("backdrop.source").peek()), hacksOff = setting("backdrop.hacksOff").peek()
   const ambientsOff = setting("backdrop.ambientsOff").peek()
+  const off = (t: Turn) =>
+    t.kind === "shader" ? s !== "shaders" && s !== "both" : (s !== "hacks" && s !== "both") || hacksOff.includes(t.name) || !rotationHacks().includes(t.name)
   for (const c of canvases.values()) {
     if (!c.timer) continue
-    if (c.hack ? !hacksOn || hacksOff.includes(c.hack) || !rotationHacks().includes(c.hack) : !c.hold && ambientsOff.includes(c.modes[c.idx].name)) c.wake()
+    if (c.hack ? off(c.hack) : !c.hold && ambientsOff.includes(c.modes[c.idx].name)) c.wake()
   }
 }
 // the new rate re-times every running canvas; the step counter carries on. One asleep through a
@@ -234,7 +249,7 @@ setting("backdrop.smoothHz").subscribe(() => {
   setFastHz(setting("backdrop.smoothHz").peek())
   for (const c of canvases.values()) if (c.timer && !c.asleep) { c.timer.cancel(); c.timer = interval(tickMs(), c.step) }
 })
-for (const k of ["backdrop.hacks", "backdrop.hacksOff", "backdrop.everyHack", "backdrop.ambientsOff"] as const) setting(k).subscribe(offNow)
+for (const k of ["backdrop.source", "backdrop.hacksOff", "backdrop.everyHack", "backdrop.ambientsOff"] as const) setting(k).subscribe(offNow)
 
 const ORDER: BackdropMode[] = [...MODE_NAMES, "random", "photo"]
 /**
@@ -264,9 +279,11 @@ export default function Backdrop({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
   nexts.push(next)
   onCleanup(() => { dispose(); nexts.splice(nexts.indexOf(next), 1); for (const [w, c] of canvases) if (c === canvas) { c.run(false); canvases.delete(w); w.destroy() } })
   canvas.monitor = gdkmonitor
-  const covered = () => canvas.setPaused(fullscreenMonitors.peek().has(gdkmonitor.connector ?? ""))
+  // still while a fullscreen window covers the monitor, and while a gate runs
+  const covered = () => canvas.setPaused(fullscreenMonitors.peek().has(gdkmonitor.connector ?? "") || board.peek()?.gating === true)
   covered()
   onCleanup(fullscreenMonitors.subscribe(covered))
+  onCleanup(board.subscribe(covered))
   return (
     <window
       // layer/anchor BEFORE visible: gtk4-layer-shell fixes the level at map time, and a

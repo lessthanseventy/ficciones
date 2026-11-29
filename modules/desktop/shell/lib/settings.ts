@@ -13,14 +13,15 @@ const DEFAULTS = {
   "backdrop.rotateSeconds": 90,
   /** ambients left out of the random rotation (a named one can still be held) */
   "backdrop.ambientsOff": [] as string[],
-  /** the xscreensaver hacks are in the rotation's pile, beside the ambients */
-  "backdrop.hacks": true,
+  /** what joins the ambients in the rotation's pile: "none", "hacks" (xscreensaver, software GL
+   * through an X server), "shaders" (GLSL on the GPU, no X server) or "both" */
+  "backdrop.source": "hacks",
   "backdrop.hacksOff": [] as string[],
   /** Live rotates only the hacks measured light and GPU-free (xss-host --safe); on, every hack */
   "backdrop.everyHack": false,
-  /** hacks draw at this fraction of the monitor, stretched to fit: smaller is smoother and softer */
+  /** hacks and shaders draw at this fraction of the monitor, stretched to fit: smaller is smoother and softer */
   "backdrop.hackScale": 0.5,
-  /** a hack draws this many frames a second at most; each one repaints the whole monitor */
+  /** a hack or a shader draws this many frames a second at most; each one repaints the whole monitor */
   "backdrop.hackHz": 10,
   /** how often the smooth ambients step; a multiple of 5 (the slow ones' rate) */
   "backdrop.smoothHz": 15,
