@@ -15,7 +15,7 @@ import GLib from "gi://GLib?version=2.0"
 import Gio from "gi://Gio?version=2.0"
 import Apps from "gi://AstalApps"
 import Hyprland from "gi://AstalHyprland"
-import { For, createState, createComputed } from "ags"
+import { For, createRoot, createState, createComputed } from "ags"
 import { execAsync } from "ags/process"
 import { Panel } from "../lib/tui"
 import { remember, score, recent, times, type Memory } from "../lib/funes"
@@ -178,7 +178,8 @@ function activate() {
 function hide() { if (win) win.visible = false }
 
 export function showLauncher(m: Mode | null = null) {
-  if (!win) Launcher()
+  // built on first open, in a root of its own: a keybind runs outside main()'s scope
+  if (!win) createRoot(() => Launcher())
   if (!win) return
   setModeOverride(m)
   const name = Hyprland.get_default().focusedMonitor?.name

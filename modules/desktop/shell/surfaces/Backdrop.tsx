@@ -119,7 +119,7 @@ class Canvas {
     if (this.hack && this.monitor?.connector) pauseHack(this.monitor.connector, p)
   }
   /** a hack draws itself: no tick until its turn is over, then the next turn starts */
-  private asleep = false
+  asleep = false
   private sleepThroughHack() {
     this.timer?.cancel()
     this.asleep = true
@@ -228,10 +228,11 @@ const offNow = () => {
     if (c.hack ? !hacksOn || hacksOff.includes(c.hack) : !c.hold && ambientsOff.includes(c.modes[c.idx].name)) c.wake()
   }
 }
-// the new rate re-times every running canvas; the step counter carries on
+// the new rate re-times every running canvas; the step counter carries on. One asleep through a
+// hack keeps its timeout: an interval in its place would end the hack on the next tick
 setting("backdrop.smoothHz").subscribe(() => {
   setFastHz(setting("backdrop.smoothHz").peek())
-  for (const c of canvases.values()) if (c.timer) { c.timer.cancel(); c.timer = interval(tickMs(), c.step) }
+  for (const c of canvases.values()) if (c.timer && !c.asleep) { c.timer.cancel(); c.timer = interval(tickMs(), c.step) }
 })
 for (const k of ["backdrop.hacks", "backdrop.hacksOff", "backdrop.ambientsOff"] as const) setting(k).subscribe(offNow)
 

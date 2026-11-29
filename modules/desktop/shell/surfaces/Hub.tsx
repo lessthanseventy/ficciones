@@ -6,7 +6,7 @@ import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
 import Hyprland from "gi://AstalHyprland"
-import { createState } from "ags"
+import { createRoot, createState } from "ags"
 import { timeout } from "ags/time"
 import { queryAsync } from "../lib/hyprsock"
 import { Panel } from "../lib/tui"
@@ -53,7 +53,8 @@ let hubWin: Astal.Window | null = null
 /** True while the hub is up — the toast window hides itself so the two never overlap. */
 export const [hubOpen, setHubOpen] = createState(false)
 export function showHub(on?: Gdk.Monitor) {
-  if (!hubWin) Hub()
+  // built on first open, in a root of its own: a keybind runs outside main()'s scope
+  if (!hubWin) createRoot(() => Hub())
   if (!hubWin) return
   // one panel at a time: the clickaway holds a single closer
   closeAny()

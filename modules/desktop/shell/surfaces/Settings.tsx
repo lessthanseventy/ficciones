@@ -46,7 +46,8 @@ const pick = (name: string) => {
 
 /** Open (on `sec` when named) or close the surface. */
 export function toggleSettings(sec?: string) {
-  if (!win) Settings()
+  // built on first open, in a root of its own: a keybind runs outside main()'s scope
+  if (!win) createRoot(() => Settings())
   if (!win) return
   if ((SECTIONS as readonly string[]).includes(sec ?? "")) setSection(sec as (typeof SECTIONS)[number])
   if (win.visible && !sec) return void (win.visible = false)

@@ -20,7 +20,8 @@ export const vpn = createPoll<string[]>([], 5000, async () => {
 
 export type Mullvad = { present: boolean; connected: boolean; state: string; location: string; relay: string; expires: string }
 const NONE: Mullvad = { present: false, connected: false, state: "", location: "", relay: "", expires: "" }
-// the relay and the account's expiry barely change: fetched every 5 min. The status is read when
+// the relay and the account's expiry barely change: fetched with a status read, at most every
+// 5 min (so they can lag until the tunnel next changes). The status is read when
 // `mullvad status listen` says the tunnel changed, not on a timer.
 let relay = "", expires = "", slowAt = 0
 const [mullvad, setMullvad] = createState<Mullvad>(NONE)
