@@ -178,6 +178,7 @@ function activate() {
 function hide() { if (win) win.visible = false }
 
 export function showLauncher(m: Mode | null = null) {
+  if (!win) Launcher()
   if (!win) return
   setModeOverride(m)
   const name = Hyprland.get_default().focusedMonitor?.name

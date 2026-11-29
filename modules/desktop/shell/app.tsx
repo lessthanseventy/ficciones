@@ -10,7 +10,7 @@ import style from "./style/main.scss"
 import Rail, { toggleCalendarPop, toggleWeatherPop, popWorkspace } from "./surfaces/Rail"
 import Bar from "./surfaces/Bar"
 import Notifications from "./surfaces/Notifications"
-import Hub, { startHotEdge, toggleHub } from "./surfaces/Hub"
+import { startHotEdge, toggleHub } from "./surfaces/Hub"
 import Deck, { DeckRow, toggleDeck } from "./surfaces/Deck"
 import { logEvent } from "./lib/log"
 import { setSuperHeld } from "./lib/hypr"
@@ -18,10 +18,10 @@ import { namedMonitors } from "./lib/monitors"
 import { initAwake } from "./lib/awake"
 import "./lib/zoomfix"
 import { screenshot, startRecording, stopRecording } from "./lib/capture"
-import Launcher, { toggleLauncher } from "./surfaces/Launcher"
+import { toggleLauncher } from "./surfaces/Launcher"
 import Tell, { toggleTell } from "./surfaces/Tell"
 import Cheatsheet, { toggleCheatsheet } from "./surfaces/Cheatsheet"
-import Settings, { toggleSettings } from "./surfaces/Settings"
+import { toggleSettings } from "./surfaces/Settings"
 import { sendToOtherScreen } from "./lib/display"
 import { setCrt, cycleCrt, MODES, type Crt } from "./lib/crt"
 import Spectrum from "./surfaces/Spectrum"
@@ -184,7 +184,6 @@ app.start({
     // gnim cannot nest a <For> inside a fragment, so the drawer is created outright and the
     // per-monitor bars come back as the tree.
     Notifications()
-    Hub()
     Deck()
     startHotEdge()
     // the live theme's stylesheet over the bundled default (the same css when they agree); from
@@ -196,10 +195,8 @@ app.start({
     setBackdrop(start === "photo" || (MODE_NAMES as readonly string[]).includes(start) ? (start as BackdropMode) : "random")
     initAwake()
     adoptSidecars()
-    Launcher()
     Tell()
     Cheatsheet()
-    Settings()
     Dashboard()
     Osd()
     return (

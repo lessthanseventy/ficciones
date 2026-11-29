@@ -53,6 +53,7 @@ let hubWin: Astal.Window | null = null
 /** True while the hub is up — the toast window hides itself so the two never overlap. */
 export const [hubOpen, setHubOpen] = createState(false)
 export function showHub(on?: Gdk.Monitor) {
+  if (!hubWin) Hub()
   if (!hubWin) return
   // one panel at a time: the clickaway holds a single closer
   closeAny()
