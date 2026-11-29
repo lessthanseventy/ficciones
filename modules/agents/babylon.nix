@@ -15,6 +15,9 @@ let
   babylonBin = "${home}/projects/babylon/bin/babylon";
   # Repos whose landings wait on their local main for `babylon push`; every other repo pushes on landing.
   offerRepos = "arena:ficciones:menard";
+  # repo=unit: the systemd user unit that runs each repo's build, so the board can say when one
+  # has been up since before its repo's last install. The shell is built from this repo.
+  repoUnits = "babylon=babylon.service:ficciones=astal-shell.service";
 in
 {
   home.packages = [
@@ -61,7 +64,7 @@ in
   # profile's bin leads; coreutils is there for the Mac's `timeout`, which it only needs there.
   home.activation.babylonService = lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
     if [ -x ${babylonBin} ]; then
-      if out=$(BABYLON_OFFER=${offerRepos} \
+      if out=$(BABYLON_OFFER=${offerRepos} BABYLON_UNITS=${repoUnits} \
         PATH=${config.home.profileDirectory}/bin:${lib.makeBinPath [ pkgs.coreutils ]}:$PATH \
         run ${babylonBin} install 2>&1); then
         printf '%s\n' "$out"
