@@ -5,7 +5,7 @@ import GLib from "gi://GLib?version=2.0"
 import Gio from "gi://Gio?version=2.0"
 import { createState, type Accessor, type Setter } from "ags"
 import { timeout, type Timer } from "ags/time"
-import { load, dump, parseCli, type Value, type Values } from "./settings-core"
+import { load, carryHacks, dump, parseCli, type Value, type Values } from "./settings-core"
 
 const DEFAULTS = {
   /** what the backdrop shows at login: "photo", "random", or an ambient's name */
@@ -81,7 +81,8 @@ function read(): string | null {
   } catch { return null } // no file yet: the defaults
 }
 
-const first = load(DEFAULTS, read())
+const text0 = read()
+const first = carryHacks(text0, load(DEFAULTS, text0))
 if (first.error) console.error(`settings: ${PATH}: ${first.error}; using the defaults`)
 let extra = first.extra
 const states = Object.fromEntries(Object.entries(first.values).map(([k, v]) => [k, createState<Value>(v)])) as {
@@ -122,7 +123,7 @@ monitor.connect("changed", () => {
   if (text === written) return
   // no longer ours: an edit back to what we last wrote is a change again
   written = null
-  const r = load(DEFAULTS, text)
+  const r = carryHacks(text, load(DEFAULTS, text))
   // a half-saved edit keeps what is running rather than snapping everything back to the defaults
   if (r.error) return console.error(`settings: ${PATH}: ${r.error}; keeping the current settings`)
   extra = r.extra

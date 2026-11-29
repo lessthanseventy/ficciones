@@ -1,9 +1,19 @@
 // node --test lib/settings-core.test.mjs (mise shell:test): the pure half of lib/settings.ts.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { load, dump, parseCli } from "./settings-core.ts"
+import { load, carryHacks, dump, parseCli } from "./settings-core.ts"
 
 const D = { "a.on": true, "a.n": 90, "a.s": "random", "a.list": [] }
+
+test("an old file's backdrop.hacks carries over to backdrop.source, and is dropped", () => {
+  const B = { "backdrop.source": "hacks", "a.n": 90 }
+  const read = (file) => { const t = JSON.stringify(file); return carryHacks(t, load(B, t)) }
+  assert.deepEqual(read({ "backdrop.hacks": false, other: 1 }), { values: { ...B, "backdrop.source": "none" }, extra: { other: 1 }, error: null })
+  assert.deepEqual(read({ "backdrop.hacks": true }).values, B)
+  assert.equal(read({ "backdrop.hacks": false, "backdrop.source": "shaders" }).values["backdrop.source"], "shaders")
+  assert.deepEqual(read({ "backdrop.source": "both" }).values["backdrop.source"], "both")
+  assert.deepEqual(carryHacks(null, load(B, null)).values, B)
+})
 
 test("no file reads as the defaults", () => {
   assert.deepEqual(load(D, null), { values: D, extra: {}, error: null })

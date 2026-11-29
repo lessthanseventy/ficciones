@@ -23,6 +23,16 @@ export function load<V extends Values>(defaults: V, text: string | null): { valu
   return { values, extra, error: null }
 }
 
+/** `backdrop.hacks` (on or off) became `backdrop.source`: an old file's switch carries over as
+ * "hacks" or "none", unless the file names a source as well; the old key is dropped, so the next
+ * save writes only the new one. */
+export function carryHacks<V extends Values>(text: string | null, r: ReturnType<typeof load<V>>): ReturnType<typeof load<V>> {
+  const { "backdrop.hacks": old, ...extra } = r.extra
+  if (typeof old !== "boolean") return r
+  const named = "backdrop.source" in (JSON.parse(text ?? "{}") as object)
+  return { ...r, extra, values: named ? r.values : { ...r.values, "backdrop.source": old ? "hacks" : "none" } }
+}
+
 export const dump = (values: Values, extra: Record<string, unknown>) => JSON.stringify({ ...extra, ...values }, null, 2) + "\n"
 
 /** `astal-shell set KEY TEXT`: TEXT read as the default's type; a list is comma-separated. */
