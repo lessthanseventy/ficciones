@@ -8,7 +8,7 @@ import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
 import { createState, onCleanup, type Accessor } from "ags"
 import Gdk from "gi://Gdk?version=4.0"
-import { interval, type Timer } from "ags/time"
+import { interval, timeout, type Timer } from "ags/time"
 import { CharGrid } from "../lib/chargrid"
 import { makeModes, FAST_HZ, SLOW_HZ, setFastHz } from "../lib/ambient"
 import { wallpaper } from "../lib/wallpaper"
@@ -118,12 +118,30 @@ class Canvas {
     this.paused = p
     if (this.hack && this.monitor?.connector) pauseHack(this.monitor.connector, p)
   }
+  /** a hack draws itself: no tick until its turn is over, then the next turn starts */
+  private asleep = false
+  private sleepThroughHack() {
+    this.timer?.cancel()
+    this.asleep = true
+    this.timer = timeout(switchTicks() * tickMs(), () => this.wake())
+  }
+  /** end the turn now, or when a hack's sleep is up: the next tick picks again */
+  wake() {
+    this.ticks = 0
+    this.resume()
+  }
+  private resume() {
+    if (!this.asleep) return
+    this.asleep = false
+    this.timer?.cancel()
+    this.timer = interval(tickMs(), this.step)
+  }
   step = () => {
     if (this.paused) return
     if (this.ticks === 0 || (!this.hold && this.ticks % switchTicks() === 0)) {
       const turn = this.hold ? null : this.nextTurn()
       this.endHack()
-      if (turn?.hack && this.beginHack(turn.name)) { this.ticks++; return }
+      if (turn?.hack && this.beginHack(turn.name)) { this.sleepThroughHack(); return }
       // with the whole pile switched off, or a hack that would not start, simply the next ambient
       if (!this.hold) this.idx = turn && !turn.hack ? this.modes.findIndex((m) => m.name === turn.name) : (this.idx + 1) % this.modes.length
       this.modes[this.idx].init(this.grid)
@@ -177,6 +195,7 @@ class Canvas {
     const i = this.modes.findIndex((m) => m.name === name)
     if (i < 0) return
     this.endHack()
+    this.resume()
     this.idx = i
     this.ticks = 1
     this.modes[i].init(this.grid)
@@ -187,6 +206,7 @@ class Canvas {
   }
   run(on: boolean) {
     this.timer?.cancel(); this.timer = null
+    this.asleep = false
     this.endHack()
     if (on) { this.ticks = 0; this.timer = interval(tickMs(), this.step) }
   }
@@ -205,7 +225,7 @@ const offNow = () => {
   const ambientsOff = setting("backdrop.ambientsOff").peek()
   for (const c of canvases.values()) {
     if (!c.timer) continue
-    if (c.hack ? !hacksOn || hacksOff.includes(c.hack) : !c.hold && ambientsOff.includes(c.modes[c.idx].name)) c.ticks = 0
+    if (c.hack ? !hacksOn || hacksOff.includes(c.hack) : !c.hold && ambientsOff.includes(c.modes[c.idx].name)) c.wake()
   }
 }
 // the new rate re-times every running canvas; the step counter carries on
