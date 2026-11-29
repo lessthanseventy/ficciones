@@ -134,49 +134,70 @@ in
   home.file.".claude/zsh/.zprofile".source = ./zsh/zprofile;
   home.file.".claude/zsh/.zshrc".source = ./zsh/zshrc;
   # ...by ZDOTDIR, merged into settings.json (Claude Code rewrites that file, so it stays mutable)
-  # beside the env every machine's shells get (./claude.nix).
+  # beside the env every machine's shells get (./claude.nix). A Claude outside arena reads only that
+  # file and is otherwise stock; what arena's sessions add is ~/.claude/arena.json, written whole
+  # here and read with `claude --settings` (the `claude` function in modules/os/zshrc; babylon's
+  # own starts). So ./stock-settings.jq also takes out of settings.json what ./claude.nix's step,
+  # which runs first, put there for the plugins.
   # autoCompactWindow: a 1M-window session otherwise grows to ~1M before compacting, and every
   # call re-reads all of it (one week-long session was 40% of a week's tokens at 455k a call).
   # 433k, as Claude Code compacts 33k short of the figure: at 400k.
-  # CLAUDE_CODE_PLUGIN_DIRS: the mods (the changes pane, which /changes and /diff open, among them),
-  # each by its store path, since the plugin loader refuses a module reached through a home.file symlink.
+  # In arena.json:
+  # CLAUDE_CODE_PLUGIN_DIRS: arena's and babylon's plugins and the mods, each by its store path,
+  # since the plugin loader refuses a module reached through a home.file symlink.
   # CLAUDE_CODE_FORCE_TERMINAL_IMAGES: under tmux the inline-image mod draws nothing without it.
-  # cc-plugin-diff off: where it is available it docks a Diff tab that takes over from that pane.
+  # cc-plugin-diff off: where it is available it docks a Diff tab that takes over from the review pane.
   # diffSidebarOpen off, in ~/.claude.json: the app's own diff panel opens on an edit otherwise,
   # and while it shows the dock gets no columns, so that pane has nowhere to draw.
-  home.activation.claudeShellEnv = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    cfg="$HOME/.claude/settings.json"
-    # a machine Claude Code has not run on yet has no file, and would get none of this
-    [ -f "$cfg" ] || { run mkdir -p "$HOME/.claude"; run sh -c 'echo "{}" > "$1"' _ "$cfg"; }
-    for mod in ${./mods/changes-pane} ${./mods/review-pane} ${./mods/transcript-rows} ${./mods/inline-image}; do
-      PATH=/usr/bin:/nix/var/nix/profiles/default/bin:$PATH sh ${./plugin-snapshot.sh} root "mod-$(basename "$mod")" "$mod" || true
-    done
-    if [ -f "$cfg" ]; then
-      tmp=$(mktemp "$cfg.XXXXXX")
-      if ${pkgs.jq}/bin/jq '.env.ZDOTDIR = (env.HOME + "/.claude/zsh")
-         | .env.CLAUDE_CODE_PLUGIN_DIRS = ((.env.CLAUDE_CODE_PLUGIN_DIRS // "") | split(":")
-             | map(select(. != "" and (endswith("-changes-pane") or endswith("-review-pane") or endswith("-transcript-rows") or endswith("-inline-image") or endswith("-next-step") | not)))
-               + ["${./mods/changes-pane}", "${./mods/review-pane}", "${./mods/transcript-rows}", "${./mods/inline-image}"] | join(":"))
-         | .env.CLAUDE_CODE_FORCE_TERMINAL_IMAGES = "1"
-         | .autoCompactWindow = 433000
-         | .enabledPlugins["cc-plugin-diff@builtin"] = false' "$cfg" > "$tmp"; then
-        run chmod 600 "$tmp"
-        run mv -f "$tmp" "$cfg"
-      else
-        rm -f "$tmp"
-      fi
-    fi
-    state="$HOME/.claude.json"
-    if [ -f "$state" ]; then
-      tmp=$(mktemp "$state.XXXXXX")
-      if ${pkgs.jq}/bin/jq '.diffSidebarOpen = false' "$state" > "$tmp"; then
-        run chmod 600 "$tmp"
-        run mv -f "$tmp" "$state"
-      else
-        rm -f "$tmp"
-      fi
-    fi
-  '';
+  home.activation.claudeShellEnv =
+    lib.hm.dag.entryAfter
+      [
+        "writeBoundary"
+        "linkGeneration"
+        "claudeSessionHooks"
+      ]
+      ''
+            cfg="$HOME/.claude/settings.json"
+            arena_cfg="$HOME/.claude/arena.json"
+            # a machine Claude Code has not run on yet has no file, and would get none of this
+            [ -f "$cfg" ] || { run mkdir -p "$HOME/.claude"; run sh -c 'echo "{}" > "$1"' _ "$cfg"; }
+            for mod in ${./mods/review-pane} ${./mods/transcript-rows} ${./mods/inline-image}; do
+              PATH=/usr/bin:/nix/var/nix/profiles/default/bin:$PATH sh ${./plugin-snapshot.sh} root "mod-$(basename "$mod")" "$mod" || true
+            done
+            if [ -f "$cfg" ]; then
+              statusline=""
+              [ -e "$HOME/.claude/statusline-box.sh" ] && statusline="bash $HOME/.claude/statusline-box.sh"
+              tmp=$(mktemp "$arena_cfg.XXXXXX")
+              if plugins=$(${pkgs.jq}/bin/jq -c --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" \
+                  '[(.env.CLAUDE_CODE_PLUGIN_DIRS // "") | split(":")[] | select(. == $arena_live or . == $babylon_live or test("-(arena|babylon)-plugin$"))]' "$cfg") \
+                && ${pkgs.jq}/bin/jq -n --argjson plugins "$plugins" --arg statusline "$statusline" \
+                  --argjson mods '["${./mods/review-pane}", "${./mods/transcript-rows}", "${./mods/inline-image}"]' \
+                  -f ${./arena-settings.jq} > "$tmp"; then
+                run chmod 600 "$tmp"
+                run mv -f "$tmp" "$arena_cfg"
+              else
+                rm -f "$tmp"
+              fi
+              tmp=$(mktemp "$cfg.XXXXXX")
+              if ${pkgs.jq}/bin/jq --arg home "$HOME" --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" \
+                -f ${./stock-settings.jq} "$cfg" > "$tmp"; then
+                run chmod 600 "$tmp"
+                run mv -f "$tmp" "$cfg"
+              else
+                rm -f "$tmp"
+              fi
+            fi
+        state="$HOME/.claude.json"
+        if [ -f "$state" ]; then
+          tmp=$(mktemp "$state.XXXXXX")
+          if ${pkgs.jq}/bin/jq '.diffSidebarOpen = false' "$state" > "$tmp"; then
+            run chmod 600 "$tmp"
+            run mv -f "$tmp" "$state"
+          else
+            rm -f "$tmp"
+          fi
+        fi
+      '';
 
   # the interactive shell's rc: ls and cat are eza and bat at a terminal, the plain tools
   # for anything that reads their output (an agent's Bash)

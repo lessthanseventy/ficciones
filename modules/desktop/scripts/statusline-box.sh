@@ -21,8 +21,7 @@ PINK=$(rgb "${PALETTE_PINK:-E0218A}")
 RESET=$'\033[0m'
 
 input=$(cat)
-# in a linked worktree the folder shown is the main checkout's: which worktree it is belongs to
-# the changes pane
+# in a linked worktree the folder shown is the main checkout's, not the worktree's
 dir=$(printf '%s' "$input" | jq -r '.workspace.current_dir // empty' 2>/dev/null)
 if [ -n "$dir" ] && top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null); then
 	common=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)

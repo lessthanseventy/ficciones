@@ -39,8 +39,8 @@ description = "the hook that refuses cap piped into a filter reaches every verdi
 run = "scripts/cap-no-pipe.test.sh"
 
 ["check:mods"]
-description = "the Claude Code mods' own tests, in Claude's harness (bare bun cannot resolve claude-code/testing), their list of menard's verbs against menard's, and the review pane's copy of the diff reader against the changes pane's (a mod may import only its own files)"
-run = "scripts/check-menard-verbs.sh || exit 1; cmp modules/agents/mods/changes-pane/hooks/changes.ts modules/agents/mods/review-pane/hooks/changes.ts || { echo 'check:mods — review-pane/hooks/changes.ts is a copy of changes-pane/hooks/changes.ts: edit that one, then cp it over'; exit 1; }; command -v claude >/dev/null || { echo 'SKIPPED check:mods — no claude on PATH'; [ -z \"${CHECK_STRICT:-}\" ]; exit; }; for m in modules/agents/mods/*/; do claude plugin test \"$m\" || exit 1; done"
+description = "the Claude Code mods' own tests, in Claude's harness (bare bun cannot resolve claude-code/testing), and their list of menard's verbs against menard's"
+run = "scripts/check-menard-verbs.sh || exit 1; command -v claude >/dev/null || { echo 'SKIPPED check:mods — no claude on PATH'; [ -z \"${CHECK_STRICT:-}\" ]; exit; }; for m in modules/agents/mods/*/; do claude plugin test \"$m\" || exit 1; done"
 
 ["check:agent-work"]
 description = "the CLAUDE_CODE_SHELL_PREFIX wrapper runs a command intact, at nice 10, pinned to the E-cores; job-slot lets only a few heavy runs overlap"
@@ -49,6 +49,10 @@ run = "modules/agents/agent-work.test.sh && modules/agents/job-slot.test.sh"
 ["check:menard-scope"]
 description = "menard edit and write are allowed by hook only inside a ticket worktree"
 run = "modules/agents/menard-scope.test.sh"
+
+["check:stock-settings"]
+description = "the install takes the arena-only settings out of settings.json, keeps the human's keys and writes arena.json; a second run changes nothing"
+run = "modules/agents/stock-settings.test.sh"
 
 ["check:allow-merge"]
 description = "the install drops the allow rules it wrote before, keeps hand-added ones and adds the current set"
@@ -105,7 +109,7 @@ run = "command -v ags >/dev/null || { echo 'SKIPPED check:shell — no ags on PA
 
 ["check"]
 description = "Everything green: the names gate, the cap hook, the session hook and command, the mods' tests, the desktop shell's gate, the manual's drift check, and the flake"
-depends = ["check:names", "check:secrets", "check:stack", "check:stack-script", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:switch-reload", "check:sandbox-sweep", "check:hypr-dpms", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shader-host", "check:shell", "manual:check", "flake:check"]
+depends = ["check:names", "check:secrets", "check:stack", "check:stack-script", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:stock-settings", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:switch-reload", "check:sandbox-sweep", "check:hypr-dpms", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shader-host", "check:shell", "manual:check", "flake:check"]
 
 ["stack:clone"]
 description = "clone arena, babylon and menard beside this checkout (BABYLON_PROJECTS, default ~/projects; remotes from STACK_REMOTE) and run each one's install; one already there is left alone"
