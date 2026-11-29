@@ -13,12 +13,14 @@ has() { [[ " $2 " == *" $1 "* ]]; }
 files="$(find secrets -maxdepth 1 -name "*.age" -printf "%f\n" | names)"
 keyed="$(sed -nE 's/^ *"([^"]+\.age)"\.publicKeys.*/\1/p' secrets/secrets.nix | names)"
 declared="$(grep -ohE 'secrets/[a-z0-9-]+\.age' modules/agents/default.nix | sed 's|secrets/||' | names)"
-# Literal reads: a path under agenix/, and the names the dbx seed takes from the flake.
+# Literal reads: a path under agenix/, the names the dbx seed takes from the flake, and the
+# names asterion-seed.sh's `seed <file> <key> <secret>` lines read.
 read_names="$(
 	{
 		grep -rhoE 'agenix/[a-z][a-z0-9-]+' --include='*.sh' --include='*.nix' --include='*.toml' . --exclude-dir=.git --exclude-dir=.worktrees --exclude-dir=node_modules --exclude='*.test.sh' |
 			sed 's|agenix/||' | grep -v -- '-$'
 		sed -nE 's/^ *[a-z_]+_secret = "([^"]+)";/\1/p' flake.nix
+		sed -nE 's/^seed [^ ]+ [^ ]+ ([a-z0-9-]+)$/\1/p' modules/agents/asterion-seed.sh
 	} | sort -u
 )"
 
