@@ -48,11 +48,32 @@ nested_start() {
 		echo "nested Hyprland never came up; log: $scratch/hyprland.log" >&2
 		return 1
 	fi
-	sleep 2
+	# The socket exists before the instance answers on it.
+	nested_wait || return 1
 	# The hidden window gets no frames from the live compositor, so nothing on it is ever drawn.
-	n output create headless >/dev/null
-	n output remove WAYLAND-1 >/dev/null
+	nested_step "output create headless" n output create headless || return 1
+	nested_step "output remove WAYLAND-1" n output remove WAYLAND-1 || return 1
 	nested_wl="$(n instances -j | jq -r --arg i "$nested" '.[] | select(.instance == $i) | .wl_socket')"
 }
 
 n() { HYPRLAND_INSTANCE_SIGNATURE="$nested" timeout 15 hyprctl "$@"; }
+
+# Polls a cheap query until the instance answers: ${nested_tries:-40} tries, ${nested_pause:-0.5}s apart.
+nested_wait() {
+	local i
+	for ((i = 0; i < ${nested_tries:-40}; i++)); do
+		n version >/dev/null 2>&1 && return 0
+		sleep "${nested_pause:-0.5}"
+	done
+	echo "nested Hyprland never answered hyprctl; log: $scratch/hyprland.log" >&2
+	return 1
+}
+
+# nested_step NAME CMD…: runs CMD; on failure says NAME and the command's own output on stderr.
+nested_step() {
+	local name="$1" out
+	shift
+	out="$("$@" 2>&1)" && return 0
+	echo "nested step failed: $name (exit $?): $out" >&2
+	return 1
+}
