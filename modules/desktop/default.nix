@@ -43,10 +43,6 @@ let
       awk -F'\t' '!/^#/ && $5 == "yes" { print $1 }' ${./xss-safe.tsv}
       exit 0
     fi
-    if [ "''${1:-}" = --version ]; then
-      echo ${xscreensaver.version}
-      exit 0
-    fi
     export __EGL_VENDOR_LIBRARY_FILENAMES=${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json
     export __GLX_VENDOR_LIBRARY_NAME=mesa LIBGL_DRIVERS_PATH=${pkgs.mesa}/lib/dri
     export GBM_BACKENDS_PATH=${pkgs.mesa}/lib/gbm LD_LIBRARY_PATH=${pkgs.mesa}/lib

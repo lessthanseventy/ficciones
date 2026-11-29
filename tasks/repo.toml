@@ -92,7 +92,7 @@ run = "modules/agents/session.test.sh"
 
 # The flake builds the shell's bundle, which checks no types.
 ["check:xss-safe"]
-description = "the measured safe set of screensaver hacks was measured on the installed xscreensaver's version (rerun xss-safe:measure when it is stale)"
+description = "the measured safe set of screensaver hacks was measured on the installed xscreensaver's version"
 run = "scripts/xss-measure.sh --check"
 
 ["check:shell"]

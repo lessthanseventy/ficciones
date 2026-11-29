@@ -11,19 +11,24 @@ cd "$(dirname "$0")/.." || exit 1
 out=modules/desktop/xss-safe.tsv
 secs=${SECS:-60} fps=${FPS:-10} w=${W:-960} h=${H:-600} jobs=${JOBS:-4} warm=5 limit=5
 
-command -v xss-host >/dev/null || {
-	echo "SKIPPED xss-measure — no xss-host on PATH"
+command -v nix >/dev/null || {
+	echo "SKIPPED xss-measure — no nix on PATH"
 	[ -z "${CHECK_STRICT:-}" ]
 	exit
 }
-version=$(xss-host --version)
+version=$(nix eval --raw .#homeConfigurations.personalbox.pkgs.xscreensaver.version) || exit 1
 
 if [ "${1:-}" = --check ]; then
 	have=$(sed -n 's/^# xscreensaver \([^ ]*\).*/\1/p' "$out" | head -1)
 	[ "$have" = "$version" ] && exit 0
-	echo "xss-safe.tsv was measured on xscreensaver ${have:-nothing}, xss-host is $version: run mise run xss-safe:measure"
+	echo "xss-safe.tsv was measured on xscreensaver ${have:-nothing}, the flake has $version: run mise run xss-safe:measure"
 	exit 1
 fi
+
+command -v xss-host >/dev/null || {
+	echo "xss-measure: no xss-host on PATH (home:switch installs it)" >&2
+	exit 1
+}
 
 if [ $# -gt 0 ]; then hacks=("$@"); else mapfile -t hacks < <(xss-host --list); fi
 work=$(mktemp -d)
