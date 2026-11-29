@@ -146,6 +146,8 @@ in
   # CLAUDE_CODE_PLUGIN_DIRS: arena's and babylon's plugins and the mods, each by its store path,
   # since the plugin loader refuses a module reached through a home.file symlink.
   # CLAUDE_CODE_FORCE_TERMINAL_IMAGES: under tmux the inline-image mod draws nothing without it.
+  # CLAUDE_CODE_AUTO_MODE_SERVER and the allow rules (./claude-env.nix, ./claude-allow.nix): what
+  # keeps a ticket's session from stopping on board calls and worktree edits.
   # cc-plugin-diff off: where it is available it docks a Diff tab that takes over from the review pane.
   # diffSidebarOpen off, in ~/.claude.json: the app's own diff panel opens on an edit otherwise,
   # and while it shows the dock gets no columns, so that pane has nowhere to draw.
@@ -159,6 +161,7 @@ in
       ''
             cfg="$HOME/.claude/settings.json"
             arena_cfg="$HOME/.claude/arena.json"
+        allow='${builtins.toJSON (import ./claude-allow.nix)}'
             # a machine Claude Code has not run on yet has no file, and would get none of this
             [ -f "$cfg" ] || { run mkdir -p "$HOME/.claude"; run sh -c 'echo "{}" > "$1"' _ "$cfg"; }
             for mod in ${./mods/review-pane} ${./mods/transcript-rows} ${./mods/inline-image}; do
@@ -170,7 +173,7 @@ in
               tmp=$(mktemp "$arena_cfg.XXXXXX")
               if plugins=$(${pkgs.jq}/bin/jq -c --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" \
                   '[(.env.CLAUDE_CODE_PLUGIN_DIRS // "") | split(":")[] | select(. == $arena_live or . == $babylon_live or test("-(arena|babylon)-plugin$"))]' "$cfg") \
-                && ${pkgs.jq}/bin/jq -n --argjson plugins "$plugins" --arg statusline "$statusline" \
+                && ${pkgs.jq}/bin/jq -n --argjson plugins "$plugins" --arg statusline "$statusline" --argjson allow "$allow" \
                   --argjson mods '["${./mods/review-pane}", "${./mods/transcript-rows}", "${./mods/inline-image}"]' \
                   -f ${./arena-settings.jq} > "$tmp"; then
                 run chmod 600 "$tmp"
@@ -179,7 +182,7 @@ in
                 rm -f "$tmp"
               fi
               tmp=$(mktemp "$cfg.XXXXXX")
-              if ${pkgs.jq}/bin/jq --arg home "$HOME" --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" \
+              if ${pkgs.jq}/bin/jq --arg home "$HOME" --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" --argjson allow "$allow" \
                 -f ${./stock-settings.jq} "$cfg" > "$tmp"; then
                 run chmod 600 "$tmp"
                 run mv -f "$tmp" "$cfg"
