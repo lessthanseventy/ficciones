@@ -21,14 +21,21 @@ let
     set -g extended-keys-format csi-u
     set -as terminal-features 'xterm*:extkeys'
   '';
+  # --continue picks up the conversation this directory last had, so a restart keeps it; with
+  # none to continue (the first run) it exits non-zero and a fresh one starts.
+  claudeCmd = pkgs.writeShellScript "funes-claude" ''
+    run() {
+      claude -n funes --model opus --permission-mode dontAsk \
+        --settings "$HOME/.claude/funes/settings.json" \
+        --append-system-prompt "$(cat "$HOME/.claude/funes/prompt.md")" "$@"
+    }
+    run --continue || run
+  '';
   start = pkgs.writeShellScript "funes-start" ''
     export PATH="$HOME/.local/bin:${config.home.profileDirectory}/bin:/usr/bin:$PATH"
     dir="${config.xdg.dataHome}/funes"
     mkdir -p "$dir"
-    exec ${tmux}/bin/tmux -L funes -f ${tmuxConf} new-session -d -s funes -c "$dir" -- \
-      claude -n funes --model opus --permission-mode dontAsk \
-      --settings "$HOME/.claude/funes/settings.json" \
-      --append-system-prompt "$(cat "$HOME/.claude/funes/prompt.md")"
+    exec ${tmux}/bin/tmux -L funes -f ${tmuxConf} new-session -d -s funes -c "$dir" -- ${claudeCmd}
   '';
 in
 {
@@ -41,6 +48,8 @@ in
     Unit = {
       Description = "Funes, the rail companion: claude in tmux -L funes";
       StartLimitIntervalSec = 0;
+      # a switch leaves the running companion in its conversation; it moves between turns, on idle
+      X-SwitchMethod = "keep-old";
       X-Restart-Triggers = [
         "${./funes-settings.json}"
         "${./funes.md}"
@@ -49,6 +58,7 @@ in
     Service = {
       Type = "forking";
       Slice = "agents.slice";
+      ExecStartPre = "-%h/.local/bin/ficciones-restart-pending clear funes";
       ExecStart = "${start}";
       ExecStop = "${tmux}/bin/tmux -L funes kill-server";
       Restart = "always";

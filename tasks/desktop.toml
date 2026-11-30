@@ -146,8 +146,8 @@ dir = "modules/desktop/shell"
 run = ["node --test lib/*.test.mjs", "for f in lib/*.gjs.ts; do gt=$(mktemp -d)/t; ags bundle --gtk 4 \"$f\" \"$gt\" && \"$gt\" || exit 1; done"]
 
 ["shell:restart"]
-description = "shell: restart the astal-shell user unit (VM / post-cutover)"
-run = "systemctl --user restart astal-shell.service"
+description = "shell: move the shell, and whatever else a switch left on the old build, to the new one now"
+run = ["systemctl --user restart astal-shell.service", "$HOME/.local/bin/ficciones-restart-pending now"]
 
 ["shell:logs"]
 description = "shell: follow the astal-shell unit's journal"
@@ -160,6 +160,10 @@ run = [
   "nix run --inputs-from . home-manager -- switch --flake .#personalbox -b backup",
   "scripts/worktrunk-plugin.sh",
 ]
+
+["home:switch:now"]
+description = "machine: apply the home-manager profile and move the shell and funes to it at once, not on idle"
+run = ["mise run home:switch", "mise run shell:restart"]
 
 ["home:switch:mac"]
 description = "machine: apply the work Mac's home-manager profile (modules/mac)"

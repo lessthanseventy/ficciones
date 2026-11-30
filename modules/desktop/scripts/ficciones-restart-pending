@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# ficciones-restart-pending add|clear UNIT… | list | idle | now
+# A switch leaves astal-shell and funes on the old build (X-SwitchMethod=keep-old) and records
+# them here; they move to the new one when the human is away (`idle`, from hypridle) or asks
+# (`now`). A unit's own start clears its line (`clear`), so a login or crash restart never
+# leaves a stale one. FICCIONES_PENDING names the file; SYSTEMCTL and TMUX name the binaries.
+set -uo pipefail
+
+file=${FICCIONES_PENDING:-${XDG_STATE_HOME:-$HOME/.local/state}/ficciones/restart-pending}
+systemctl=${SYSTEMCTL:-systemctl}
+tmux=${TMUX:-tmux}
+verb=${1:-list}
+shift || true
+
+units() { [ -s "$file" ] && sort -u "$file"; }
+
+# funes is mid-turn while its pane shows the interrupt hint
+busy() {
+	[ "$1" = funes ] || return 1
+	"$tmux" -L funes capture-pane -p -t funes 2>/dev/null | grep -q "esc to interrupt"
+}
+
+restart() {
+	local u
+	while read -r u; do
+		[ -n "$u" ] || continue
+		if [ "$1" = idle ] && busy "$u"; then
+			echo "$u: mid-turn, waits"
+			continue
+		fi
+		if "$systemctl" --user restart "$u.service"; then echo "$u: restarted"; else echo "$u: restart failed"; fi
+	done < <(units)
+}
+
+case $verb in
+add)
+	mkdir -p "$(dirname "$file")"
+	printf '%s\n' "$@" >>"$file"
+	;;
+clear)
+	[ -f "$file" ] || exit 0
+	tmp=$(mktemp "$file.XXXXXX")
+	grep -vxF -f <(printf '%s\n' "$@") "$file" >"$tmp"
+	mv "$tmp" "$file"
+	;;
+list) units || true ;;
+idle | now) restart "$verb" ;;
+*)
+	echo "usage: ficciones-restart-pending add|clear UNIT… | list | idle | now" >&2
+	exit 2
+	;;
+esac

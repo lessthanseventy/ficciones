@@ -26,7 +26,7 @@ changed() {
 	return 1
 }
 
-reloaded=() failed=() terminal=() claude=() login=()
+reloaded=() failed=() terminal=() claude=() login=() waiting=()
 
 attempt() {
 	local name=$1
@@ -86,7 +86,13 @@ for f in $( (
 	ls "$new/home-files/$d" 2>/dev/null
 ) | sort -u); do
 	case $f in *.wants) continue ;; esac
-	changed "$d/$f" && units+=("${f%.*}")
+	changed "$d/$f" || continue
+	# keep-old: the switch left it on the old build, to move when the human is away
+	if grep -qs "^X-SwitchMethod=keep-old" "$new/home-files/$d/$f" && [[ $f == *.service ]]; then
+		waiting+=("${f%.*}")
+	else
+		units+=("${f%.*}")
+	fi
 done
 
 changed .zshrc && terminal+=(zsh)
@@ -104,10 +110,12 @@ say() {
 say "switch: reloaded" "${reloaded[@]}"
 say "switch: did not reload (run it by hand)" "${failed[@]}"
 say "switch: systemd restarted the running units among" "${units[@]}"
+say "switch: waiting to move to the new build (on idle, or mise run shell:restart):" "${waiting[@]}"
+[ ${#waiting[@]} -eq 0 ] || [ -n "$dry" ] || "${PENDING_BIN:-$HOME/.local/bin/ficciones-restart-pending}" add "${waiting[@]}" || true
 say "switch: needs a new terminal for" "${terminal[@]}"
 say "switch: needs a new Claude session for" "${claude[@]}"
 say "switch: needs a new login for" "${login[@]}"
-[ ${#reloaded[@]} -eq 0 ] && [ ${#failed[@]} -eq 0 ] && [ ${#units[@]} -eq 0 ] &&
+[ ${#reloaded[@]} -eq 0 ] && [ ${#failed[@]} -eq 0 ] && [ ${#units[@]} -eq 0 ] && [ ${#waiting[@]} -eq 0 ] &&
 	[ ${#terminal[@]} -eq 0 ] && [ ${#claude[@]} -eq 0 ] && [ ${#login[@]} -eq 0 ] &&
 	echo "switch: nothing running needs a reload"
 [ ${#failed[@]} -eq 0 ]

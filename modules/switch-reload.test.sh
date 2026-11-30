@@ -54,6 +54,14 @@ rm "$t/new/home-files/.config/systemd/user/astal-shell.service"
 expect "units added and removed" "switch: systemd restarted the running units among astal-shell, tmux-save"
 
 reset
+put "$t/new/home-files/.config/systemd/user/astal-shell.service" "[Unit]
+X-SwitchMethod=keep-old"
+put "$t/new/home-files/.config/systemd/user/hypridle.service" "[Service]
+X-Restart-Triggers=new"
+expect "keep-old units wait for idle" "switch: systemd restarted the running units among hypridle
+switch: waiting to move to the new build (on idle, or mise run shell:restart): astal-shell"
+
+reset
 put "$t/new/home-files/.zshrc" "# zsh 2"
 put "$t/new/home-files/.claude/CLAUDE.md" "# rules 2"
 put "$t/new/home-path/etc/profile.d/hm-session-vars.sh" "export A=2"

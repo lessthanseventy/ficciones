@@ -75,8 +75,11 @@ in
         StartLimitIntervalSec = 60;
         StartLimitBurst = 10;
         X-Restart-Triggers = [ "${config.xdg.configFile."astal-shell/config.json".source}" ];
+        # a switch leaves the running shell alone; it moves on idle (ficciones-restart-pending)
+        X-SwitchMethod = "keep-old";
       };
       Service = {
+        ExecStartPre = "-%h/.local/bin/ficciones-restart-pending clear astal-shell";
         ExecStart = "${lib.getExe nixGpu} ${lib.getExe cfg.package}";
         Restart = "on-failure";
         RestartSec = 1;

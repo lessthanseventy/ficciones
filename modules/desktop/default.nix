@@ -217,6 +217,11 @@ in
       source = ./scripts/ficciones-recolor;
       executable = true;
     };
+    # moves the units a switch left on the old build (the shell, funes) when the human is away
+    home.file.".local/bin/ficciones-restart-pending" = {
+      source = ./scripts/ficciones-restart-pending;
+      executable = true;
+    };
     # a stream URL (m3u8/mpd) into mpv, referer and all — what The Stream Detector copies out of
     # a page whose own player lies to Mpris (Ctrl+Super+M plays the clipboard)
     home.file.".local/bin/mpv-stream" = {

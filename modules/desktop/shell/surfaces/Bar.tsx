@@ -2,6 +2,7 @@ import { capture } from "../lib/hypr"
 import { nextUp, untilText } from "../lib/nextup"
 import { kbd, layoutShort } from "../lib/kbd"
 import { awake } from "../lib/awake"
+import { pending } from "../lib/pending"
 import Notifd from "gi://AstalNotifd"
 import app from "ags/gtk4/app"
 import { closeOnPress } from "./Clickaway"
@@ -172,7 +173,7 @@ function StateCells() {
   const dnd = createBinding(notifd, "dontDisturb")
   const caps = kbd((k) => k.caps)
   const layout = kbd((k) => !!k.layout && layoutShort(k.layout) !== "us")
-  const any = createComputed(() => { const a = caps(), b = layout(), c = dnd(), d = awake(); return a || b || c || d })
+  const any = createComputed(() => { const a = caps(), b = layout(), c = dnd(), d = awake(), e = pending().length > 0; return a || b || c || d || e })
   return (
     <box cssClasses={["states"]} spacing={0}>
       <RuleV visible={any} />
@@ -181,6 +182,7 @@ function StateCells() {
         <label cssClasses={["state", "cyan"]} label={kbd((k) => layoutShort(k.layout))} visible={layout} tooltipText={kbd((k) => k.layout)} />
         <label cssClasses={["state", "dim"]} label={"\u{f009b}"} visible={dnd} tooltipText="do not disturb" />
         <label cssClasses={["state", "amber"]} label={"\u{f0176}"} visible={awake} tooltipText="awake: idle inhibited" />
+        <label cssClasses={["state", "dim"]} label={"\u{f0450}"} visible={pending((p) => p.length > 0)} tooltipText={pending((p) => `a newer build waits to move in: ${p.join(", ")}`)} />
       </box>
     </box>
   )
