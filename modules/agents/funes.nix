@@ -1,7 +1,61 @@
 # Funes, the rail companion: a Claude session over the person, with the outside world and no
 # tool that changes the machine. Its wall is ./funes-settings.json (checked by
 # ./funes-settings.test.sh); ./funes.md is who it is.
-_: {
+{
+  config,
+  pkgs,
+  ...
+}:
+let
+  tmux = config.programs.tmux.package;
+  # Its own tmux server (-L funes) with its own config: ~/.config/tmux/tmux.conf would bring
+  # resurrect and continuum, whose saves and restores belong to the human's server.
+  tmuxConf = pkgs.writeText "funes-tmux.conf" ''
+    set -g default-terminal tmux-256color
+    set -g status off
+    set -g mouse on
+    set -g focus-events on
+    set -g history-limit 50000
+    set -s escape-time 10
+    set -s extended-keys on
+    set -g extended-keys-format csi-u
+    set -as terminal-features 'xterm*:extkeys'
+  '';
+  start = pkgs.writeShellScript "funes-start" ''
+    export PATH="$HOME/.local/bin:${config.home.profileDirectory}/bin:/usr/bin:$PATH"
+    dir="${config.xdg.dataHome}/funes"
+    mkdir -p "$dir"
+    exec ${tmux}/bin/tmux -L funes -f ${tmuxConf} new-session -d -s funes -c "$dir" -- \
+      claude -n funes --permission-mode dontAsk \
+      --settings "$HOME/.claude/funes/settings.json" \
+      --append-system-prompt "$(cat "$HOME/.claude/funes/prompt.md")"
+  '';
+in
+{
   home.file.".claude/funes/settings.json".source = ./funes-settings.json;
   home.file.".claude/funes/prompt.md".source = ./funes.md;
+
+  # Up from login and kept up: tmux forks its server and the session ends with claude, so a
+  # clean exit is a companion gone too, and comes back after the backoff like a crash does.
+  systemd.user.services.funes = {
+    Unit = {
+      Description = "Funes, the rail companion: claude in tmux -L funes";
+      StartLimitIntervalSec = 0;
+      X-Restart-Triggers = [
+        "${./funes-settings.json}"
+        "${./funes.md}"
+      ];
+    };
+    Service = {
+      Type = "forking";
+      Slice = "agents.slice";
+      ExecStart = "${start}";
+      ExecStop = "${tmux}/bin/tmux -L funes kill-server";
+      Restart = "always";
+      RestartSec = "10s";
+      RestartSteps = 6;
+      RestartMaxDelaySec = "10min";
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
 }
