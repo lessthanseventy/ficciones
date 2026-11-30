@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Screenshot with flameshot (select, annotate, copy/save — Andrew, 2026-09-07). Its overlay
-# comes up on the focused monitor; the flameshot-overlay rule in hyprland.lua floats and pins it.
+# comes up on the focused monitor; the flameshot-overlay rule in hyprland.lua floats it fullscreen.
 #   shot-region.sh          select freely
 #   shot-region.sh repeat   flameshot's last region pre-selected
 # The capture comes out --raw and goes to wl-copy: flameshot (Qt6/Wayland) exits on copy and a
