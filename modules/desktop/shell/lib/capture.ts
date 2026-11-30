@@ -6,6 +6,7 @@ import { createState } from "ags"
 import { execAsync, subprocess, type Process } from "ags/process"
 import { logEvent } from "./log"
 import { hypr } from "./hypr"
+import { isCaptureWindow } from "./capture-core"
 
 const stamp = () => GLib.DateTime.new_now_local().format("%Y-%m-%d_%H.%M.%S")
 const shotsDir = () => `${GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) ?? `${GLib.get_home_dir()}/pictures`}/screenshots`
@@ -131,3 +132,7 @@ export async function startRecording(what: "region" | "monitor") {
 }
 /** SIGINT: wf-recorder finalises the file on it; `exit` above does the rest. */
 export function stopRecording() { rec?.signal(2) }
+
+/** True while a screenshot tool's window has the focus: the dropdown stays up and the panels give up the keyboard. */
+export const [capturing, setCapturing] = createState(false)
+hypr.connect("notify::focused-client", () => setCapturing(isCaptureWindow(hypr.focusedClient)))

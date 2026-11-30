@@ -8,6 +8,7 @@ import Gdk from "gi://Gdk?version=4.0"
 import Hyprland from "gi://AstalHyprland"
 import { moveToFocusedMonitor } from "../lib/monitors"
 import { createRoot, createState } from "ags"
+import { capturing } from "../lib/capture"
 import { timeout } from "ags/time"
 import { queryAsync } from "../lib/hyprsock"
 import { Panel } from "../lib/tui"
@@ -68,6 +69,8 @@ export function hideHub() {
   if (hubWin) { hubWin.visible = false; hubWin.keymode = Astal.Keymode.NONE }
   disarmClickaway()
 }
+// a screenshot tool above the panel needs the keys (Esc is its cancel); the panel stays up to be shot
+capturing.subscribe(() => { if (hubWin?.visible) hubWin.keymode = capturing.peek() ? Astal.Keymode.NONE : Astal.Keymode.EXCLUSIVE })
 export function toggleHub() {
   if (hubWin?.visible) hideHub()
   else showHub()

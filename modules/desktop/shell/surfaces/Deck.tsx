@@ -10,6 +10,7 @@ import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
 import { moveToFocusedMonitor } from "../lib/monitors"
 import { For, createComputed, createState, onCleanup, type Accessor } from "ags"
+import { capturing } from "../lib/capture"
 import { Panel } from "../lib/tui"
 import { closeKeys } from "../lib/keys"
 import { VList } from "../lib/vlist"
@@ -128,6 +129,7 @@ export function hideDeck() {
   if (deckWin) { deckWin.visible = false; deckWin.keymode = Astal.Keymode.NONE }
   disarmClickaway()
 }
+capturing.subscribe(() => { if (deckWin?.visible) deckWin.keymode = capturing.peek() ? Astal.Keymode.NONE : Astal.Keymode.EXCLUSIVE })
 export function toggleDeck(on?: Gdk.Monitor) {
   if (deckWin?.visible) hideDeck()
   else showDeck(on)

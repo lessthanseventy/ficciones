@@ -12,6 +12,7 @@ import { L, dispatchNow } from "./hyprlua"
 import { query } from "./hyprsock"
 import { sidecarVerb } from "./sidecar"
 import { glass, glassOpacity } from "./glass"
+import { isCaptureWindow } from "./capture-core"
 
 export const CLASS = "com.ghostty.quake"
 const HEIGHT = 0.55 // of the monitor
@@ -95,11 +96,17 @@ async function slide(w: string, x: number, from: number, to: number) {
   }
 }
 
-// a click on another window takes the focus: that is a click away
+// a click on another window takes the focus: that is a click away. A screenshot tool's window is
+// not one: the dropdown stays up for the grab, and gets the focus back when the tool is gone.
+let inCapture = false
 hypr.connect("notify::focused-client", () => {
   if (busy) return
   const f = hypr.focusedClient
-  if (!f || f.class === CLASS) return
+  const wasCapture = inCapture
+  inCapture = isCaptureWindow(f)
+  if (inCapture || !f || f.class === CLASS) return
   const c = term()
-  if (c && c.workspace.name !== "special:quake") void toggleQuake()
+  if (!c || c.workspace.name === "special:quake") return
+  if (wasCapture) dispatchNow(L.focusWindow(`address:${c.address}`))
+  else void toggleQuake()
 })
