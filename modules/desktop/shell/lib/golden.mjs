@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 
 export function golden(repo, rel) {
+  const home = join(process.env.HOME ?? "", "projects", repo, rel)
+  if (existsSync(home)) return readFileSync(home, "utf8")
   for (let dir = import.meta.dirname; dirname(dir) !== dir; dir = dirname(dir)) {
     const file = join(dir, repo, rel)
     if (existsSync(file)) return readFileSync(file, "utf8")

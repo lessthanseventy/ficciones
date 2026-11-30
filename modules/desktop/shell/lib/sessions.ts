@@ -27,6 +27,9 @@ function text(path: string): string | null {
   } catch { return null }
 }
 
+/** a file that is there but does not parse (mid-write, or a newer shape) keeps the record it last gave */
+const lastGood = new Map<string, Session>()
+
 function records(): Session[] {
   const out: Session[] = []
   const dir = Gio.File.new_for_path(DIR)
@@ -37,7 +40,8 @@ function records(): Session[] {
     if (name.startsWith(".") || !name.endsWith(".json")) continue
     try {
       const [ok, bytes] = GLib.file_get_contents(`${DIR}/${name}`)
-      const s = ok ? parse(new TextDecoder().decode(bytes)) : null
+      const s = (ok ? parse(new TextDecoder().decode(bytes)) : null) ?? lastGood.get(name) ?? null
+      if (s) lastGood.set(name, s)
       if (s) out.push(metered(s, text(`${DIR}/${s.id}.meter`)))
     } catch { /* written away under us */ }
   }
