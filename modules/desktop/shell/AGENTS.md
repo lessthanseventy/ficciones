@@ -29,8 +29,8 @@ Hyprland stacks BACKGROUND < BOTTOM < windows < TOP < fullscreen windows < OVERL
 - TOP (exclusive zones; a floating window cannot cover them): `rail`, `bar`, `deck`, and the
   sidecar. A panel's clickaway field is inside the panel's own OVERLAY window.
 - OVERLAY (must show over a fullscreen app): `osd`, notifications, and
-  the summoned panels (launcher, hub, dashboard, settings, cheatsheet, deck
-  drawer, funes). A panel is only up while summoned, so covering a capture tool then is intended;
+  the summoned panels (launcher, hub with Funes's terminal, dashboard, settings, cheatsheet,
+  deck drawer). A panel is only up while summoned, so covering a capture tool then is intended;
   while a capture window has the focus (`capturing`, lib/capture.ts) the hub and deck drawer drop
   their exclusive keyboard so the tool gets Esc, and the F12 dropdown stays up.
 - A capture tool that must sit above the rails is made FULLSCREEN by a window rule (flameshot's

@@ -49,10 +49,14 @@ arena on its inbox (`arena inbox`). `SUPER+U` opens a one-line entry, `tell the 
 runs `babylon tell "<line>"` and closes it (the cell then says `on it`, then `answered`, until its
 next click); a refusal stays in the entry with babylon's reason; Esc sends nothing.
 
-**Funes, the one you talk to, is a cell at the rail's foot.** A click, or `SUPER+M`, opens a terminal
-beside the rail attached to Funes's Claude session (`tmux -L funes attach -t funes`); the same key,
-a click away or a click on the cell closes it and leaves the session running. The `funes` user unit
-keeps that session up from login (`systemctl --user status funes`). Esc goes to Funes, not the pane.
+**Funes, the one you talk to, lives at the top of the hub.** `SUPER+N`, a click on its cell at the
+rail's foot, or the pointer parked on the right edge opens the hub on the right: Funes's terminal,
+attached to its Claude session (`tmux -L funes attach -t funes`), takes the height above the
+notifications, machine and toggles cards, and has the keyboard. It attaches on the first open and
+stays attached; the same key, a click away or a click on the cell closes the hub and leaves the
+session running. The `funes` user unit keeps that session up from login (`systemctl --user status
+funes`). While the terminal has the focus, Esc and q go to Funes; with the focus on a card they
+close the hub. Without VTE the top of the hub is a button that opens Funes in a ghostty.
 Its settings (`modules/agents/funes-settings.json`) let it read the web and the personal connectors
 and change nothing on the machine: it files wants and asks through babylon.
 

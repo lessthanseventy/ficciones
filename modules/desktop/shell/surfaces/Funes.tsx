@@ -1,16 +1,12 @@
-// Funes, the rail companion (Super+M, or its rail cell): a terminal beside the rail attached to its
-// tmux session (`tmux -L funes`, kept up by the funes unit). Closing the pane detaches the client;
-// the session runs on. A gjs without VTE for GTK4 gets a ghostty attached to the session instead.
-import app from "ags/gtk4/app"
-import Astal from "gi://Astal?version=4.0"
+// Funes, the rail companion: a terminal at the top of the hub attached to its tmux session
+// (`tmux -L funes`, kept up by the funes unit). It attaches on the hub's first open and stays
+// attached while the shell runs; a client that exits is attached again on the next open. A gjs
+// without VTE for GTK4 gets a button there that opens a ghostty attached to the session instead.
 import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
 import GLib from "gi://GLib?version=2.0"
 import type Gio from "gi://Gio?version=2.0"
 import Pango from "gi://Pango?version=1.0"
-import { createRoot, createState } from "ags"
-import { moveToFocusedMonitor } from "../lib/monitors"
-import { armClickaway, closeAny, disarmClickaway, clickawayField } from "./Clickaway"
 import { Panel } from "../lib/tui"
 import { outside } from "../lib/launch"
 import { ROLE } from "../lib/palette"
@@ -39,83 +35,59 @@ async function loadVte(): Promise<Vte | null> {
   return vte
 }
 
-let win: Astal.Window | null = null
+let slot: Gtk.Box | null = null
 let term: Terminal | null = null
-let pid = 0
-/** True while the pane is up, for the rail cell. */
-export const [funesOpen, setFunesOpen] = createState(false)
+let fallback: Gtk.Button | null = null
+let attached = false
 
 const rgba = (hex: string) => { const c = new Gdk.RGBA(); c.parse(hex); return c }
 const say = (line: string) => term?.feed(new TextEncoder().encode(`\r\n\x1b[2m${line}\x1b[0m\r\n`))
 
 function attach(v: Vte) {
-  if (!term) return
+  if (!term || attached) return
+  attached = true
   term.reset(true, true)
   term.set_colors(rgba(ROLE.body), rgba(ROLE.ground), null)
-  term.spawn_async(v.PtyFlags.DEFAULT, GLib.get_home_dir(), ATTACH, null, GLib.SpawnFlags.SEARCH_PATH, null, -1, null, (_t, p, err) => {
-    if (err) say(`funes: ${err.message}`)
-    else pid = p
+  term.spawn_async(v.PtyFlags.DEFAULT, GLib.get_home_dir(), ATTACH, null, GLib.SpawnFlags.SEARCH_PATH, null, -1, null, (_t, _p, err) => {
+    if (err) { attached = false; say(`funes: ${err.message}`) }
   })
 }
 
-function hide() {
-  if (!win?.visible) return
-  win.visible = false
-  win.keymode = Astal.Keymode.NONE
-  setFunesOpen(false)
-  disarmClickaway()
-  // SIGHUP is a detach to a tmux client: the session keeps running
-  if (pid) GLib.spawn_command_line_async(`kill -HUP ${pid}`)
-  pid = 0
-}
-
-async function show() {
-  const v = await loadVte()
-  if (!v) return void outside(["ghostty", "--class=ficciones.funes", "-e", ...ATTACH]).catch((e) => console.error("funes:", String(e)))
-  if (!win) createRoot(() => Funes(v))
-  if (!win || !term) return
-  closeAny()
-  moveToFocusedMonitor(win)
-  win.keymode = Astal.Keymode.EXCLUSIVE
-  win.visible = true
-  setFunesOpen(true)
-  armClickaway(hide)
-  attach(v)
-  term.grab_focus()
-}
-
-export function toggleFunes() { if (win?.visible) hide(); else void show() }
-
-function Funes(v: Vte) {
+function build(v: Vte | null) {
+  if (!slot) return
+  if (!v) {
+    fallback = new Gtk.Button({ label: "no VTE here: open Funes in ghostty", valign: Gtk.Align.START })
+    fallback.connect("clicked", () => void outside(["ghostty", "--class=ficciones.funes", "-e", ...ATTACH]).catch((e) => console.error("funes:", String(e))))
+    slot.append(fallback)
+    return
+  }
   const t = new v.Terminal()
-  term = t
   t.hexpand = t.vexpand = true
   t.set_font(Pango.FontDescription.from_string("ComicShannsMono Nerd Font Mono 11"))
   t.connect("child-exited", () => {
-    pid = 0
-    if (win?.visible) say("funes: not attached. Is its unit up? systemctl --user status funes")
+    attached = false
+    say("funes: not attached. Is its unit up? systemctl --user status funes")
   })
+  term = t
+  slot.append(t)
+}
+
+/** On every open of the hub: attach the terminal if it is not attached, and give it the focus. */
+export async function openFunes() {
+  const v = await loadVte()
+  if (!term && !fallback) build(v)
+  if (v) attach(v)
+  ;(term ?? fallback)?.grab_focus()
+}
+
+/** True while the companion's terminal is the hub's focus: every key is then its own. */
+export const funesFocused = () => term?.is_focus() ?? false
+
+/** The companion's card, the top and tallest part of the hub. */
+export function FunesPane() {
   return (
-    <window
-      $={(self) => (win = self)}
-      visible={false}
-      cssClasses={["launcher", "funes"]}
-      namespace="astal-shell-funes"
-      name="funes"
-      layer={Astal.Layer.OVERLAY}
-      keymode={Astal.Keymode.NONE}
-      exclusivity={Astal.Exclusivity.NORMAL}
-      anchor={Astal.WindowAnchor.TOP | Astal.WindowAnchor.RIGHT | Astal.WindowAnchor.BOTTOM | Astal.WindowAnchor.LEFT}
-      application={app}
-    >
-      <overlay>
-        <box cssClasses={["clickaway-field"]} hexpand vexpand $={(self) => clickawayField(self, hide)} />
-        <box $type="overlay" halign={Gtk.Align.START} valign={Gtk.Align.FILL}>
-          <Panel title={"\u{f075}  FUNES"} cssClasses={["launch-pane", "focused", "funes-pane"]} vexpand>
-            <box hexpand vexpand $={(self) => self.append(t)} />
-          </Panel>
-        </box>
-      </overlay>
-    </window>
+    <Panel title={"\u{f075}  FUNES"} cssClasses={["card", "card-funes"]} vexpand>
+      <box hexpand vexpand $={(self) => (slot = self)} />
+    </Panel>
   )
 }
