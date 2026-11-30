@@ -53,9 +53,23 @@ in
 
   # The board's hourly dump goes to this checkout of the private babylon-board repo, cloned by hand
   # (docs/manual/bring-up.md). force: a hand-made file at this path would otherwise stop the switch.
-  xdg.configFile."babylon/backups" = {
-    force = true;
-    text = "${home}/.local/share/babylon/backup\n";
+  xdg.configFile = {
+    "babylon/backups" = {
+      force = true;
+      text = "${home}/.local/share/babylon/backup\n";
+    };
+
+    # The unit's own file is babylon's (`babylon install`); this drop-in rides beside it. Restart=always
+    # because a clean exit nobody asked for must not leave the board down (`systemctl stop` is still
+    # honoured). The live node gets a cookie of its own, so a release built in any checkout, whose
+    # cookie is the one in its build, cannot `stop` it.
+    "systemd/user/babylon.service.d/live-node.conf" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+      text = ''
+        [Service]
+        Restart=always
+        EnvironmentFile=%h/.config/babylon/cookie
+      '';
+    };
   };
 
   # After reloadSystemd, which stops a unit the new generation no longer links: install then starts
@@ -63,6 +77,16 @@ in
   # install puts the PATH it finds (tmux, git, mise, claude, jq, curl) into the service, so the
   # profile's bin leads; coreutils is there for the Mac's `timeout`, which it only needs there.
   home.activation.babylonService = lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+      cookie=${home}/.config/babylon/cookie
+      if [ ! -s "$cookie" ]; then
+        run mkdir -p "$(dirname "$cookie")"
+        run sh -c 'umask 077; printf "RELEASE_COOKIE=%s\n" "$(head -c 32 /dev/urandom | od -An -tx1 | tr -d " \n")" > "$1"' _ "$cookie"
+        # the running node still holds the build's cookie: babylon restarts it when no gate runs
+        run mkdir -p "${config.xdg.cacheHome}/babylon"
+        run touch "${config.xdg.cacheHome}/babylon/restart-pending"
+      fi
+    ''}
     if [ -x ${babylonBin} ]; then
       if out=$(BABYLON_OFFER=${offerRepos} BABYLON_UNITS=${repoUnits} \
         PATH=${config.home.profileDirectory}/bin:${lib.makeBinPath [ pkgs.coreutils ]}:$PATH \
