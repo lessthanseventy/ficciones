@@ -13,6 +13,8 @@ The live desktop is the human's:
 
 A throwaway session is `mise run desktop:headless -- <command>`: a private compositor, session bus and accessibility bus, with `agent-desktop` and the app run inside it. Never build one by hand. A private bus that keeps the real `XDG_RUNTIME_DIR` deletes the live accessibility socket when it exits.
 
+To look at and drive the whole desktop (shell, arena, keys that fire binds, frames for animation), use `mise run desktop:look` instead: `up`, `shot`, `keys`, `click`, `wait-for`, `frames`, `tree`, `down` (AGENTS.md).
+
 `--app` takes the name `list-apps` prints. The shell is `gjs-console`; it has several windows, so pass `--window-id` from `list-windows`.
 
 Snapshots hold whatever is on screen, and each is also saved under `~/.agent-desktop/snapshots`. Keep them out of logs and commits, and clear that directory after reading a window with private content.

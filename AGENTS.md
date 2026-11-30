@@ -22,6 +22,17 @@ Elixir and menard's verbs live in menard (`cd ~/projects/menard && mise tasks`).
 mise owns dev runtimes; Nix owns packaging and the system. **If a command belongs in the loop, it becomes
 a task in `tasks/<group>.toml` (mise.toml includes them)** — never a prose instruction that drifts out of sync with what actually runs.
 
+### Look at and drive the whole desktop
+
+`mise run desktop:look -- up` starts a private copy of the desktop: Hyprland on headless outputs, the
+shell, a terminal running arena and a babylon of its own on a COPY of the live database (own node name,
+cookie and port; nothing offered to push, a `claude` that starts nothing). Then `shot OUT.png [--window RE]`
+(a `.json` of windows and layers beside it), `keys super+m ctrl+Return text:hi` (real key events, so binds
+fire), `click X Y`, `wait-for window:RE|layer:RE|text:S|role:R [--timeout S]`, `frames OUT.png --every 100ms
+--for 2s` (a strip for you, a `.gif` for the human), `tree`, `down`. Coordinates are the picture's pixels.
+Hyprland needs a host with xdg_wm_base 6, so it nests in the live compositor on its hidden
+`special:agents` window; nothing is shown or focused. Prove it with `mise run desktop:look:test`.
+
 ### Run once, read the log — never re-run to see more
 
 Tests, the gate and compiles of Elixir and Zig go through `menard run test|check|compile`, which
