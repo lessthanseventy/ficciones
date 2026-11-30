@@ -3,12 +3,13 @@
 # A switch leaves astal-shell and funes on the old build (X-SwitchMethod=keep-old) and records
 # them here; they move to the new one when the human is away (`idle`, from hypridle) or asks
 # (`now`). A unit's own start clears its line (`clear`), so a login or crash restart never
-# leaves a stale one. FICCIONES_PENDING names the file; SYSTEMCTL and TMUX name the binaries.
+# leaves a stale one. FICCIONES_PENDING names the file; SYSTEMCTL and TMUX_BIN name the binaries
+# (not TMUX: tmux sets that to its socket inside every pane).
 set -uo pipefail
 
 file=${FICCIONES_PENDING:-${XDG_STATE_HOME:-$HOME/.local/state}/ficciones/restart-pending}
 systemctl=${SYSTEMCTL:-systemctl}
-tmux=${TMUX:-tmux}
+tmux=${TMUX_BIN:-tmux}
 verb=${1:-list}
 shift || true
 

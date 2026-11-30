@@ -4,7 +4,7 @@
 s="$(cd "$(dirname "$0")" && pwd)/ficciones-restart-pending"
 t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
-export FICCIONES_PENDING="$t/pending" SYSTEMCTL="$t/systemctl" TMUX="$t/tmux"
+export FICCIONES_PENDING="$t/pending" SYSTEMCTL="$t/systemctl" TMUX_BIN="$t/tmux"
 printf '#!/bin/sh\necho "$@" >>%s/calls\n' "$t" >"$t/systemctl"
 printf '#!/bin/sh\necho "esc to interrupt"\n' >"$t/tmux"
 chmod +x "$t/systemctl" "$t/tmux"
