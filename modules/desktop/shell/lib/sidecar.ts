@@ -25,13 +25,9 @@ import { timeout, interval, type Timer } from "ags/time"
 import { queryAsync } from "./hyprsock"
 import { hypr, addr } from "./hypr"
 import { createState } from "ags"
+import { GAP, border, surfW, clampCol, parseWidths, dumpWidths, resizeDelta } from "./sidecar-core"
 
 const WIDTH = 0.34 // of the monitor, until resized
-const GAP = 12 // general:gaps_out
-const MIN = 0.18, MAX = 0.65
-// the sidecar's border: thicker than general:border_size (2), set per window; the surface sits
-// inside the gap by this much, so the border's outer edge lines up with the tiled windows'
-const border = 3
 const setBorder = (a: string, on: boolean) => L.setProp(a, "border_size", on ? String(border) : "unset")
 /** The sidecar's address per monitor name — the bar's pin/unpin label reads this, not Hyprland's
  * `pinned` (the quake terminal and PiP are pinned too, and are not sidecars). */
@@ -43,15 +39,15 @@ type Sidecar = { address: string; zone: Astal.Window; frame: Astal.Window; col: 
 
 // The dragged width outlives the shell: one line per monitor in the state dir.
 const STATE = `${GLib.get_user_state_dir()}/astal-shell/sidecar-width`
-const widths = new Map<string, number>() // monitor → fraction
+let widths = new Map<string, number>() // monitor → fraction
 try {
   const [ok, bytes] = GLib.file_get_contents(STATE)
-  if (ok) for (const l of new TextDecoder().decode(bytes).split("\n")) { const [n, f] = l.split(" "); if (n && Number(f) > 0) widths.set(n, Number(f)) }
+  if (ok) widths = parseWidths(new TextDecoder().decode(bytes))
 } catch { /* first run */ }
 function saveWidths() {
   try {
     GLib.mkdir_with_parents(GLib.path_get_dirname(STATE), 0o755)
-    GLib.file_set_contents(STATE, [...widths].map(([n, f]) => `${n} ${f.toFixed(3)}`).join("\n"))
+    GLib.file_set_contents(STATE, dumpWidths(widths))
   } catch (e) { console.error("sidecar width:", String(e)) }
 }
 
@@ -164,10 +160,6 @@ function frameSize(w: Astal.Window, width: number, height: number) {
 
 const batch = (cmds: string[]) => dispatch(...cmds)
 
-// the column is `col` wide from the monitor's left edge; the window's box (border included)
-// fills it past the gap, as a tiled column's would: surface = box less the border on each side
-const surfW = (col: number) => col - GAP - 2 * border
-const colOf = (surfaceWidth: number) => surfaceWidth + GAP + 2 * border
 const placeCmds = (address: string, m: MonitorJson, col: number) => {
   const [rl, rt, , rb] = m.reserved
   const a = `address:0x${address.replace(/^0x/, "")}`
@@ -204,7 +196,7 @@ function startFollowing() {
 function follow(name: string, width: number) {
   const s = sidecars.get(name)
   if (!s) return
-  const col = Math.max(Math.round(s.m.width * MIN), Math.min(Math.round(s.m.width * MAX), colOf(width)))
+  const col = clampCol(s.m.width, width)
   s.width = surfW(col)
   if (col !== s.col) {
     s.col = col
@@ -322,8 +314,7 @@ export const toggleSidecar = (c: Hyprland.Client) => (pinned(c) ? unpinSidecar(c
  * fraction of the monitor (the column follows); anything else is the layout's own colresize.
  */
 export function colresize(arg: string) {
-  // words, not signed numbers: `ags request` reads "-0.05" as a flag
-  const d = arg === "narrower" ? -0.05 : arg === "wider" ? 0.05 : Number(arg) || 0
+  const d = resizeDelta(arg)
   const c = hypr.focusedClient
   const s = c && [...sidecars.entries()].find(([, x]) => x.address === c.address)
   // not on a sidecar: hand the resize to the layout and stop. A `return batch(…)` here made one
