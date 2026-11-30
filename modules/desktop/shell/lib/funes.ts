@@ -4,13 +4,11 @@
 // (halves every four days). Funes, of course, forgot nothing, which was his trouble: entries
 // unused for ninety days are let go.
 import GLib from "gi://GLib?version=2.0"
-import { load, type Memory } from "./funes-core"
+import { load, score as scoreAt, remembered, topMemories, type Memory } from "./funes-core"
 
 export type { Memory }
 
 const FILE = `${GLib.get_user_state_dir()}/astal-shell/funes.json`
-const HALF_LIFE_MS = 4 * 86_400_000
-const FORGET_MS = 90 * 86_400_000
 let mem: Record<string, Memory> = {}
 
 try {
@@ -26,26 +24,15 @@ function save() {
 }
 
 export function remember(m: Omit<Memory, "count" | "last">) {
-  const id = `${m.mode}:${m.key}`
-  const prev = mem[id]
-  mem[id] = { ...m, count: (prev?.count ?? 0) + 1, last: Date.now() }
-  const cutoff = Date.now() - FORGET_MS
-  for (const k of Object.keys(mem)) if (mem[k].last < cutoff) delete mem[k]
+  mem = remembered(mem, m, Date.now())
   save()
 }
 
-export function score(mode: string, key: string): number {
-  const m = mem[`${mode}:${key}`]
-  if (!m) return 0
-  return m.count * Math.pow(0.5, (Date.now() - m.last) / HALF_LIFE_MS)
-}
+export const score = (mode: string, key: string): number => scoreAt(mem, mode, key, Date.now())
 
 /** The most-reached-for, across modes, for the empty prompt. */
 export function recent(n: number, modes?: string[]): Memory[] {
-  return Object.values(mem)
-    .filter((m) => !modes || modes.includes(m.mode))
-    .sort((a, b) => score(b.mode, b.key) - score(a.mode, a.key))
-    .slice(0, n)
+  return topMemories(mem, n, Date.now(), modes)
 }
 
 export const times = (mode: string, key: string) => mem[`${mode}:${key}`]?.count ?? 0
