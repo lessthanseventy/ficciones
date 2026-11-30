@@ -49,6 +49,13 @@ arena on its inbox (`arena inbox`). `SUPER+U` opens a one-line entry, `tell the 
 runs `babylon tell "<line>"` and closes it (the cell then says `on it`, then `answered`, until its
 next click); a refusal stays in the entry with babylon's reason; Esc sends nothing.
 
+**Funes, the one you talk to, is a cell at the rail's foot.** A click, or `SUPER+M`, opens a terminal
+beside the rail attached to Funes's Claude session (`tmux -L funes attach -t funes`); the same key,
+a click away or a click on the cell closes it and leaves the session running. The `funes` user unit
+keeps that session up from login (`systemctl --user status funes`). Esc goes to Funes, not the pane.
+Its settings (`modules/agents/funes-settings.json`) let it read the web and the personal connectors
+and change nothing on the machine: it files wants and asks through babylon.
+
 **Each item in `needs_you` is a desktop notice** (`lib/needs.ts`): `▲ N need you` over the item's first row,
 raised once per item id, taken back when the id leaves `needs_you`, and not raised while arena's window
 has focus. A click on the body runs `arena board <ticket>` (`arena inbox` for an item with no ticket); the

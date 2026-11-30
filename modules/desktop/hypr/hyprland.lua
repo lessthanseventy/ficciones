@@ -512,6 +512,7 @@ hl.bind("SUPER_L", function() hl.exec_cmd(shell .. "/shell-req.sh super down") e
 hl.bind("SUPER_L", function() hl.exec_cmd(shell .. "/shell-req.sh super up") end, { non_consuming = true, release = true })
 bind(M .. " + U", exec("astal-shell toggle tell"))
 bind(M .. " + SHIFT + U", exec("astal-shell toggle tell house"))
+bind(M .. " + M", exec("astal-shell toggle funes")) -- Funes, the rail companion
 bind(M .. " + B", exec("astal-shell show drawer calendar"))
 bind("ALT + Space", exec("astal-shell toggle launcher"))
 

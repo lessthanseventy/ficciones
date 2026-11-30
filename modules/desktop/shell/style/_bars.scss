@@ -245,6 +245,7 @@ popover.pop {
   &:hover .shot { border-color: $key; }
   .cap { background: $ground; padding: 1px 6px; margin: 0 0 $rule $rule; label { color: $meta; } }
 }
+.sys .item.funes { .icon { color: $attention; margin-right: 7px; margin-bottom: 1px; } .sm { color: $meta; } &:hover .icon { color: $max-contrast; } &.live .sm { color: $attention; } }
 .sys .item.clip { .icon { color: $body; margin-right: 7px; margin-bottom: 1px; } .sm { color: $meta; } &:hover .icon { color: $max-contrast; } }
 .clip-row { padding: 2px $sp-2; min-height: $cell-h - 4px; &:hover { background: $hover; }
   &.top { border-left: 2px solid $live; }
