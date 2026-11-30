@@ -137,13 +137,13 @@ run = [
   "bad=$(grep -rnE 'createPoll.*from \"ags/time\"' --include=*.ts --include=*.tsx --exclude-dir=node_modules --exclude-dir=@girs --exclude=poll.ts . || true); if [ -n \"$bad\" ]; then echo \"$bad\"; echo 'shell:check — createPoll comes from lib/poll.ts, not ags/time'; exit 1; fi; echo 'shell:check — every poll is lib/poll.ts'",
   "node --test lib/*.test.mjs",
   # gjs's TextDecoder is not node's (no stream option), so what decodes the Hyprland socket is tested in gjs itself
-  "gt=$(mktemp -d)/t; ags bundle --gtk 4 lib/hyprsock-core.gjs.ts \"$gt\" && \"$gt\"",
+  "for f in lib/*.gjs.ts; do gt=$(mktemp -d)/t; ags bundle --gtk 4 \"$f\" \"$gt\" && \"$gt\" || exit 1; done",
 ]
 
 ["shell:test"]
 description = "shell: the pure-logic tests (node --test, no gi): lib/*.test.mjs, then lib/*.gjs.ts under gjs"
 dir = "modules/desktop/shell"
-run = ["node --test lib/*.test.mjs", "gt=$(mktemp -d)/t; ags bundle --gtk 4 lib/hyprsock-core.gjs.ts \"$gt\" && \"$gt\""]
+run = ["node --test lib/*.test.mjs", "for f in lib/*.gjs.ts; do gt=$(mktemp -d)/t; ags bundle --gtk 4 \"$f\" \"$gt\" && \"$gt\" || exit 1; done"]
 
 ["shell:restart"]
 description = "shell: restart the astal-shell user unit (VM / post-cutover)"

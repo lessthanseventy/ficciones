@@ -13,7 +13,7 @@ AGS 3 (gnim JSX) over Astal, GTK4, SCSS. Design: `docs/plans/2026-09-02-astal-sh
 - `mise shell:check` — the gate: `ags bundle`, then tsc over our files. Both must pass; zero
   type errors is the bar, no error is "known" or ignorable.
 - `mise shell:test` — node tests of the pure logic (`lib/*.test.mjs`), then
-  `lib/hyprsock-core.gjs.ts` bundled and run under gjs (both also end `shell:check`). What they
+  every `lib/*.gjs.ts` bundled and run under gjs (both also end `shell:check`). What they
   import must not touch `gi://`; split a module's pure half out (`settings-core.ts`) to test it.
   gjs's builtins are not node's (its TextDecoder has no `stream` option): test code that leans on
   one in a `*.gjs.ts` too.
