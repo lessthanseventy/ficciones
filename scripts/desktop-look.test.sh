@@ -56,7 +56,13 @@ run="$(cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/desktop-look.ptr")"
 node_pid="$(cat "$run/babylon.pid")"
 grep -q "^export BABYLON_URL=http://127.0.0.1:4050" "$run/look.env" && fail "arena and the shell are pointed at the live babylon port"
 grep -q "^export BABYLON_URL=" "$run/look.env" || fail "no private babylon address for arena and the shell"
-tr "\0" "\n" <"/proc/$(pgrep -f "[a]stal-shell" | head -1)/environ" 2>/dev/null | grep -q "^BABYLON_URL=http://127.0.0.1:4050" && fail "the shell runs with the live babylon address"
+# the live shell matches the same name: only the one on this private runtime dir is ours
+shell_pid=""
+for p in $(pgrep -f "[a]stal-shell-wrapped"); do
+	tr "\0" "\n" <"/proc/$p/environ" 2>/dev/null | grep -qx "XDG_RUNTIME_DIR=$run" && shell_pid="$p" && break
+done
+[ -n "$shell_pid" ] || fail "no shell of the private desktop found to read its address"
+tr "\0" "\n" <"/proc/$shell_pid/environ" 2>/dev/null | grep -qx "BABYLON_URL=$(sed -n 's/^export BABYLON_URL=//p' "$run/look.env")" || fail "the shell does not run with the private babylon address"
 # shellcheck disable=SC2016  # the loop is the terminal's own shell
 spin='while :; do for c in "|" "/" "-" "\\"; do printf "\r\n   %s   \n" "$c"; sleep 0.05; done; done'
 (

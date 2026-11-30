@@ -334,7 +334,7 @@ frames() {
 	start=$(date +%s%N)
 	for ((i = 0; i < n; i++)); do
 		grim -t ppm "${g[@]}" "$dir/$(printf %03d "$i").ppm"
-		t=$((i * every - ($(date +%s%N) - start) / 1000000))
+		t=$(((i + 1) * every -($(date +%s%N) - start) / 1000000))
 		[ "$t" -le 0 ] || sleep "$(awk "BEGIN{print $t/1000}")"
 	done
 	local took=$((($(date +%s%N) - start) / 1000000))
