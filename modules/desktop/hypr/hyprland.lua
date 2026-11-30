@@ -314,18 +314,18 @@ hl.window_rule({
 })
 
 -- flameshot's capture overlay arrives with an EMPTY class and a "flameshot" title; tiled, it is
--- a shrunken desktop in a column. It sizes itself to its --region (the focused
--- monitor, shot-region.sh), so: float, pin, no chrome, and no animation into place.
+-- a shrunken desktop in a column. flameshot 15 asks which monitor, then opens one window of that
+-- monitor's size. So: float, no chrome, and no animation into place.
 -- Two windows carry the title: the monitor-picker dialog and the overlay. The move expression
 -- centres on the MONITOR (move is monitor-absolute; `center` and a bare float both use the work
 -- area, i.e. shoved over by the shell's reserved rail/bar). stay_focused lifts it above other
 -- pinned windows (PiP), which stack by focus. fullscreen is what puts it above the shell's TOP
 -- layers (rail, bar, deck): a floating window always renders beneath them, a fullscreen one above.
+-- No `pin`: Hyprland drops fullscreen on a pinned window, which left the overlay under the shell.
 hl.window_rule({
     name = "flameshot-overlay",
     match = { class = "^(flameshot)?$", title = "^(flameshot)$" },
     float = true,
-    pin = true,
     stay_focused = true,
     fullscreen = true,
     move = "monitor_w/2-window_w/2 monitor_h/2-window_h/2",
