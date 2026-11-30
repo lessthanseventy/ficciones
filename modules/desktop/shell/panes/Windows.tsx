@@ -9,6 +9,7 @@ import { hoverPopover } from "../lib/hover"
 import { Panel, LazyPopover, RuleH } from "../lib/tui"
 import { iconFor } from "../lib/icons"
 import { query } from "../lib/hyprsock"
+import { CLASS as QUAKE_CLASS } from "../lib/quake"
 
 /**
  * The workspace's windows, left to right as they sit in the strip: the focused one as
@@ -29,8 +30,9 @@ export function Windows({ connector }: { connector: string }) {
     try { live = new Map((JSON.parse(query("j/clients")) as { address: string; at: [number, number]; hidden: boolean }[]).map((c) => [c.address.replace(/^0x/, ""), { x: c.at[0], hidden: c.hidden }])) } catch { /* cached order */ }
     const at = (c: Hyprland.Client) => live.get(c.address.replace(/^0x/, ""))
     const x = (c: Hyprland.Client) => at(c)?.x ?? c.x
+    // the F12 dropdown is a panel, not a window of the strip (lib/quake.ts)
     // a swallowed terminal stays mapped on its workspace, hidden behind the window it launched
-    return cs.filter((c) => ws && c.workspace?.id === ws.id && c.mapped && !at(c)?.hidden).sort((a, b) => x(a) - x(b))
+    return cs.filter((c) => ws && c.workspace?.id === ws.id && c.mapped && c.class !== QUAKE_CLASS && !at(c)?.hidden).sort((a, b) => x(a) - x(b))
   })
   // Stops at the ends, no wrap — same as the rail's wheel.
   const scroll = new Gtk.EventControllerScroll({ flags: Gtk.EventControllerScrollFlags.VERTICAL })

@@ -13,7 +13,7 @@ import { query } from "./hyprsock"
 import { sidecarVerb } from "./sidecar"
 import { glass, glassOpacity } from "./glass"
 
-const CLASS = "com.ghostty.quake"
+export const CLASS = "com.ghostty.quake"
 const HEIGHT = 0.55 // of the monitor
 const GAP = 12 // general:gaps_out
 const NOTES_W = 428 // the notifications column: 420 wide + 8 margin (surfaces/Notifications.tsx)
