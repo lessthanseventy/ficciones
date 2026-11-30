@@ -1,4 +1,4 @@
-// Another repo's golden file, by path from a checkout beside this one (worktrees included): null, with a notice, when it is not there.
+// Another repo's golden file, by path: $HOME/projects/<repo> first (where the gate's work copy has no neighbour), else a checkout beside this one; null, with a notice, when neither is there.
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 
@@ -9,6 +9,6 @@ export function golden(repo, rel) {
     const file = join(dir, repo, rel)
     if (existsSync(file)) return readFileSync(file, "utf8")
   }
-  console.log(`# SKIPPED: no ${repo} checkout beside this one, so ${rel} was not read`)
+  console.log(`# SKIPPED: no ${repo} checkout in ~/projects or beside this one, so ${rel} was not read`)
   return null
 }
