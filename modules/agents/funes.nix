@@ -26,7 +26,7 @@ let
     dir="${config.xdg.dataHome}/funes"
     mkdir -p "$dir"
     exec ${tmux}/bin/tmux -L funes -f ${tmuxConf} new-session -d -s funes -c "$dir" -- \
-      claude -n funes --permission-mode dontAsk \
+      claude -n funes --model opus --permission-mode dontAsk \
       --settings "$HOME/.claude/funes/settings.json" \
       --append-system-prompt "$(cat "$HOME/.claude/funes/prompt.md")"
   '';
