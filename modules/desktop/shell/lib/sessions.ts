@@ -16,7 +16,7 @@ import { parse, metered, alive, chimes, inboxArgs, findArena, launchArgs, tellsO
 export type { Session }
 
 const DIR = `${GLib.get_user_runtime_dir()}/sessions`
-const ARENA = "com.ghostty.arena"
+const ARENA = "arena"
 
 export const [sessions, setSessions] = createState<Session[]>([])
 
@@ -94,7 +94,7 @@ interval(60_000, () => void refresh())
 const arenaWindow = () => findArena(hypr.get_clients())
 const focusArena = (address: string) => dispatchNow(L.focusWindow(`address:0x${address.replace(/^0x/, "")}`))
 function openArena(...args: string[]) {
-  const cmd = ["ghostty", "--title=arena", `--class=${ARENA}`, "-e", "arena", ...args]
+  const cmd = ["kitty", "--title=arena", `--class=${ARENA}`, "arena", ...args]
   dispatchNow(`hl.dsp.exec_cmd(${JSON.stringify(cmd.map((a) => `'${a.replace(/'/g, "'\\''")}'`).join(" "))})`)
 }
 

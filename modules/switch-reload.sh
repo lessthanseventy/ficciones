@@ -78,6 +78,10 @@ fi
 if changed .config/ghostty .config/ficciones/themes && { [ -n "$dry" ] || { [ "$(uname)" = Linux ] && pgrep -x ghostty >/dev/null; }; }; then
 	attempt ghostty ghostty_reload
 fi
+# SIGUSR1 is kitty's reload of its config, and of the theme that includes
+if changed .config/kitty .config/ficciones/themes && { [ -n "$dry" ] || pgrep -x kitty >/dev/null; }; then
+	attempt kitty pkill -USR1 -x kitty
+fi
 
 units=()
 d=.config/systemd/user

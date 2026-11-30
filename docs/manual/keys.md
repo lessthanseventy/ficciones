@@ -8,7 +8,7 @@ Generated from `modules/desktop/hypr/hyprland.lua` by `mise run manual:gen` — 
 | keys | does |
 |---|---|
 | `SUPER+Return` | terminal |
-| `SUPER+CTRL+Return` | tmux sessions as a strip |
+| `SUPER+CTRL+Return` | tmux sessions as a strip; kitty draws sized text |
 | `SUPER+SHIFT+Return` | arena forward, on what needs you |
 | `SUPER+E` | files |
 | `SUPER+W` | browser |

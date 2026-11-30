@@ -79,13 +79,13 @@ test("what waits on you is the open asks, then the sessions waiting on an answer
   assert.deepEqual(waiting([s("busy", "working")], []), [])
 })
 
-test("arena's window is found by its title on Ghostty's own class, or the class it was started with", () => {
-  const term = { class: "com.mitchellh.ghostty", title: "zsh", address: "0x1" }
-  const arena = { class: "com.mitchellh.ghostty", title: "arena", address: "0x2" }
+test("arena's window is found by the class it was started with, or by its title on kitty's own class", () => {
+  const term = { class: "kitty", title: "zsh", address: "0x1" }
+  const arena = { class: "kitty", title: "arena", address: "0x2" }
   assert.equal(findArena([term, { class: "firefox", title: "arena" }, arena]), arena)
-  const own = { class: "com.ghostty.arena", title: "arena", address: "0x3" }
+  const own = { class: "arena", title: "✳ a Claude's title", address: "0x3" }
   assert.equal(findArena([own]), own)
-  assert.equal(findArena([term]), undefined)
+  assert.equal(findArena([term, { class: "com.mitchellh.ghostty", title: "arena" }]), undefined)
 })
 
 test("launchArgs drops the verbs that only tell a running arena", async () => {

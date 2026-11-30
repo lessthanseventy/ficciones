@@ -4,7 +4,7 @@
 arena inbox
 rc=$?
 case $rc in
-0) exec hyprctl dispatch 'hl.dsp.focus({ window = "class:^com.ghostty.arena$" })' ;;
-3) exec ghostty --title=arena --class=com.ghostty.arena -e arena ;;
+0) exec hyprctl dispatch 'hl.dsp.focus({ window = "class:^arena$" })' ;;
+3) exec kitty --title=arena --class=arena arena ;;
 *) notify-send "arena inbox failed" "exit $rc"; exit "$rc" ;;
 esac

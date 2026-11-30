@@ -261,8 +261,13 @@ in
         "ghostty/themes/ficciones" = via "ghostty-theme";
         "ghostty/config".text = render.ghosttyConfig (tpl "ghostty.conf");
 
-        # kitty — the theme file only; its config includes it (comment in the file).
+        # kitty: the theme file, and the config that includes it. force: the config was a
+        # hand-made file here, which would otherwise stop the switch.
         "kitty/theme.conf" = via "kitty-theme.conf";
+        "kitty/kitty.conf" = {
+          force = true;
+          text = tpl "kitty.conf";
+        };
 
         # GTK 3/4: libadwaita's named colours + the font, over whichever theme draws the widgets.
         "gtk-3.0/gtk.css" = via "gtk.css";

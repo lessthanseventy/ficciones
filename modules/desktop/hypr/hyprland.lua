@@ -491,7 +491,7 @@ local shell = hyprdir .. "/scripts"
 -- ----- App launchers -----
 bind(M .. " + Return", exec("ghostty"))
 
-bind(M .. " + CTRL + Return", exec("ghostty --title=arena --class=com.ghostty.arena -e arena")) -- tmux sessions as a strip
+bind(M .. " + CTRL + Return", exec("kitty --title=arena --class=arena arena")) -- tmux sessions as a strip; kitty draws sized text
 bind(M .. " + SHIFT + Return", exec(shell .. "/arena-needs-you.sh")) -- arena forward, on what needs you
 bind(M .. " + E", exec("strata"))
 bind(M .. " + W", exec(home .. "/.nix-profile/bin/floorp"))

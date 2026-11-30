@@ -40,7 +40,7 @@ expect "tmux.conf" "switch: reloaded tmux"
 
 reset
 put "$t/new/home-files/.config/ficciones/themes/uqbar/hypr-theme.lua" "-- violet"
-expect "a palette" "switch: reloaded Hyprland, ghostty"
+expect "a palette" "switch: reloaded Hyprland, ghostty, kitty"
 
 reset
 put "$t/new/home-files/.config/hypr/hypridle.conf" "general { lock_cmd = x }"
@@ -72,7 +72,7 @@ switch: needs a new login for session variables"
 reset
 rm -rf "$t/old"
 got=$(SWITCH_RELOAD_DRY=1 bash "$reload" "" "$t/new")
-case $got in *"reloaded tmux, Hyprland, ghostty"*"new login for session variables"*) ;; *)
+case $got in *"reloaded tmux, Hyprland, ghostty, kitty"*"new login for session variables"*) ;; *)
 	printf 'FAIL first switch\n%s\n' "$got"
 	bad=1
 	;;

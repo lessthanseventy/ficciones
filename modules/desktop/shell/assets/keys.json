@@ -7,7 +7,7 @@
  {
   "group": "launch",
   "keys": "SUPER+CTRL+Return",
-  "does": "tmux sessions as a strip"
+  "does": "tmux sessions as a strip; kitty draws sized text"
  },
  {
   "group": "launch",
