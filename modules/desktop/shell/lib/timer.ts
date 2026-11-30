@@ -9,18 +9,9 @@ import { interval, type Timer as T } from "ags/time"
 import { logEvent } from "./log"
 import { duration, hhmm } from "./format"
 import { play } from "./sfx"
+import { parseDuration, parseClock, loadTimer, type Timer } from "./timer-core"
 
-export type Kind = "countdown" | "alarm" | "pomodoro"
-export type Timer = {
-  kind: Kind
-  label: string
-  endsAt: number
-  /** pomodoro only */
-  phase?: "work" | "break"
-  round?: number
-  work?: number // minutes
-  rest?: number
-}
+export type { Kind, Timer } from "./timer-core"
 export const [timer, setTimer] = createState<Timer | null>(null)
 /** seconds left, ticked once a second while a timer runs */
 export const [left, setLeft] = createState(0)
@@ -34,28 +25,6 @@ function keep(t: Timer | null) {
     GLib.mkdir_with_parents(GLib.path_get_dirname(STATE), 0o755)
     GLib.file_set_contents(STATE, JSON.stringify(t))
   } catch (e) { console.error("timer state:", String(e)) }
-}
-
-/** "25m" "1h10" "1h 10m" "90s" → seconds; null if it is not a duration ("1:30" is a clock time) */
-export function parseDuration(s: string): number | null {
-  s = s.trim().toLowerCase()
-  let m = s.match(/^(\d+)\s*h(?:\s*(\d+)\s*m?)?$/)
-  if (m) return Number(m[1]) * 3600 + Number(m[2] ?? 0) * 60
-  m = s.match(/^(\d+)\s*m(?:in)?$/); if (m) return Number(m[1]) * 60
-  m = s.match(/^(\d+)\s*s(?:ec)?$/); if (m) return Number(m[1])
-  return null
-}
-/** "14:30" "2:30pm" "9pm" → the next such clock time, ms since epoch; null if not a clock time */
-export function parseClock(s: string): number | null {
-  const m = s.trim().toLowerCase().match(/^(\d{1,2})(?::(\d\d))?\s*(am|pm)?$/)
-  if (!m || (!m[2] && !m[3])) return null
-  let h = Number(m[1]); const min = Number(m[2] ?? 0)
-  if (m[3] === "pm" && h < 12) h += 12
-  if (m[3] === "am" && h === 12) h = 0
-  if (h > 23 || min > 59) return null
-  const d = new Date(); d.setHours(h, min, 0, 0)
-  if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1)
-  return d.getTime()
 }
 
 /**
@@ -131,5 +100,6 @@ export function stopTimer(ended = false) {
 
 try {
   const [ok, bytes] = GLib.file_get_contents(STATE)
-  if (ok) run(JSON.parse(new TextDecoder().decode(bytes)))
+  const saved = ok ? loadTimer(new TextDecoder().decode(bytes)) : null
+  if (saved) run(saved)
 } catch { /* none running */ }
