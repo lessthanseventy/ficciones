@@ -30,7 +30,7 @@ if [[ $(jq length <<<"$monitors") -gt 1 ]]; then
 		[[ -n "$addr" ]] && break
 		sleep 0.1
 	done
-	[[ -n "${addr:-}" ]] && hyprctl dispatch "hl.dsp.send_shortcut({ mods = '', key = '$pick', window = 'address:$addr' })" >/dev/null
+	[[ -n "${addr:-}" ]] && hyprctl dispatch "hl.dsp.send_shortcut({ mods = '', key = '$pick', window = 'address:$addr' })" >/dev/null || true
 	wait "$flame" || true
 else
 	flameshot "${args[@]}" >"$tmp" || true
