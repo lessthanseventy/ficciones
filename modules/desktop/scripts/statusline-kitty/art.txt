@@ -1,0 +1,246 @@
+The tiger and the things in its room. A drawing starts at "== name"; a letter is a palette
+colour (kitty.sh maps them), a dot is clear. The tiger faces right; name.N is how fat it is.
+
+== walka.0
+..........o...o.
+.o........ooooo.
+o.........oeoeo.
+o..oxoxoxooowno.
+.oooxoxoxooooo..
+..owwwwwwooo....
+..o.o....o.o....
+.o..o...o..o....
+
+== walkb.0
+..........o...o.
+o.........ooooo.
+o.........oeoeo.
+.o.oxoxoxooowno.
+.oooxoxoxooooo..
+..owwwwwwooo....
+..o.o....o.o....
+..o..o...o..o...
+
+== walka.1
+..........o...o.
+.o........ooooo.
+o.........oeoeo.
+o.ooxoxoxooowno.
+.oooxoxoxooooo..
+.oooxoxoxoooo...
+..owwwwwwwoo....
+..o.o....o.o....
+.o..o...o..o....
+
+== walkb.1
+..........o...o.
+o.........ooooo.
+o.........oeoeo.
+.oooxoxoxooowno.
+.oooxoxoxooooo..
+.oooxoxoxoooo...
+..owwwwwwwoo....
+..o.o....o.o....
+..o..o...o..o...
+
+== walka.2
+...........o...o
+.o.........ooooo
+o..........oeoeo
+o.oooxoxoxooowno
+.ooooxoxoxooooo.
+ooooxoxoxoxoooo.
+ooooxoxoxoxooo..
+.oowwwwwwwwoo...
+..owwwwwwwwo....
+..oo.o...oo.o...
+
+== walkb.2
+...........o...o
+o..........ooooo
+o..........oeoeo
+.ooooxoxoxooowno
+.ooooxoxoxooooo.
+ooooxoxoxoxoooo.
+ooooxoxoxoxooo..
+.oowwwwwwwwoo...
+..owwwwwwwwo....
+...oo.o...oo.o..
+
+== walka.3
+............o...o
+.o..........ooooo
+o...........oeoeo
+o..ooxoxoxoooowno
+.ooooxoxoxoxoooo.
+ooooxoxoxoxoxooo.
+oooooxoxoxoxoooo.
+oooooxoxoxoxooo..
+ooowwwwwwwwwooo..
+.oowwwwwwwwwwoo..
+..owwwwwwwwwwo...
+..oo.o....oo.o...
+
+== walkb.3
+............o...o
+o...........ooooo
+o...........oeoeo
+.o.ooxoxoxoooowno
+.ooooxoxoxoxoooo.
+ooooxoxoxoxoxooo.
+oooooxoxoxoxoooo.
+oooooxoxoxoxooo..
+ooowwwwwwwwwooo..
+.oowwwwwwwwwwoo..
+..owwwwwwwwwwo...
+...oo.o....oo.o..
+
+== sit.0
+.o...o...
+.ooooo...
+.oeoeo...
+.oownoo..
+..ooo....
+.oxoxo...
+.owwwo..o
+.owwwo.o.
+.oo.oooo.
+
+== sit.1
+.o...o...
+.ooooo...
+.oeoeo...
+.oownoo..
+..ooo....
+.oxoxo...
+ooxoxoo.o
+oowwwoo.o
+.oo.oooo.
+
+== sit.2
+..o...o...
+..ooooo...
+..oeoeo...
+..oownoo..
+..ooooo...
+.oxoxoxo..
+ooxoxoxoo.
+oowwwwwoo.
+oowwwwwooo
+.oo...oooo
+
+== sit.3
+...o...o...
+...ooooo...
+...oeoeo...
+...oownoo..
+..ooooooo..
+.oxoxoxoxo.
+ooxoxoxoxoo
+oowwwwwwwoo
+oowwwwwwwoo
+oowwwwwwwoo
+.oo.....ooo
+
+
+== sleep.0
+............o...o
+....oxoxoxo.ooooo
+.ooooxoxoxooxoxoo
+oo.owwwwwwooowno.
+
+== sleep.2
+..............o...o
+...ooxoxoxoo..ooooo
+.oooxoxoxoxoooxoxoo
+oooooxoxoxoxoooowno
+oo.owwwwwwwwwooooo.
+
+== flopa
+....................
+...o.......o........
+...o.......o........
+..ooowwwwwooo.......
+.oowwwwwwwwwoo.o..o.
+oowwwwwwwwwwwooooooo
+oxwwwwwwwwwwwoxoxooo
+oxoxoxoxoxoxooooonoo
+.oooooooooooooooooo.
+
+== flopb
+...o.......o........
+..ooowwwwwooo.......
+.oowwwwwwwwwoo......
+.owwwwwwwwwwwo......
+.owwwwwwwwwwwo.o..o.
+oowwwwwwwwwwwooooooo
+oxwwwwwwwwwwwoxoxooo
+oxoxoxoxoxoxooooonoo
+.oooooooooooooooooo.
+
+== z
+zzz
+..z
+.z.
+zzz
+
+== zs
+zz
+zz
+
+== box
+bbbbbb
+bddddb
+bbbbbb
+bddddb
+
+== books
+.ppppp
+cccccc
+.ggggg
+vvvvvv
+
+== mug
+c..c.
+cccc.
+cccc.
+
+== plant
+.g.g.
+gg.gg
+.ggg.
+..g..
+.ddd.
+.ddd.
+
+== paper
+.www.
+wwwww
+
+== crumple
+.w.
+www
+
+== yarn
+.pp.
+pvpp
+ppvp
+.pp.
+
+== bottle
+.c.
+.c.
+ccc
+ccc
+ccc
+
+== pizza
+ddddddd
+bbbbbbb
+
+== web
+ttttt
+t.t.t
+tt.t.
+t.t..
+tt...

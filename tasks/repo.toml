@@ -83,8 +83,8 @@ description = "after a GPU hang the shell is restarted once per burst, and any o
 run = "modules/desktop/scripts/gpu-hang-watch.test.sh"
 
 ["check:statusline"]
-description = "the Claude statusline box fits the pane: unchanged at a full width, wrapped between whole segments and bordered at a narrow one; and the bar outside arena says each git state within 80 columns"
-run = ["modules/desktop/scripts/statusline-box.test.sh", "modules/desktop/scripts/statusline-bar.test.sh"]
+description = "the Claude statusline box fits the pane: unchanged at a full width, wrapped between whole segments and bordered at a narrow one; the bar outside arena says each git state within 80 columns; and its pictures in kitty are the size of their cells"
+run = ["modules/desktop/scripts/statusline-box.test.sh", "modules/desktop/scripts/statusline-bar.test.sh", "modules/desktop/scripts/statusline-kitty.test.sh"]
 
 ["check:sandbox-sweep"]
 description = "the sweep removes the placeholders a killed Claude sandbox leaves, and nothing live, tracked or real"

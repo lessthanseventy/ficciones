@@ -7,7 +7,8 @@ export LC_ALL=C.UTF-8
 here="$(cd "$(dirname "$0")" && pwd)"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/home/.claude" "$tmp/cfg"
+mkdir -p "$tmp/home/.claude" "$tmp/cfg" "$tmp/run"
+unset COLUMNS
 esc=$'\033'
 folder=$'\xf3\xb0\x89\x8b' branch=$'\xf3\xb0\x98\xac' ctx=$'\xf3\xb0\xa7\x91' clock=$'\xef\x80\x97' week=$'\xef\x81\xb3'
 fail=0
@@ -23,13 +24,17 @@ mk() {
 # bar DIR [JSON merged over the input]
 bar() {
 	jq -n --arg d "$1" --argjson x "${2:-{\}}" '{model:{display_name:"Opus 5.5"},effort:{level:"high"},workspace:{current_dir:$d}} * $x' |
-		env -i PATH="$PATH" HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/cfg" bash "$here/statusline-bar.sh" | sed "s/${esc}\[[0-9;]*m//g"
+		env -i PATH="$PATH" HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/cfg" XDG_RUNTIME_DIR="$tmp/run" ${COLUMNS:+COLUMNS=$COLUMNS} \
+			bash "$here/statusline-bar.sh" | sed "s/${esc}\[[0-9;]*m//g"
 }
-check() {
+same() {
 	if [ "$2" = "$3" ]; then echo "ok    $1"; else
 		printf 'WRONG %s:\n  got  %s\n  want %s\n' "$1" "$2" "$3"
 		fail=1
 	fi
+}
+check() {
+	same "$@"
 	while IFS= read -r line; do
 		[ "${#line}" -le 80 ] || {
 			echo "WRONG $1: a line is over 80 columns: $line"
@@ -107,5 +112,13 @@ check "ctx counts to the compaction point, not the model's window" \
 	"$(bar "$tmp/clean" '{"context_window":{"context_window_size":1000000,"used_percentage":20,"current_usage":{"input_tokens":200000}}}' | sed -n 2p)" \
 	" $ctx CTX ━━━━━━━━  50%"
 
-check "an empty input prints nothing" "$(printf '{}' | env -i PATH="$PATH" HOME="$tmp/home" bash "$here/statusline-bar.sh")" ""
+echo '{"limits":[{"kind":"weekly_all","percent":91},{"kind":"weekly_scoped","scope":{"model":{"display_name":"Fable"}},"percent":18}]}' >"$tmp/run/claude-usage.json"
+check "a model's own weekly limit is a fourth gauge; at 80 columns the times left and two cells of each bar make room for it" \
+	"$(bar "$tmp/clean" "$usage" | sed -n 2p)" \
+	" $ctx CTX ━━━━━━  55%   $clock 5H  ━━━━━━  63%   $week WK  ━━━━━━  91%   ✦ FAB ━━━━━━  18%"
+same "a wide terminal keeps all of it" "$(COLUMNS=140 bar "$tmp/clean" "$usage" | sed -n 2p)" \
+	" $ctx CTX ━━━━━━━━  55%   $clock 5H  ━━━━━━━━  63% 2h11m   $week WK  ━━━━━━━━  91% 1d1h   ✦ FAB ━━━━━━━━  18%   +120 -7"
+rm "$tmp/run/claude-usage.json"
+
+check "an empty input prints nothing" "$(printf '{}' | env -i PATH="$PATH" HOME="$tmp/home" XDG_RUNTIME_DIR="$tmp/run" bash "$here/statusline-bar.sh")" ""
 exit $fail

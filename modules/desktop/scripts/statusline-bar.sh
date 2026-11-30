@@ -52,7 +52,7 @@ squeeze() {
 input=$(cat)
 # ctx counts to where Claude Code compacts (33k short of autoCompactWindow), not to the model's window
 window=$(jq -r '.autoCompactWindow // empty' "$HOME/.claude/settings.json" 2>/dev/null)
-IFS=$'\x1f' read -r model effort dir added removed ctx five five_left week week_left < <(jq -r --arg w "$window" '
+IFS=$'\x1f' read -r model effort dir added removed ctx five five_left week week_left session five_reset week_reset < <(jq -r --arg w "$window" '
   def left: (tonumber? // 0) - now
     | if . <= 0 then ""
       elif . >= 86400 then "\(. / 86400 | floor)d\((. % 86400) / 3600 | floor)h"
@@ -66,8 +66,34 @@ IFS=$'\x1f' read -r model effort dir added removed ctx five five_left week week_
       (.cost.total_lines_added // 0), (.cost.total_lines_removed // 0),
       (if $cap and $t > 0 then $t * 100 / $cap else ($c.used_percentage // "") end),
       (.rate_limits.five_hour.used_percentage // ""), (.rate_limits.five_hour.resets_at // "" | left),
-      (.rate_limits.seven_day.used_percentage // ""), (.rate_limits.seven_day.resets_at // "" | left) ]
+      (.rate_limits.seven_day.used_percentage // ""), (.rate_limits.seven_day.resets_at // "" | left),
+      (.session_id // ""), (.rate_limits.five_hour.resets_at // ""), (.rate_limits.seven_day.resets_at // "") ]
   | map(tostring | gsub("[\n\t\u001f]"; " ")) | join("\u001f")' <<<"$input")
+
+# a model family's own weekly limit (Fable's, beside the all-models one) is not in the input:
+# it is read from the account's usage endpoint, at most every five minutes and behind the
+# repaint; the touch is what keeps a failing read from being tried on every repaint
+usage="${XDG_RUNTIME_DIR:-/tmp}/claude-usage.json"
+if [ -n "$model" ] && [ -z "$(find "$usage" -mmin -5 2>/dev/null)" ]; then
+	touch "$usage"
+	(
+		tok=$(jq -r '.claudeAiOauth.accessToken // empty' "$HOME/.claude/.credentials.json" 2>/dev/null)
+		[ -n "$tok" ] && printf 'Authorization: Bearer %s\n' "$tok" | curl -sf -m 5 https://api.anthropic.com/api/oauth/usage \
+			-H @- -H 'anthropic-beta: oauth-2025-04-20' -o "$usage.new" &&
+			mv -f "$usage.new" "$usage"
+	) </dev/null >/dev/null 2>&1 &
+fi
+read -r scoped scoped_reset < <(jq -r '[.limits[]? | select(.kind == "weekly_scoped")][0] | select(.)
+  | "\(.percent) \(.resets_at // "" | sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdate? // "")"' "$usage" 2>/dev/null)
+
+# in kitty the gauges and the free columns are pictures (statusline-kitty/kitty.sh); inside tmux
+# a picture would need its passthrough, so there the bar stays text
+KITTY=
+if [ -n "${KITTY_WINDOW_ID:-}" ] && [ -z "${TMUX:-}" ] && [ -n "$model" ] && [ -r "$(dirname "$0")/statusline-kitty/kitty.sh" ]; then
+	# shellcheck source=statusline-kitty/kitty.sh
+	. "$(dirname "$0")/statusline-kitty/kitty.sh" && kitty_start "$session" &&
+		K_RESET=([5h]=$five_reset [wk]=$week_reset [fab]=$scoped_reset) && KITTY=1
+fi
 
 top=
 [ -n "$model" ] && top=$(field "$AMBER" "$INK" " ✱ $(clip "${model^^}" 24) ")
@@ -123,36 +149,78 @@ elif [ -n "$dir" ]; then
 	top+=$(field "${PALETTE_AMBERTINT2:-332800}" "$CYAN" " ${I_FOLDER} $(squeeze "${dir/#$HOME/\~}" 28) ")
 fi
 
-# gauge COLOUR ICON LABEL PCT [TIME-LEFT]
+# gauge COLOUR ICON LABEL PCT [TIME-LEFT]: BARW cells of bar, the time left where TIMES is set,
+# the bar a picture where DRAW is
 gauge() {
 	[ -n "$4" ] || return 0
-	local p n i level bar
+	local p n i hex level bar
 	p=$(printf '%.0f' "$4")
-	n=$(((p * 8 + 50) / 100))
+	n=$(((p * BARW + 50) / 100))
 	if [ "$p" -ge 80 ]; then
-		level=$(fg "$RED")
+		hex=$RED
 	elif [ "$p" -ge 50 ]; then
-		level=$(fg "$AMBER")
+		hex=$AMBER
 	else
-		level=$(fg "$GREEN")
+		hex=$GREEN
 	fi
-	bar=$level
-	for ((i = 0; i < 8; i++)); do
-		[ "$i" -eq "$n" ] && bar+=$TRACK
-		bar+=━
-	done
-	printf ' %s%s %-3s %s %s\033[1m%3d%%%s%s  ' "$(fg "$1")" "$2" "$3" "$bar" "$level" "$p" "$R" "${5:+ $DIM$5$R}"
+	level=$(fg "$hex")
+	if [ -n "$DRAW" ]; then
+		bar=$(kitty_gauge "$3" "$p" "$hex")
+	else
+		bar=$level
+		for ((i = 0; i < BARW; i++)); do
+			[ "$i" -eq "$n" ] && bar+=$TRACK
+			bar+=━
+		done
+	fi
+	printf ' %s%s %-3s %s %s\033[1m%3d%%%s%s  ' "$(fg "$1")" "$2" "$3" "$bar" "$level" "$p" "$R" "${TIMES:+${5:+ $DIM$5$R}}"
+}
+gauges() {
+	gauge "$CYAN" "$I_CTX" CTX "$ctx"
+	gauge "$VIOLET" "$I_CLOCK" 5H "$five" "$five_left"
+	gauge "$PINK" "$I_WEEK" WK "$week" "$week_left"
+	# it ends with the week, so its time left would say the week's twice
+	gauge "$AMBER" ✦ FAB "$scoped"
+}
+shopt -s extglob
+# width TEXT: its columns, colours aside
+width() {
+	local plain=${1//$'\033['*([0-9;])m/}
+	WIDTH=${#plain}
 }
 
-printf '%s%s\n' "$top" "$tail"
-gauges="$(gauge "$CYAN" "$I_CTX" CTX "$ctx")$(gauge "$VIOLET" "$I_CLOCK" 5H "$five" "$five_left")$(gauge "$PINK" "$I_WEEK" WK "$week" "$week_left")"
+# a row too wide for the terminal loses, in turn: the lines changed, the times left, bar cells
+limit=$((${K_COLS:-${COLUMNS:-84}} - 4))
+DRAW=
+for layout in "1 8" " 8" " 6" " 4"; do
+	TIMES=${layout% *} BARW=${layout#* }
+	row=$(gauges)
+	row=${row%  }
+	width "$row"
+	[ "$WIDTH" -le "$limit" ] && break
+done
+# a picture's cells are as wide as the bar they stand for: the row was measured as text
+roww=$WIDTH
+if [ -n "$KITTY" ] && [ -n "$row" ]; then
+	DRAW=1
+	row=$(gauges)
+	row=${row%  }
+fi
 lines=
 [ "$added" != 0 ] && lines+=" $(fg "$GREEN")+${added}${R}"
 [ "$removed" != 0 ] && lines+=" $(fg "$RED")-${removed}${R}"
-# the lines changed are the first thing to go where the row would pass 80 columns
-shopt -s extglob
-plain=${gauges}${lines}
-plain=${plain//$'\033['*([0-9;])m/}
-[ "${#plain}" -le 80 ] && gauges+=$lines
-[ -n "$gauges" ] && printf '%s\n' "${gauges%  }"
+width "$lines"
+if [ -n "$lines" ] && [ $((roww + WIDTH + 2)) -le "$limit" ]; then
+	roww=$((roww + WIDTH + (roww > 0 ? 2 : 0)))
+	row+=${row:+  }$lines
+fi
+top+=$tail
+if [ -n "$KITTY" ]; then
+	width "$top"
+	kitty_room "$WIDTH" "$roww" "$(printf '%.0f' "${ctx:-0}")"
+	top+=$ROOM1 row+=$ROOM2
+	kitty_flush
+fi
+printf '%s\n' "$top"
+[ -n "$row" ] && printf '%s\n' "$row"
 exit 0

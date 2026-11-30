@@ -319,6 +319,7 @@ in
       ".claude/claude-powerline.json" = via "claude-powerline.json";
       # the status line of a Claude outside arena
       ".claude/statusline-bar.sh".source = ../scripts/statusline-bar.sh;
+      ".claude/statusline-kitty".source = ../scripts/statusline-kitty;
     }
     # in ~/.icons, the path every cursor reader searches, not only those that take XDG_DATA_DIRS
     // lib.genAttrs (map (c: ".icons/${c}") cursorThemes) (n: {
