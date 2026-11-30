@@ -6,8 +6,9 @@ import { createState } from "ags"
 import { interval, type Timer } from "ags/time"
 import { createDistinctPoll as createPoll } from "./poll"
 import { execAsync } from "ags/process"
+import { parsePs, parseAddrs, type Proc } from "./top-core"
 
-export type Proc = { pid: number; cpu: number; mem: number; comm: string }
+export type { Proc }
 
 /** ROWS rows: the popovers show six, the dashboard's list all of them. */
 export const ROWS = 10
@@ -15,10 +16,7 @@ export const ROWS = 10
 async function ps(sort: string): Promise<Proc[]> {
   try {
     const out = await execAsync(["ps", "-eo", "pid,pcpu,pmem,comm", "--sort", sort, "--no-headers"])
-    return out.trim().split("\n").slice(0, ROWS).map((l) => {
-      const [pid, cpu, mem, ...comm] = l.trim().split(/\s+/)
-      return { pid: Number(pid), cpu: Number(cpu), mem: Number(mem), comm: comm.join(" ") }
-    })
+    return parsePs(out, ROWS)
   } catch {
     return []
   }
@@ -41,10 +39,7 @@ export const kill = (pid: number) => execAsync(["kill", String(pid)]).catch(cons
 /** `iface: addr` for every interface with an IPv4, from `ip -j -4 addr`. */
 export const addrs = createPoll<Record<string, string>>({}, 15_000, async () => {
   try {
-    const j = JSON.parse(await execAsync(["ip", "-j", "-4", "addr"]))
-    const out: Record<string, string> = {}
-    for (const i of j) for (const a of i.addr_info ?? []) if (a.family === "inet") out[i.ifname] = a.local
-    return out
+    return parseAddrs(await execAsync(["ip", "-j", "-4", "addr"]))
   } catch {
     return {}
   }
