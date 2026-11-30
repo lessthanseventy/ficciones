@@ -1,4 +1,4 @@
-// Funes, the rail companion (Super+M, or its rail cell): a terminal beside the rail attached to its
+// Funes, the rail companion (Super+M, or its rail cell): a terminal on the right edge attached to its
 // tmux session (`tmux -L funes`, kept up by the funes unit). Closing the pane detaches the client;
 // the session runs on. A gjs without VTE for GTK4 gets a ghostty attached to the session instead.
 import app from "ags/gtk4/app"
@@ -110,7 +110,7 @@ function Funes(v: Vte) {
     >
       <overlay>
         <box cssClasses={["clickaway-field"]} hexpand vexpand $={(self) => clickawayField(self, hide)} />
-        <box $type="overlay" halign={Gtk.Align.START} valign={Gtk.Align.FILL}>
+        <box $type="overlay" halign={Gtk.Align.END} valign={Gtk.Align.FILL}>
           <Panel title={"\u{f075}  FUNES"} cssClasses={["launch-pane", "focused", "funes-pane"]} vexpand>
             <box hexpand vexpand $={(self) => self.append(t)} />
           </Panel>
