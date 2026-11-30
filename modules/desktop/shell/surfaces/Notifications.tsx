@@ -17,6 +17,7 @@ import { hubOpen } from "./Hub"
 import { timeout, type Timer } from "ags/time"
 import { Panel } from "../lib/tui"
 import { hhmm } from "../lib/format"
+import { groupNotices, stripMarkup, type NoticeGroup } from "../lib/notices-core"
 import { isFullscreen, fullscreenMonitors } from "../lib/hypr"
 import { logEvent } from "../lib/log"
 import { setting, setSetting } from "../lib/settings"
@@ -24,23 +25,7 @@ import { setting, setSetting } from "../lib/settings"
 export const urgencyOf = (n: Notifd.Notification) =>
   n.urgency === Notifd.Urgency.CRITICAL ? "critical" : n.urgency === Notifd.Urgency.LOW ? "low" : "normal"
 
-const stripMarkup = (s: string | null | undefined) => (s ?? "").replace(/<[^>]+>/g, "").trim()
-
-/** Identical notices folded into one: the newest is the head, `ids` are every member. */
-export type Group = { key: string; head: Notifd.Notification; count: number; ids: number[] }
-
-/** Fold a newest-first list into groups; a group sits where its newest member sat. */
-export function groupNotices(ns: Notifd.Notification[]): Group[] {
-  const out: Group[] = []
-  const byKey = new Map<string, Group>()
-  for (const n of ns) {
-    const key = `${n.appName} ${n.summary} ${stripMarkup(n.body)}`
-    const g = byKey.get(key)
-    if (g) { g.count++; g.ids.push(n.id) }
-    else { const ng = { key, head: n, count: 1, ids: [n.id] }; byKey.set(key, ng); out.push(ng) }
-  }
-  return out
-}
+export type Group = NoticeGroup<Notifd.Notification>
 
 const notifd = Notifd.get_default()
 // do-not-disturb is a setting so it survives a restart (notifd keeps no state); the toggles
