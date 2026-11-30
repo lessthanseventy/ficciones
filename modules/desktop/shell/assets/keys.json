@@ -111,6 +111,11 @@
  },
  {
   "group": "shell",
+  "keys": "SUPER+SHIFT+B",
+  "does": "this is wrong: the screen and a sentence, filed as a want"
+ },
+ {
+  "group": "shell",
   "keys": "SUPER+B",
   "does": "calendar"
  },

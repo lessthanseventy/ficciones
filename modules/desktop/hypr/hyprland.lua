@@ -513,6 +513,7 @@ hl.bind("SUPER_L", function() hl.exec_cmd(shell .. "/shell-req.sh super up") end
 bind(M .. " + U", exec("astal-shell toggle tell"))
 bind(M .. " + SHIFT + U", exec("astal-shell toggle tell house"))
 bind(M .. " + M", exec("astal-shell toggle funes")) -- Funes, the rail companion
+bind(M .. " + SHIFT + B", exec("astal-shell wrong")) -- this is wrong: the screen and a sentence, filed as a want
 bind(M .. " + B", exec("astal-shell show drawer calendar"))
 bind("ALT + Space", exec("astal-shell toggle launcher"))
 

@@ -56,6 +56,11 @@ keeps that session up from login (`systemctl --user status funes`). Esc goes to 
 Its settings (`modules/agents/funes-settings.json`) let it read the web and the personal connectors
 and change nothing on the machine: it files wants and asks through babylon.
 
+**`SUPER+SHIFT+B` says "this is wrong".** It takes every monitor as it is into
+`~/pictures/screenshots` first, then opens the tell entry as `what is wrong ❯`; Enter files the
+sentence with the screenshot's path as a want in this computer's project
+(`babylon idea "<sentence>" --project Ficciones`). Esc files nothing, and the screenshot stays.
+
 **Each item in `needs_you` is a desktop notice** (`lib/needs.ts`): `▲ N need you` over the item's first row,
 raised once per item id, taken back when the id leaves `needs_you`, and not raised while arena's window
 has focus. A click on the body runs `arena board <ticket>` (`arena inbox` for an item with no ticket); the

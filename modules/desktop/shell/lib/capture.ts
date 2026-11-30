@@ -76,6 +76,19 @@ export async function screenshot(what: Target, sink: Sink = "both", address?: st
   } catch (e) { notify("screenshot failed", String(e), "dialog-error-symbolic") }
 }
 
+/** Every monitor as it is now, to a file in ~/pictures/screenshots: its path, or null when grim fails. */
+export async function grab(): Promise<string | null> {
+  GLib.mkdir_with_parents(shotsDir(), 0o755)
+  const file = `${shotsDir()}/${stamp()}.png`
+  try {
+    await execAsync(["grim", file])
+    return file
+  } catch (e) {
+    notify("screenshot failed", String(e), "dialog-error-symbolic")
+    return null
+  }
+}
+
 /** a region shot opened in satty to mark up: Enter saves it to ~/pictures/screenshots, Ctrl+C copies it */
 export async function annotate(what: Target = "region") {
   GLib.mkdir_with_parents(shotsDir(), 0o755)

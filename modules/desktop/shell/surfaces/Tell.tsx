@@ -1,5 +1,6 @@
 // Tell the orchestrator (Super+U) or the house (Super+Shift+U): a one-line entry at the top of the screen. Enter runs
 // `babylon tell "<line>"` or `asterion -- --tell "<line>"` and closes; a refusal stays open with its reason; Esc sends nothing.
+// "This is wrong" (Super+Shift+B) grabs the screen first, then asks for the sentence, and files both as a want.
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
@@ -12,12 +13,16 @@ import { clickawayField } from "./Clickaway"
 import { Panel } from "../lib/tui"
 import { noteTold } from "../lib/orchestrator"
 import { sendTell, type Dest, type Run } from "../lib/tell-core"
+import { grab } from "../lib/capture"
 
 let win: Astal.Window | null = null
 let entry: Gtk.Entry | null = null
 const [refusal, setRefusal] = createState("")
 let sending = false
 const [dest, setDest] = createState<Dest>("work")
+let shot: string | undefined
+const TITLE: Record<Dest, string> = { work: "TELL", house: "TELL HOUSE", wrong: "THIS IS WRONG" }
+const PS: Record<Dest, string> = { work: "tell the orchestrator ❯", house: "tell the house ❯", wrong: "what is wrong ❯" }
 
 const run: Run = (argv) =>
   new Promise((resolve, reject) => {
@@ -36,22 +41,28 @@ async function send() {
   if (!line || sending) return
   sending = true
   const at = Math.floor(Date.now() / 1000)
-  const sent = await sendTell(line, run, dest.peek())
+  const sent = await sendTell(line, run, dest.peek(), shot)
   sending = false
   if (!sent.ok) return setRefusal(sent.reason)
   if (dest.peek() === "work") noteTold(at)
   hide()
 }
 
-export function showTell(to: Dest = "work") {
+export function showTell(to: Dest = "work", withShot?: string) {
   if (!win) return
   moveToFocusedMonitor(win)
   setRefusal("")
   setDest(to)
+  shot = withShot
   win.visible = true
   if (entry) { entry.text = ""; entry.grab_focus() }
 }
 export function toggleTell(to: Dest = "work") { if (win?.visible) hide(); else showTell(to) }
+/** The screen is taken before the entry shows, so the entry is not in it. */
+export async function tellWrong() {
+  if (win?.visible) return hide()
+  showTell("wrong", (await grab()) ?? undefined)
+}
 
 export default function Tell() {
   const onKey = (kv: number) => {
@@ -78,9 +89,9 @@ export default function Tell() {
       <overlay>
         <box cssClasses={["clickaway-field"]} hexpand vexpand $={(self) => clickawayField(self, hide)} />
         <box $type="overlay" halign={Gtk.Align.CENTER} valign={Gtk.Align.START} marginTop={60}>
-          <Panel title={dest((d) => (d === "house" ? "TELL HOUSE" : "TELL"))} cssClasses={["launch-pane", "focused"]} spacing={4}>
+          <Panel title={dest((d) => TITLE[d])} cssClasses={["launch-pane", "focused"]} spacing={4}>
             <box cssClasses={["prompt"]} spacing={8}>
-              <label cssClasses={["ps"]} label={dest((d) => (d === "house" ? "tell the house ❯" : "tell the orchestrator ❯"))} />
+              <label cssClasses={["ps"]} label={dest((d) => PS[d])} />
               <entry $={(self) => (entry = self)} hexpand onNotifyText={() => setRefusal("")} placeholderText="" />
               <label cssClasses={["hint"]} label="Enter sends · Esc closes" />
             </box>
