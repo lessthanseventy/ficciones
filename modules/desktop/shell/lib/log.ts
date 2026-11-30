@@ -9,12 +9,10 @@ import Battery from "gi://AstalBattery"
 import Network from "gi://AstalNetwork"
 import Bluetooth from "gi://AstalBluetooth"
 import { hypr } from "./hypr"
+import { insertEntry, parseJournalLine, parsePacman, type Src, type Level, type Entry } from "./log-core"
 
-export type Src = "shell" | "notice" | "agent" | "hypr" | "journal" | "sys"
-export type Level = "dim" | "normal" | "warn" | "crit"
-export type Entry = { id: number; t: number; src: Src; text: string; level: Level; count: number }
+export { unitName, type Src, type Level, type Entry } from "./log-core"
 
-const CAP = 400
 let seq = 0
 export const [log, setLog] = createState<Entry[]>([])
 
@@ -23,23 +21,8 @@ export function logEvent(src: Src, text: string, level: Level = "normal") {
 }
 /** A line with its own time — the backfill at start puts the past in order. */
 export function logAt(t: number, src: Src, text: string, level: Level = "normal") {
-  text = text.replace(/\s+/g, " ").trim()
-  setLog((l) => {
-    let i = l.length
-    while (i > 0 && l[i - 1].t > t) i--
-    // the same line again, right after: one entry, ×N (a unit repeating itself in the journal)
-    const prev = l[i - 1]
-    if (prev && prev.src === src && prev.text === text) {
-      const n = [...l]; n[i - 1] = { ...prev, t, count: prev.count + 1 }
-      return n
-    }
-    const e: Entry = { id: ++seq, t, src, text, level, count: 1 }
-    const n = [...l.slice(0, i), e, ...l.slice(i)]
-    return n.length > CAP ? n.slice(n.length - CAP) : n
-  })
+  setLog((l) => insertEntry(l, ++seq, t, src, text, level))
 }
-/** journal identifiers can be paths (/usr/lib/xdg-desktop-portal-…): the last segment */
-export const unitName = (u: string) => u.replace(/\.service$/, "").split("/").pop() || u
 
 // ── Hyprland: only what is rare and worth a line — monitors and config. Workspace switches
 // and window open/close were tried and drowned the row.
@@ -61,22 +44,13 @@ function backfill() {
   }
   const journal = (args: string[]) => execAsync(["journalctl", ...args, "-p", "4", "-n", "80", "-o", "json", "-q", "--no-pager"]).then((out) => {
     for (const l of out.trim().split("\n")) {
-      try {
-        const j = JSON.parse(l)
-        const msg = typeof j.MESSAGE === "string" ? j.MESSAGE : "(binary)"
-        const unit = unitName(String(j.SYSLOG_IDENTIFIER ?? j._SYSTEMD_UNIT ?? "?"))
-        logAt(Number(j.__REALTIME_TIMESTAMP ?? 0) / 1000, "journal", `${unit}: ${msg}`, Number(j.PRIORITY ?? 4) <= 3 ? "crit" : "dim")
-      } catch { /* not json */ }
+      const e = parseJournalLine(l)
+      if (e) logAt(e.t, "journal", e.text, e.level)
     }
   }).catch(() => {})
   journal([]); journal(["--user"])
   execAsync(["tail", "-n", "600", "/var/log/pacman.log"]).then((out) => {
-    const lines = out.split("\n").filter((l) => /\[ALPM\] (upgraded|installed|removed) /.test(l)).slice(-30)
-    for (const l of lines) {
-      const m = l.match(/^\[([^\]]+)\] \[ALPM\] (.*)$/)
-      // pacman writes the offset as -0500, which only the colon form parses everywhere
-      if (m) logAt(Date.parse(m[1].replace(/([+-]\d\d)(\d\d)$/, "$1:$2")) || Date.now(), "sys", `pacman: ${m[2]}`, "dim")
-    }
+    for (const e of parsePacman(out, 30)) logAt(e.t, "sys", e.text, "dim")
   }).catch(() => {})
 }
 backfill()
