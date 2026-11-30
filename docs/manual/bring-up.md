@@ -18,4 +18,4 @@ starts itself when they are missing.
    back.
 
 `BABYLON_OFFER` (`modules/agents/babylon.nix`) names the repos whose landings wait on their local
-`main` for `babylon push`: arena, ficciones and menard. Every other repo pushes to origin on landing.
+`main` for `babylon push`: arena, babylon, ficciones and menard. Every other repo pushes to origin on landing.
