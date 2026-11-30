@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# The rail companion's wall (funes-settings.json): nothing that changes the machine is allowed, the
+# tools that would are denied, and every babylon tool outside its few is denied by name.
+# Args: [settings file] (default: the one beside this script). BABYLON_SERVER: babylon's MCP server source.
+# shellcheck disable=SC2016 # the $names in single quotes are jq's
+settings="${1:-$(cd "$(dirname "$0")" && pwd)/funes-settings.json}"
+server="${BABYLON_SERVER:-$HOME/projects/babylon/lib/babylon/mcp/server.ex}"
+babylon=mcp__plugin_babylon_babylon__
+own='["file_idea","ask_human","journal","inbox","list_tickets","get_ticket","digest"]'
+fail=0
+# says $1 when the jq filter $2 is true of the settings, $3 otherwise
+holds() {
+	if jq -e "${@:4}" "$2" "$settings" >/dev/null; then echo "ok    $1"; else
+		echo "WRONG: $3"
+		fail=1
+	fi
+}
+# says $1 when the jq filter $2 prints nothing
+none() {
+	local got
+	got=$(jq -r "${@:4}" "$2" "$settings")
+	if [ -z "$got" ]; then echo "ok    $1"; else
+		echo "WRONG: $3: $got"
+		fail=1
+	fi
+}
+
+jq -e . "$settings" >/dev/null || {
+	echo "WRONG: $settings is no JSON"
+	exit 1
+}
+
+holds "asks for nothing: dontAsk" '.permissions.defaultMode == "dontAsk"' "defaultMode is not dontAsk"
+holds "bypass mode is off" '.permissions.disableBypassPermissionsMode == "disable"' "bypassPermissions is not disabled"
+for t in Bash Edit Write NotebookEdit 'mcp__plugin_menard_*'; do
+	holds "denies $t" '.permissions.deny | index([$t]) != null' "$t is not denied" --arg t "$t"
+done
+none "allows nothing that runs a command or writes a file" '.permissions.allow[]
+  | select(test("^(Bash|Edit|Write|NotebookEdit|PowerShell|Monitor|REPL|Workflow)(\\(|$)") or startswith("mcp__plugin_menard")
+      or startswith("mcp__plugin_desktop-commander") or . == "Read" or startswith("mcp__*")
+      or (startswith("mcp__plugin_babylon") and (startswith($b) | not)))' "allowed" --arg b "$babylon"
+none "allows only its own babylon tools" '.permissions.allow[] | select(startswith($b)) | ltrimstr($b) | select(. as $t | $own | index([$t]) | not)' \
+	"babylon tools allowed outside its list" --arg b "$babylon" --argjson own "$own"
+
+if [ ! -f "$server" ]; then
+	echo "SKIPPED the babylon cross-check — no $server"
+	[ -n "${CHECK_ALLOW_SKIP:-}" ] || fail=1
+else
+	tools=$(grep -oE 'component\([A-Za-z.]+, name: "[a-z_]+"\)' "$server" | sed -E 's/.*name: "([a-z_]+)".*/\1/' | jq -Rsc 'split("\n") | map(select(. != ""))')
+	holds "read $(jq length <<<"$tools") tools from babylon's server" '$tools | length > 0' "no tools read from $server" --argjson tools "$tools"
+	none "every other babylon tool is denied by name" '.permissions.deny as $deny | $tools[] | select(. as $t | $own | index([$t]) | not) | select(($b + .) as $r | $deny | index([$r]) | not)' \
+		"babylon tools neither its own nor denied" --argjson tools "$tools" --argjson own "$own" --arg b "$babylon"
+	none "its own babylon tools are babylon's" '$own[] | select(. as $t | $tools | index([$t]) | not)' "not babylon tools" \
+		--argjson tools "$tools" --argjson own "$own"
+fi
+exit "$fail"

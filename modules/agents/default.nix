@@ -26,6 +26,7 @@ in
   imports = [
     ./claude.nix
     ./babylon.nix
+    ./funes.nix
   ];
 
   # rbw — Bitwarden CLI with an unlock agent, for interactive password management.
