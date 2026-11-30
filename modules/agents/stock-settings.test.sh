@@ -2,7 +2,7 @@
 # stock-settings.jq takes the arena-only settings out of settings.json and leaves the human's keys;
 # arena-settings.jq writes them as arena.json. A second run of either changes nothing.
 here=$(cd "$(dirname "$0")" && pwd)
-stock() { jq -S --arg home /h --arg arena_live /h/projects/arena --arg babylon_live /h/projects/babylon --argjson allow '["board","Edit(wt)"]' --arg bar "${BAR-bash /h/.claude/statusline-bar.sh}" -f "$here/stock-settings.jq"; }
+stock() { jq -S --arg image "${IMAGE-}" --arg home /h --arg arena_live /h/projects/arena --arg babylon_live /h/projects/babylon --argjson allow '["board","Edit(wt)"]' --arg bar "${BAR-bash /h/.claude/statusline-bar.sh}" -f "$here/stock-settings.jq"; }
 fail=0
 check() {
 	if [ "$2" = "$3" ]; then echo "ok    $1"; else
@@ -41,6 +41,9 @@ check "a second run changes nothing" "$(stock <<<"$after")" "$after"
 check "no plugin dir left: the key goes, and a status line of the human's own stays" \
 	"$(stock <<<'{"statusLine":{"type":"command","command":"mine"},"env":{"CLAUDE_CODE_PLUGIN_DIRS":"/nix/store/d-review-pane"}}' | jq -c .)" \
 	'{"autoCompactWindow":433000,"env":{"ZDOTDIR":"/h/.claude/zsh"},"statusLine":{"command":"mine","type":"command"}}'
+check "the inline-image mod is every Claude's: its path is put in, once, in place of an older one" \
+	"$(IMAGE=/nix/store/n-inline-image stock <<<'{"env":{"CLAUDE_CODE_PLUGIN_DIRS":"/h/own-plugin:/nix/store/f-inline-image"}}' | IMAGE=/nix/store/n-inline-image stock | jq -r .env.CLAUDE_CODE_PLUGIN_DIRS)" \
+	'/h/own-plugin:/nix/store/n-inline-image'
 check "an empty settings file gets the bar" "$(stock <<<'{}' | jq -c .)" \
 	'{"autoCompactWindow":433000,"env":{"ZDOTDIR":"/h/.claude/zsh"},"statusLine":{"command":"bash /h/.claude/statusline-bar.sh","type":"command"}}'
 check "a machine without the bar: the flake's status line goes and none is set" \

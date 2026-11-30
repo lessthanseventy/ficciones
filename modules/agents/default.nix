@@ -187,7 +187,7 @@ in
               [ -e "$HOME/.claude/statusline-bar.sh" ] && bar="bash $HOME/.claude/statusline-bar.sh"
               tmp=$(mktemp "$cfg.XXXXXX")
               if ${pkgs.jq}/bin/jq --arg home "$HOME" --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" --argjson allow "$allow" --arg bar "$bar" \
-                -f ${./stock-settings.jq} "$cfg" > "$tmp"; then
+                --arg image "${./mods/inline-image}" -f ${./stock-settings.jq} "$cfg" > "$tmp"; then
                 run chmod 600 "$tmp"
                 run mv -f "$tmp" "$cfg"
               else
