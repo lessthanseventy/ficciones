@@ -504,7 +504,7 @@ bind(M .. " + Space", exec("astal-shell toggle launcher"))
 -- The astal shell's info panel.
 bind(M .. " + I", exec("astal-shell toggle drawer"))
 bind(M .. " + SHIFT + I", exec("astal-shell toggle drawer"))
-bind(M .. " + N", exec("astal-shell toggle hub")) -- Funes and the notifications
+bind(M .. " + N", exec("astal-shell toggle hub"))
 bind(M .. " + C", exec(shell .. "/shell-req.sh toggle deck"))
 -- Super alone, down and up: the rail's workspace cells show numbers while it is held (the
 -- shell). non_consuming: every Super+key bind still fires
@@ -512,6 +512,7 @@ hl.bind("SUPER_L", function() hl.exec_cmd(shell .. "/shell-req.sh super down") e
 hl.bind("SUPER_L", function() hl.exec_cmd(shell .. "/shell-req.sh super up") end, { non_consuming = true, release = true })
 bind(M .. " + U", exec("astal-shell toggle tell"))
 bind(M .. " + SHIFT + U", exec("astal-shell toggle tell house"))
+bind(M .. " + M", exec("astal-shell toggle funes")) -- Funes, the rail companion
 bind(M .. " + SHIFT + B", exec("astal-shell wrong")) -- this is wrong: the screen and a sentence, filed as a want
 bind(M .. " + B", exec("astal-shell show drawer calendar"))
 bind("ALT + Space", exec("astal-shell toggle launcher"))

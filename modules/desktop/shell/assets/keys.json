@@ -87,7 +87,7 @@
  {
   "group": "shell",
   "keys": "SUPER+N",
-  "does": "Funes and the notifications"
+  "does": "notifications"
  },
  {
   "group": "shell",
@@ -103,6 +103,11 @@
   "group": "shell",
   "keys": "SUPER+SHIFT+U",
   "does": "tell the house"
+ },
+ {
+  "group": "shell",
+  "keys": "SUPER+M",
+  "does": "Funes, the rail companion"
  },
  {
   "group": "shell",

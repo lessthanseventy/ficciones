@@ -54,7 +54,6 @@ window.drawer { background: transparent; }
 // ── the right-hand hub ─────────────────────────────────────────────────────
 window.hub, window.clickaway { background: transparent; }
 
-.card-funes .panel-title { color: $attention; }
 .card-notices .panel-title { color: $body; }
 .card-toggles .panel-title { color: $key; }
 .card-machine .machine-out { color: $meta; &.failed { color: $alarm; } }

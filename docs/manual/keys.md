@@ -1,7 +1,7 @@
 # Keys
 
 Generated from `modules/desktop/hypr/hyprland.lua` by `mise run manual:gen` — edit THAT, never this file.
-132 binds. `SUPER` is the main modifier. The shell draws the live sheet too (`astal-shell toggle cheatsheet`, bound under launch).
+133 binds. `SUPER` is the main modifier. The shell draws the live sheet too (`astal-shell toggle cheatsheet`, bound under launch).
 
 ## launch
 
@@ -29,10 +29,11 @@ Generated from `modules/desktop/hypr/hyprland.lua` by `mise run manual:gen` — 
 | `SUPER+Space` | launcher |
 | `SUPER+I` | calendar drawer |
 | `SUPER+SHIFT+I` | calendar drawer |
-| `SUPER+N` | Funes and the notifications |
+| `SUPER+N` | notifications |
 | `SUPER+C` | deck: log · media · timer |
 | `SUPER+U` | tell the orchestrator |
 | `SUPER+SHIFT+U` | tell the house |
+| `SUPER+M` | Funes, the rail companion |
 | `SUPER+SHIFT+B` | this is wrong: the screen and a sentence, filed as a want |
 | `SUPER+B` | calendar |
 | `ALT+Space` | launcher |

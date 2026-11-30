@@ -1,8 +1,6 @@
-// The right-hand hub: the companion's terminal (Funes) over a column of cards beside the right
-// edge — notification history grouped by app, the machine's actions, the quick toggles. Opens
-// when the pointer parks on the right edge (a 2px hot strip), on Super+N, its rail cell, or
-// `astal-shell toggle hub`; closes on Super+N, a click outside, or Esc / q while the terminal
-// does not have the focus (lib/hub-core).
+// The right-hand hub: a column of cards beside the right edge — notification history grouped
+// by app. Opens when the pointer parks on the right edge (a 2px hot
+// strip), on Super+N, or `astal-shell toggle hub`; closes on Esc / q or a click outside.
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
@@ -21,8 +19,7 @@ import { isFullscreen } from "../lib/hypr"
 import { deckVisible } from "./Deck"
 import { armClickaway, closeAny, disarmClickaway, clickawayField } from "./Clickaway"
 import { setting } from "../lib/settings"
-import { hubKey } from "../lib/hub-core"
-import { FunesPane, openFunes, funesFocused } from "./Funes"
+import { closeKeys } from "../lib/keys"
 import { MACHINE_ACTIONS } from "../lib/machine-core"
 import { runMachine, running, output } from "../lib/machine"
 
@@ -41,7 +38,7 @@ function History() {
         <label cssClasses={["k"]} label={head} hexpand xalign={0} />
         <button cssClasses={["act"]} onClicked={clearAll}><label label="clear all" /></button>
       </box>
-      <scrolledwindow cssClasses={["history"]} hscrollbarPolicy={Gtk.PolicyType.NEVER} vscrollbarPolicy={Gtk.PolicyType.AUTOMATIC} overlayScrolling={false} propagateNaturalHeight maxContentHeight={240}>
+      <scrolledwindow cssClasses={["history"]} hscrollbarPolicy={Gtk.PolicyType.NEVER} vscrollbarPolicy={Gtk.PolicyType.AUTOMATIC} overlayScrolling={false} propagateNaturalHeight>
         <VList
           items={groups}
           id={(g) => g.key}
@@ -67,7 +64,6 @@ export function showHub(on?: Gdk.Monitor) {
   hubWin.keymode = Astal.Keymode.EXCLUSIVE
   hubWin.visible = true
   armClickaway(() => hideHub())
-  void openFunes()
 }
 export function hideHub() {
   if (hubWin) { hubWin.visible = false; hubWin.keymode = Astal.Keymode.NONE }
@@ -135,14 +131,7 @@ export function startHotEdge() {
 }
 
 export default function Hub() {
-  // CAPTURE: the rule decides before the terminal sees the key
-  const keys = new Gtk.EventControllerKey({ propagationPhase: Gtk.PropagationPhase.CAPTURE })
-  keys.connect("key-pressed", (_, kv) => {
-    const key = kv === Gdk.KEY_Escape ? "escape" : kv === Gdk.KEY_q ? "q" : "other"
-    if (hubKey(funesFocused(), key) === "pass") return false
-    hideHub()
-    return true
-  })
+  const keys = closeKeys({ close: hideHub, q: true })
   return (
     <window
       $={(self) => {
@@ -169,9 +158,7 @@ export default function Hub() {
         vexpand
         $={(self) => clickawayField(self, hideHub)}
       />
-      {/* 720: about 80 columns of the terminal's 11pt mono, with the card's padding */}
-      <box cssClasses={["sheet", "right"]} orientation={Gtk.Orientation.VERTICAL} widthRequest={720} hexpand={false} halign={Gtk.Align.END}>
-        <FunesPane />
+      <box cssClasses={["sheet", "right"]} orientation={Gtk.Orientation.VERTICAL} widthRequest={420} hexpand={false} halign={Gtk.Align.END}>
         <Panel title={"\u{f009a}  NOTIFICATIONS"} cssClasses={["card", "card-notices"]}><History /></Panel>
         <Panel title={"\u{f0493}  MACHINE"} cssClasses={["card", "card-machine"]} spacing={2}>
           {MACHINE_ACTIONS.map((a) => (
@@ -197,7 +184,8 @@ export default function Hub() {
             maxWidthChars={48}
           />
         </Panel>
-        {/* the quick five; the full set is the dashboard's */}
+        <box vexpand />
+        {/* the quick five, pinned to the bottom; the full set is the dashboard's */}
         <Panel title={"\u{f0493}  TOGGLES"} cssClasses={["card", "card-toggles"]}><Toggles perRow={5} only={["wifi", "bt", "dnd", "awake", "night"]} /></Panel>
       </box>
       </box>
