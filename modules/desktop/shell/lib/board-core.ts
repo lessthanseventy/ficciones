@@ -23,9 +23,13 @@ export type Card = { id: number; status: string; title: string; repo: string; cl
  * `gating`: a repo's gate is running (false from a babylon that does not say) */
 export type Board = { tickets: Card[]; auto: { on: boolean; cap: number; working: number; repo_caps?: Record<string, number> }; hold: boolean; gating: boolean; socket: string | null; needsYou: Item[]; orchestrator: { on: boolean; running: boolean } | null }
 
+/** the shape's major version this reader knows; a newer file is left unread, so the last good board stays */
+const VERSION = 1
+
 export function parse(text: string): Board | null {
   try {
     const b = JSON.parse(text)
+    if (b?.v > VERSION) return null
     return Array.isArray(b?.tickets) && typeof b?.auto?.on === "boolean"
       ? { tickets: b.tickets, auto: b.auto, hold: b.hold === true, gating: b.gating === true, socket: typeof b.socket === "string" ? b.socket : null, needsYou: items(b.needs_you), orchestrator: typeof b.orchestrator?.running === "boolean" ? { on: b.orchestrator.on !== false, running: b.orchestrator.running } : null }
       : null

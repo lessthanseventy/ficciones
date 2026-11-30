@@ -25,9 +25,13 @@ const STATES = Object.keys(ORDER)
 /** a turn this long that lands is worth a chime: you have likely looked away */
 const LONG_TURN_S = 120
 
+/** the record shape's major version this reader knows; a newer record is left out */
+const VERSION = 1
+
 export function parse(text: string): Session | null {
   try {
     const r = JSON.parse(text)
+    if (r?.v > VERSION) return null
     return typeof r?.id === "string" && STATES.includes(r.state) ? (r as Session) : null
   } catch { return null }
 }

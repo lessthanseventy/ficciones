@@ -1,6 +1,7 @@
 // node --test lib/sessions-core.test.mjs (mise shell:test): the pure half of lib/sessions.ts.
 import { test } from "node:test"
 import assert from "node:assert/strict"
+import { golden } from "./golden.mjs"
 import { parse, metered, alive, mine, nextUp, chimes, arenaTarget, inboxArgs, findArena, waiting } from "./sessions-core.ts"
 
 const yes = () => true
@@ -10,6 +11,15 @@ test("a record parses, and anything else is dropped", () => {
   assert.deepEqual(parse(JSON.stringify(s("menard", "working"))), s("menard", "working"))
   assert.equal(parse("{half"), null)
   assert.equal(parse(JSON.stringify({ id: "x", state: "asleep" })), null)
+})
+
+const real = golden("arena", "test/fixtures/session.golden.json")
+
+test("the session record arena really writes parses", { skip: !real }, () => {
+  const raw = JSON.parse(real)
+  const got = parse(real)
+  for (const k of ["id", "state", "since", "at", "cwd", "repo", "socket", "pane", "said", "doing"]) assert.equal(got[k], raw[k], k)
+  assert.equal(parse(JSON.stringify({ ...raw, v: 2 })), null)
 })
 
 test("every state arena's hook writes is kept", () => {
