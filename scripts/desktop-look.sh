@@ -68,6 +68,8 @@ session() {
 	export PATH="$run/bin:$PATH"
 
 	export XDG_STATE_HOME="$run/state" XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share" XDG_CACHE_HOME="$HOME/.cache"
+	# `babylon` falls back to the live node's port: point arena and the shell at a dead one unless a private one starts
+	export BABYLON_URL="http://127.0.0.1:9/"
 	babylon_up
 
 	# Hyprland: the repo's own config, autostart off, host.lua with no monitors
@@ -122,6 +124,7 @@ session() {
 		printf 'session_pid=%q\nsig=%q\nwl=%q\noutput=%q\nXDG_RUNTIME_DIR=%q\n' "$$" "$sig" "$wl" "$output" "$run"
 		printf 'DBUS_SESSION_BUS_ADDRESS=%q\nHOME=%q\nTMUX_TMPDIR=%q\n' "$DBUS_SESSION_BUS_ADDRESS" "$HOME" "$TMUX_TMPDIR"
 		printf 'export XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS HOME TMUX_TMPDIR\n'
+		printf 'export BABYLON_URL=%q\n' "$BABYLON_URL"
 		printf 'export WAYLAND_DISPLAY=%q HYPRLAND_INSTANCE_SIGNATURE=%q\n' "$wl" "$sig"
 	} >"$run/look.env"
 	echo "$run" >"$DESKTOP_LOOK_PTR"
@@ -140,15 +143,17 @@ a11y_up() {
 	gdbus call --session -d org.a11y.Bus -o /org/a11y/bus -m org.freedesktop.DBus.Properties.Set org.a11y.Status IsEnabled '<true>' >/dev/null
 }
 
-# by this node's own name, never the release's `stop`, which names a node and may name another
+# By the pid the release forked, read once from our own node's name: never `stop` or `rpc`, which
+# name a node and may name another.
 stop_node() {
-	local pat="beam.smp.*-sname $1( |\$)"
-	pkill -TERM -f -- "$pat" 2>/dev/null || true
+	local pid
+	pid="$(cat "$run/babylon.pid" 2>/dev/null)" || return 0
+	kill -TERM "$pid" 2>/dev/null || return 0
 	for _ in $(seq 60); do
-		pgrep -f -- "$pat" >/dev/null 2>&1 || return 0
+		kill -0 "$pid" 2>/dev/null || return 0
 		sleep 0.5
 	done
-	pkill -KILL -f -- "$pat" 2>/dev/null || true
+	kill -KILL "$pid" 2>/dev/null || true
 }
 
 # A babylon of its own: the live release, a scratch node name and cookie and port, a COPY of the
@@ -167,8 +172,14 @@ babylon_up() {
 		BABYLON_PORT="$port" BABYLON_URL="http://127.0.0.1:$port/" BABYLON_SERVE=1 BABYLON_PROJECTS="$run/projects" \
 		setsid "$live_rel" start >"$run/babylon.log" 2>&1 &
 	pids+=($!)
-	# the release forks the beam: stop it by its node name, ours alone
-	trap 'stop_node '"$node"';  for p in "${pids[@]}"; do kill -9 -- -"$p" 2>/dev/null || kill -9 "$p" 2>/dev/null || true; done; tmux -L look kill-server 2>/dev/null || true' EXIT
+	# the release forks the beam: its pid, found by our own node name, is what is stopped
+	for _ in $(seq 120); do
+		pgrep -f -- "beam.smp.*-sname $node( |\$)" | head -1 >"$run/babylon.pid"
+		[ -s "$run/babylon.pid" ] && break
+		sleep 0.25
+	done
+	export BABYLON_URL="http://127.0.0.1:$port/" BABYLON_PORT="$port"
+	trap 'stop_node; for p in "${pids[@]}"; do kill -9 -- -"$p" 2>/dev/null || kill -9 "$p" 2>/dev/null || true; done; tmux -L look kill-server 2>/dev/null || true' EXIT
 	for _ in $(seq 120); do
 		[ -f "$run/babylon/board.json" ] && return 0
 		sleep 0.5
@@ -188,7 +199,7 @@ up() {
 	rm -f "$ptr"
 	local log pid
 	log="$(mktemp /tmp/desktop-look-up.XXXXXX)"
-	DESKTOP_LOOK_HOST="${XDG_RUNTIME_DIR:?}/${WAYLAND_DISPLAY:?}" DESKTOP_LOOK_HOME="$HOME" DESKTOP_LOOK_PTR="$ptr" setsid "$here/scripts/headless-desktop.sh" bash "$here/scripts/desktop-look.sh" __session >"$log" 2>&1 &
+	env -u CLAUDECODE -u AGENT_WORK DESKTOP_LOOK_HOST="${XDG_RUNTIME_DIR:?}/${WAYLAND_DISPLAY:?}" DESKTOP_LOOK_HOME="$HOME" DESKTOP_LOOK_PTR="$ptr" setsid "$here/scripts/headless-desktop.sh" bash "$here/scripts/desktop-look.sh" __session >"$log" 2>&1 &
 	pid=$!
 	for _ in $(seq 360); do
 		if [ -f "$ptr" ]; then

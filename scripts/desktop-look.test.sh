@@ -35,18 +35,28 @@ $S up >/dev/null || {
 	exit 1
 }
 
+# the tray always labels itself "funes"; the panel's own title is FUNES, and only the tree is read
+panel_in_tree() { $S tree | grep -q FUNES; }
+panel_in_tree && fail "the companion is in the tree before it was opened"
 $S keys super+m
 $S wait-for layer:funes --timeout 15 || fail "the companion layer never appeared after Super+M"
-$S wait-for text:FUNES --timeout 15 || fail "the companion is not in the accessibility tree"
+seen=""
+for _ in $(seq 50); do
+	panel_in_tree && seen=1 && break
+	sleep 0.2
+done
+[ -n "$seen" ] || fail "the companion panel is not in the accessibility tree"
 $S shot "$out/funes.png" >/dev/null
 jq -e '[.layers[].namespace] | any(test("funes"))' "$out/funes.json" >/dev/null || fail "the picture's window list has no funes layer"
-# shellcheck disable=SC2016
-$S tree | jq -e '[.. | strings] | any(test("funes"; "i"))' >/dev/null || fail "the tree has no funes"
 $S keys super+m
 $S wait-for text:never-there --timeout 1 2>/dev/null && fail "wait-for found text that is not there"
 
 # a spinner of our own, in a terminal window of the private desktop
 run="$(cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/desktop-look.ptr")"
+node_pid="$(cat "$run/babylon.pid")"
+grep -q "^export BABYLON_URL=http://127.0.0.1:4050" "$run/look.env" && fail "arena and the shell are pointed at the live babylon port"
+grep -q "^export BABYLON_URL=" "$run/look.env" || fail "no private babylon address for arena and the shell"
+tr "\0" "\n" <"/proc/$(pgrep -f "[a]stal-shell" | head -1)/environ" 2>/dev/null | grep -q "^BABYLON_URL=http://127.0.0.1:4050" && fail "the shell runs with the live babylon address"
 # shellcheck disable=SC2016  # the loop is the terminal's own shell
 spin='while :; do for c in "|" "/" "-" "\\"; do printf "\r\n   %s   \n" "$c"; sleep 0.05; done; done'
 (
@@ -62,7 +72,7 @@ distinct="$(sed -n 's/^distinct: //p' "$out/frames.txt")"
 
 $S down >/dev/null
 [ "$node_before" = "$(live_node)" ] || fail "the live babylon node changed"
-[ -z "$(pgrep -f "beam.smp.*-sname look" || true)" ] || fail "the private babylon node outlived the desktop"
+! kill -0 "$node_pid" 2>/dev/null || fail "the private babylon node outlived the desktop"
 [ "$a11y_before" = "$(live_a11y)" ] || fail "the live accessibility socket changed"
 [ "$bad" = 0 ] && echo "ok  funes opens by Super+M and is found in the picture and the tree; the spinner moves; the live babylon and bus are untouched"
 exit "$bad"
