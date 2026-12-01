@@ -7,7 +7,8 @@
 #
 #   up | down | status
 #   shot OUT.png [--window REGEX]      PNG of the screen or one window/layer; OUT.json lists windows and layers
-#   keys KEY…                          real key events: super+m ctrl+shift+a Return, text:hello
+#   keys KEY… [--then-wait STR [--timeout S]]   real key events: super+m ctrl+shift+a Return, text:hello;
+#                                      --then-wait returns once STR is on screen, so the next call's keys are not lost to a menu still opening
 #   click X Y [right]                  pointer move + click, output coordinates
 #   wait-for window:RE|layer:RE|text:STR|role:ROLE [--timeout S]
 #   frames OUT.png [--every 100ms] [--for 2s] [--window REGEX]   strip of N frames in OUT.png, OUT.gif beside it
@@ -272,7 +273,16 @@ keys_bin() {
 }
 
 keys() {
-	"$(keys_bin)" "$@"
+	local args=() then="" to=()
+	while [ $# -gt 0 ]; do
+		case "$1" in
+		--then-wait) then="${2:?--then-wait STR}"; shift 2 ;;
+		--timeout) to=(--timeout "${2:?--timeout S}"); shift 2 ;;
+		*) args+=("$1"); shift ;;
+		esac
+	done
+	"$(keys_bin)" "${args[@]}" || return
+	[ -z "$then" ] || wait_for "text:$then" "${to[@]}"
 }
 
 click() {

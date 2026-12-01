@@ -89,6 +89,7 @@ int main(int argc, char **argv) {
 	kb = zwp_virtual_keyboard_manager_v1_create_virtual_keyboard(mgr, seat);
 	zwp_virtual_keyboard_v1_keymap(kb, WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1, fd, len);
 	wl_display_roundtrip(dpy);
+	usleep(250000);
 	for (int i = 1; i < argc; i++) {
 		char *arg = argv[i];
 		if (!strncmp(arg, "text:", 5)) {
@@ -120,6 +121,7 @@ int main(int argc, char **argv) {
 		if (rc) return rc;
 		usleep(120000);
 	}
+	usleep(150000);
 	zwp_virtual_keyboard_v1_destroy(kb);
 	wl_display_roundtrip(dpy);
 	return 0;

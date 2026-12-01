@@ -53,6 +53,22 @@ $S wait-for text:never-there --timeout 1 2>/dev/null && fail "wait-for found tex
 
 # a spinner of our own, in a terminal window of the private desktop
 run="$(cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/desktop-look.ptr")"
+
+# keys sent in separate calls while arena opens its menu all land, and wait-for sees arena's screen in kitty
+$S wait-for text:'⌃space menu' --timeout 30 || fail "wait-for text did not see arena's screen in kitty"
+$S keys Escape
+$S keys ctrl+space --then-wait 'Its card' --timeout 10 || fail "the menu did not open on ctrl+space"
+$S keys text:w --then-wait 'Search history' --timeout 10 || fail "the window group did not open after w"
+$S keys text:t
+closed=""
+for _ in $(seq 50); do
+	kitty @ --to "unix:$run/kitty.sock" get-text 2>/dev/null | grep -qF 'Search history' || {
+		closed=1
+		break
+	}
+	sleep 0.2
+done
+[ -n "$closed" ] || fail "the key after the group opened was lost: the menu is still open"
 node_pid="$(cat "$run/babylon.pid")"
 grep -q "^export BABYLON_URL=http://127.0.0.1:4050" "$run/look.env" && fail "arena and the shell are pointed at the live babylon port"
 grep -q "^export BABYLON_URL=" "$run/look.env" || fail "no private babylon address for arena and the shell"
