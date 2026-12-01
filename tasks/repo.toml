@@ -86,6 +86,14 @@ run = "modules/desktop/scripts/gpu-hang-watch.test.sh"
 description = "the Claude statusline box fits the pane: unchanged at a full width, wrapped between whole segments and bordered at a narrow one; the bar outside arena says each git state within 80 columns; and its pictures in kitty are the size of their cells"
 run = ["modules/desktop/scripts/statusline-box.test.sh", "modules/desktop/scripts/statusline-bar.test.sh", "modules/desktop/scripts/statusline-kitty.test.sh"]
 
+["check:tmux-done"]
+description = "tmux-done removes a probe server's socket live or dead; tmux-sweep removes only dead sockets"
+run = "modules/agents/tmux-done.test.sh"
+
+["tmux:sweep"]
+description = "remove the dead sockets in the tmux socket dir (no server answers on them); deletes files, so the human runs it"
+run = "modules/agents/tmux-sweep.sh"
+
 ["check:sandbox-sweep"]
 description = "the sweep removes the placeholders a killed Claude sandbox leaves, and nothing live, tracked or real"
 run = "modules/agents/sandbox-sweep.test.sh"
@@ -125,7 +133,7 @@ run = "command -v ags >/dev/null || { echo 'SKIPPED check:shell — no ags on PA
 
 ["check"]
 description = "Everything green: the names gate, the cap hook, the session hook and command, the mods' tests, the desktop shell's gate, the manual's drift check, and the flake"
-depends = ["check:names", "check:secrets", "check:stack", "check:stack-script", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:stock-settings", "check:funes-settings", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:switch-reload", "check:restart-pending", "check:sandbox-sweep", "check:session-sweep", "check:hypr-dpms", "check:hypr-nested", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shader-host", "check:shell", "manual:check", "flake:check"]
+depends = ["check:names", "check:secrets", "check:stack", "check:stack-script", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:stock-settings", "check:funes-settings", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:switch-reload", "check:restart-pending", "check:sandbox-sweep", "check:tmux-done", "check:session-sweep", "check:hypr-dpms", "check:hypr-nested", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shader-host", "check:shell", "manual:check", "flake:check"]
 
 ["stack:clone"]
 description = "clone arena, babylon and menard beside this checkout (BABYLON_PROJECTS, default ~/projects; remotes from STACK_REMOTE) and run each one's install; one already there is left alone"

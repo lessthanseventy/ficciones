@@ -113,8 +113,9 @@ merging main in. Rewriting history that is already pushed or shared is the human
   with `emulate -R zsh`. Never keep a command in a variable; use a function.
 - **A tmux server of your own is `-L`.** Start one for a probe or a test with
   `tmux -L <name> -f /dev/null …` (or `-S <socket>`), carry the same `-L` on every later call, and
-  end it with `tmux -L <name> kill-server`. `TMUX_TMPDIR` does not make one private inside a pane:
-  `$TMUX` is set there and names the socket first, so the call lands on the server everyone is
+  end it with `tmux-done <name>`: it kills the server and removes its socket file, which a bare
+  `kill-server` leaves behind once the server has died. `TMUX_TMPDIR` does not make one private
+  inside a pane: `$TMUX` is set there and names the socket first, so the call lands on the server everyone is
   in. Never type `kill-server` without `-L`/`-S`.
 - **A GUI test never reaches the human's screen.** Run it headless: Xvfb, a headless compositor
   (`mise run desktop:headless`), or a hidden special workspace. It opens no window on the screen

@@ -80,6 +80,8 @@ in
     (pkgs.writeShellScriptBin "agent-work" (builtins.readFile ./agent-work.sh))
     # heavy runs (agent-work --slot, menard run) wait here for one of the machine's few job slots
     (pkgs.writeShellScriptBin "job-slot" (builtins.readFile ./job-slot.sh))
+    # ends a probe tmux server and removes its socket file (the house rule, how-to-work.md)
+    (pkgs.writeShellScriptBin "tmux-done" (builtins.readFile ./tmux-done.sh))
 
     # `asterion` — the house window, the built app; `asterion dev` runs it from source,
     # `asterion widget` the small always-on-top one, `asterion demo` the made-up one with no server.
