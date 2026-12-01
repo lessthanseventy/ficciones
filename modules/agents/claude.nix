@@ -32,7 +32,16 @@ let
     }
   );
   allowRules = import ./claude-allow.nix;
-  sessionEnv = import ./claude-env.nix;
+  # The worktrunk plugin's hooks run `wt` through WORKTRUNK_BIN. Arena's marks and the session
+  # record are the one tracker of a Claude's state, so its prompt/notification/Stop markers go
+  # nowhere; its worktree create and remove hooks still reach wt.
+  wtNoMarkers = pkgs.writeShellScript "wt-no-markers" ''
+    case " $* " in *" config state marker "*) exit 0 ;; esac
+    exec ${pkgs.worktrunk}/bin/wt "$@"
+  '';
+  sessionEnv = import ./claude-env.nix // {
+    WORKTRUNK_BIN = "${wtNoMarkers}";
+  };
 in
 {
   home.packages = [
