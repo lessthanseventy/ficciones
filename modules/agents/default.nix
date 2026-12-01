@@ -260,4 +260,32 @@ in
     };
     Install.WantedBy = [ "timers.target" ];
   };
+
+  systemd.user.services.session-sweep = {
+    Unit.Description = "remove the files of Claude sessions long gone from the runtime directory";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.writeShellScript "session-sweep" (
+        "PATH=${
+          lib.makeBinPath [
+            pkgs.findutils
+            pkgs.coreutils
+            pkgs.gnused
+            pkgs.jq
+            pkgs.tmux
+            pkgs.util-linux
+          ]
+        }\n"
+        + builtins.readFile ./session-sweep.sh
+      )}";
+    };
+  };
+  systemd.user.timers.session-sweep = {
+    Unit.Description = "sweep the files of dead Claude sessions every hour";
+    Timer = {
+      OnBootSec = "5min";
+      OnUnitActiveSec = "1h";
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
 }
