@@ -57,12 +57,13 @@ run="$(cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/desktop-look.ptr")"
 # keys sent in separate calls while arena opens its menu all land, and wait-for sees arena's screen in kitty
 $S wait-for text:'⌃space menu' --timeout 30 || fail "wait-for text did not see arena's screen in kitty"
 $S keys Escape
-$S keys ctrl+space --then-wait 'Its card' --timeout 10 || fail "the menu did not open on ctrl+space"
+$S keys ctrl+space --then-wait 'Go to anything' --timeout 10 || fail "the menu did not open on ctrl+space"
 $S keys text:w --then-wait 'Search history' --timeout 10 || fail "the window group did not open after w"
 $S keys text:t
 closed=""
 for _ in $(seq 50); do
-	kitty @ --to "unix:$run/kitty.sock" get-text 2>/dev/null | grep -qF 'Search history' || {
+	screen="$(kitty @ --to "unix:$run/kitty.sock" get-text 2>/dev/null)" && [ -n "$screen" ] &&
+		! grep -qF 'Search history' <<<"$screen" && {
 		closed=1
 		break
 	}
