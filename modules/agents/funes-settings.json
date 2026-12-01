@@ -85,6 +85,8 @@
       "mcp__plugin_babylon_babylon__orchestrator",
       "mcp__plugin_babylon_babylon__retro",
       "mcp__plugin_babylon_babylon__gates",
+      "mcp__plugin_babylon_babylon__gate_run",
+      "mcp__plugin_babylon_babylon__gate_result",
       "mcp__plugin_babylon_babylon__audit"
     ]
   }
