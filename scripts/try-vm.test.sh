@@ -43,6 +43,47 @@ echo "try:test: the bar is up, $(($(date +%s) - started))s from up"
 errors="$("$vm" ssh 'HYPRLAND_INSTANCE_SIGNATURE=$(ls "$XDG_RUNTIME_DIR/hypr" | head -1) ~/.nix-profile/bin/hyprctl configerrors')"
 [ -z "$(printf %s "$errors" | tr -d '[:space:]')" ] || red "Hyprland's config has errors: $errors"
 
+# What every guest command starts with: hyprctl pointing at the running Hyprland.
+# shellcheck disable=SC2016 # expanded in the guest
+prelude='export HYPRLAND_INSTANCE_SIGNATURE=$(ls "$XDG_RUNTIME_DIR/hypr" | head -1); hyprctl() { ~/.nix-profile/bin/hyprctl "$@"; };'
+# in_guest CMD: run CMD in the guest after the prelude
+in_guest() { "$vm" ssh "$prelude $1"; }
+# wait_for WHAT CMD: CMD succeeds in the guest within the timeout
+wait_for() {
+	for _ in $(seq "$((timeout / 3))"); do
+		in_guest "$2" >/dev/null 2>&1 && return 0
+		sleep 3
+	done
+	red "$1 did not happen within ${timeout}s"
+}
+
+failed="$(
+	"$vm" ssh systemctl --user --failed --no-legend
+	"$vm" ssh systemctl --failed --no-legend
+)"
+[ -z "$(printf %s "$failed" | tr -d '[:space:]')" ] || red "failed units: $failed"
+
+[ "$(in_guest "hyprctl dispatch 'hl.dsp.exec_cmd(\"ghostty\")'")" = ok ] || red "the ghostty dispatch was refused"
+wait_for "a ghostty window" 'hyprctl clients -j | grep -q com.mitchellh.ghostty'
+
+"$vm" ssh sudo loginctl lock-sessions
+# hyprlock is a session lock, not a layer; logind's unlock does not end it, its SIGUSR1 does
+wait_for "the lock" 'pgrep -x hyprlock'
+"$vm" ssh pkill -USR1 -x hyprlock
+wait_for "the unlock" '! pgrep -x hyprlock'
+
+# shellcheck disable=SC2016 # expanded in the guest
+wait_for "a default sink" 'wpctl status | grep -q "\*.*[0-9]\."'
+wait_for "a connected network" 'nmcli -t general | grep -q "^connected"'
+
+plugins="$(in_guest 'hyprctl plugin list')"
+for p in hyprexpo HyprWindowShade; do
+	printf %s "$plugins" | grep -q "$p" || red "plugin $p is not loaded: $plugins"
+done
+
+"$vm" ssh 'test -d /run/current-system/sw/share/themes/catppuccin-mocha-yellow-standard+default' ||
+	red "the GTK theme directory is missing"
+
 # give the bar a moment to paint its first frame before the picture
 sleep 3
 # shellcheck disable=SC2016 # expanded in the guest

@@ -36,43 +36,104 @@
       "input"
     ];
   };
-  programs.zsh.enable = true;
-  security.sudo.wheelNeedsPassword = false;
+  programs = {
+    zsh.enable = true;
+    # Arch has dconf from pacman; the home's dconfSettings step fails the activation without it
+    dconf.enable = true;
+    # the document portal mounts through a setuid fusermount3, which Arch's fuse3 provides
+    fuse.enable = true;
+  };
+  security = {
+    sudo.wheelNeedsPassword = false;
+    polkit.enable = true;
+    # hyprlock's PAM service: the password andrew unlocks it
+    pam.services.hyprlock = { };
+  };
 
   hardware.graphics.enable = true;
-  security.polkit.enable = true;
-  # Arch has it from pacman; the home's dconfSettings step fails the activation without it
-  programs.dconf.enable = true;
+
   # home-manager's activation installs the profile with nix
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
   ];
 
-  # What ly does on Arch: log andrew in and run the session script.
-  services.greetd = {
-    enable = true;
-    settings.default_session = {
-      user = "andrew";
-      command = "${pkgs.bash}/bin/bash /home/andrew/.config/hypr/scripts/launch_hyprland.sh";
-    };
-  };
   # the script is the home's, so the profile has to be activated first
   systemd.services.greetd = {
     wants = [ "home-manager-andrew.service" ];
     after = [ "home-manager-andrew.service" ];
   };
 
-  # The public half of a key try-vm.sh makes fresh at `up` arrives in qemu-vm.nix's `shared`
-  # directory, which try-vm.sh points at its state through $SHARED_DIR when the guest starts.
-  services.openssh = {
-    enable = true;
-    settings = {
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      # the shared directory keeps the host's ownership, which sshd's checks would refuse
-      StrictModes = false;
+  # What pacman provides on the laptop that the desktop leans on.
+  environment.pathsToLink = [
+    "/share/themes"
+    "/share/icons"
+  ];
+  environment.systemPackages = [
+    pkgs.ghostty
+    pkgs.hyprlock
+    pkgs.wireplumber
+    # nixpkgs names the theme without the AUR build's "+default" that theme/default.nix asks for
+    (pkgs.runCommand "catppuccin-gtk-aur-name" { } ''
+      mkdir -p $out/share/themes
+      ln -s ${
+        pkgs.catppuccin-gtk.override {
+          variant = "mocha";
+          accents = [ "yellow" ];
+        }
+      }/share/themes/catppuccin-mocha-yellow-standard "$out/share/themes/catppuccin-mocha-yellow-standard+default"
+    '')
+    pkgs.papirus-icon-theme
+  ];
+  networking.networkmanager.enable = true;
+
+  services = {
+    # What ly does on Arch: log andrew in and run the session script. initial_session makes a
+    # `user` class session, which logind lets lock; default_session's is a greeter's, which it does not,
+    # so a Hyprland restarted by greetd in the guest cannot be locked.
+    greetd = {
+      enable = true;
+      settings = rec {
+        initial_session = {
+          user = "andrew";
+          command = "${pkgs.bash}/bin/bash /home/andrew/.config/hypr/scripts/launch_hyprland.sh";
+        };
+        default_session = initial_session;
+      };
     };
-    authorizedKeysFiles = [ "/tmp/shared/authorized_keys" ];
+    pipewire = {
+      enable = true;
+      alsa.enable = true;
+      pulse.enable = true;
+      wireplumber.enable = true;
+      # QEMU has no audio device: a null sink gives wpctl a default
+      extraConfig.pipewire."50-null-sink"."context.objects" = [
+        {
+          factory = "adapter";
+          args = {
+            "factory.name" = "support.null-audio-sink";
+            "node.name" = "null-sink";
+            "node.description" = "Null Output";
+            "media.class" = "Audio/Sink";
+            "audio.position" = "FL,FR";
+          };
+        }
+      ];
+    };
+    upower.enable = true;
+    power-profiles-daemon.enable = true;
+    gnome.gnome-keyring.enable = true;
+    # The public half of a key try-vm.sh makes fresh at `up` arrives in qemu-vm.nix's `shared`
+    # directory, which try-vm.sh points at its state through $SHARED_DIR when the guest starts.
+    openssh = {
+      enable = true;
+      settings = {
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
+        # the shared directory keeps the host's ownership, which sshd's checks would refuse
+        StrictModes = false;
+      };
+      authorizedKeysFiles = [ "/tmp/shared/authorized_keys" ];
+    };
   };
 }
