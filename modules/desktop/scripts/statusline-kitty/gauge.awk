@@ -1,8 +1,9 @@
 # A sparkline as a drawing of art.txt's kind on stdout, W by H letters: `line` the level, `fill`
 # what is under it, `track` the floor, `pace` the dots. mode=cols reads one percentage a line,
 # the newest in the last column; mode=time reads "epoch percentage" lines of a window that began
-# at `start` and is `len` seconds long, draws up to the moment `at` and dots the line an even
-# spend would follow.
+# at `start` and is `len` seconds long, after a first line that is not one, draws up to the
+# moment `at` and dots the line an even spend would follow.
+$1 == "reset" { next }
 { n++; X[n] = (mode == "time") ? ($1 - start) / len : 0; P[n] = (mode == "time") ? $2 : $1 }
 END {
 	now = (mode == "time") ? (at - start) / len : 1
@@ -10,7 +11,8 @@ END {
 		v[c] = -1
 		if (mode == "time") {
 			xf = (c + 0.5) / W
-			if (xf > now) continue
+			# the column the moment is in holds the last reading
+			if (c / W > now) continue
 			x0 = 0; p0 = 0; v[c] = (n ? P[n] : 0)
 			for (i = 1; i <= n; i++) {
 				if (X[i] >= xf) { v[c] = (X[i] > x0) ? p0 + (P[i] - p0) * (xf - x0) / (X[i] - x0) : P[i]; break }

@@ -250,11 +250,11 @@ ddddddd
 bbbbbbb
 
 == web
-ttttt
-t.t.t
-tt.t.
-t.t..
-tt...
+qqqqq
+q.q.q
+qq.q.
+q.q..
+qq...
 
 == bowl
 .nnnnn.

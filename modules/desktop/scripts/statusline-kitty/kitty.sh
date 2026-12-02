@@ -115,7 +115,7 @@ text() {
 # kitty_gauge LABEL PCT LABEL-HEX LEVEL-HEX [TIME-LEFT]: the next chart on the wall, its name
 # before it and its reading after
 kitty_gauge() {
-	local name=${1,,} p=$2 log k w mode=cols start=0 len f i=$K_N fills=ABCD
+	local name=${1,,} p=$2 log k w mode=cols start=0 len f was i=$K_N fills=ABCD
 	len=${K_LEN[$name]:-}
 	if [ "$name" = ctx ]; then
 		log=$K_STATE/ctx.log
@@ -128,9 +128,17 @@ kitty_gauge() {
 	w=$((BARW * K_CW / k))
 	if [ -n "$len" ] && [ -n "${K_RESET[$name]:-}" ]; then
 		mode=time start=$((${K_RESET[$name]} - len))
-		# a line from before this window is the last window's
-		[ -r "$log" ] && read -r f _ <"$log" && [ "${f:-0}" -lt "$start" ] && : >"$log"
-		[ "$(tail -n1 "$log" 2>/dev/null | cut -d' ' -f2)" = "$p" ] || printf '%s %s\n' "$EPOCHSECONDS" "$p" >>"$log"
+		# The log is one window's, its first line when that ends. Every session writes it, and one
+		# left idle still holds an old reading: what is spent in a window only grows, so a reading
+		# under the last, or of a window before, is such a one and is not kept. The hour is for a
+		# window's end told a second apart.
+		f=0
+		[ -r "$log" ] && read -r was f <"$log" && [ "$was" = reset ] || f=0
+		if [ "${K_RESET[$name]}" -gt $((f + 3600)) ]; then
+			printf 'reset %s\n%s %s\n' "${K_RESET[$name]}" "$EPOCHSECONDS" "$p" >"$log"
+		elif [ "${K_RESET[$name]}" -ge $((f - 3600)) ] && [ "$p" -gt "$(tail -n1 "$log" | cut -d' ' -f2)" ]; then
+			printf '%s %s\n' "$EPOCHSECONDS" "$p" >>"$log"
+		fi
 	else
 		[ "$(tail -n1 "$log" 2>/dev/null)" = "$p" ] || printf '%s\n' "$p" >>"$log"
 		f=$(tail -n "$w" "$log") && printf '%s\n' "$f" >"$log"

@@ -63,10 +63,19 @@ check "its name is before it and its reading after, in the picture's letters" \
 	"$(cut -d' ' -f1 "$K_STATE/gauges.at" | tr '\n' ' ')" "ch.C ch.T ch.X gauge.0 ch.4 ch.0 ch.% "
 K_RESET[5h]=$((EPOCHSECONDS + 9000))
 kitty_gauge 5H 50 "$VIOLET" "$AMBER" 2h30m
-check "a window's chart keeps what was spent when" "$(cut -d' ' -f2 "$XDG_STATE_HOME/ficciones/usage/5h.log")" 50
-echo "$((EPOCHSECONDS - 20000)) 90" >"$XDG_STATE_HOME/ficciones/usage/5h.log"
+spent5h() { tail -n +2 "$XDG_STATE_HOME/ficciones/usage/5h.log" | cut -d' ' -f2 | tr '\n' ' '; }
+check "a window's chart keeps what was spent when" "$(spent5h)" "50 "
+kitty_gauge 5H 12 "$VIOLET" "$GREEN"
+kitty_gauge 5H 53 "$VIOLET" "$AMBER"
+check "an idle session's older reading is not kept: what is spent only grows" "$(spent5h)" "50 53 "
+K_RESET[5h]=$((EPOCHSECONDS - 9000))
+kitty_gauge 5H 70 "$VIOLET" "$AMBER"
+check "nor is a reading of the window before" "$(spent5h)" "50 53 "
+K_RESET[5h]=$((EPOCHSECONDS + 9000 + 18000))
 kitty_gauge 5H 4 "$VIOLET" "$GREEN"
-check "and forgets the window before" "$(cut -d' ' -f2 "$XDG_STATE_HOME/ficciones/usage/5h.log")" 4
+check "a new window forgets the one before" "$(spent5h)" "4 "
+check "the column the moment is in holds the last reading" \
+	"$(printf 'reset 2000\n1100 50\n' | awk -v W=10 -v H=10 -v mode=time -v start=1000 -v len=1000 -v at=1120 -v fill=F -v line=L -v track=t -v pace=p -f "$here/statusline-kitty/gauge.awk" | sed -n 6p)" ".L..p....."
 check "no chart is in the red" "$K_REDX" ""
 kitty_gauge WK 91 "$PINK" "$AMBER"
 check "one at 80% or over is" "$([ -n "$K_REDX" ] && echo red)" red
