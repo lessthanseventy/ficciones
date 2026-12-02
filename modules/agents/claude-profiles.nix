@@ -43,7 +43,8 @@ in
     for name in ${lib.escapeShellArgs (builtins.attrNames profiles)}; do
       d="$HOME/.claude-profiles/$name"
       run mkdir -p "$d"
-      [ -e "$d/plugins" ] || run ln -s "$HOME/.claude/plugins" "$d/plugins"
+      # -L too: a link whose target is not there yet still exists, and ln would fail the switch
+      [ -e "$d/plugins" ] || [ -L "$d/plugins" ] || run ln -s "$HOME/.claude/plugins" "$d/plugins"
       cfg="$d/settings.json"
       [ -f "$cfg" ] || run sh -c 'echo "{}" > "$1"' _ "$cfg"
       machine="$HOME/.claude/settings.json"
