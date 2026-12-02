@@ -18,8 +18,9 @@ K_ID=201
 declare -A K_LEN=([5h]=18000 [wk]=604800 [fab]=604800)
 # when each window ends, in epoch seconds: the bar fills it in
 declare -A K_RESET=()
-# what the bar knows that she answers to: the commit and the state of the checkout, the lines changed
-K_OID='' K_GIT='' K_LINES=0
+# what the bar knows that she answers to: the commit and the state of the checkout, the lines
+# changed, the commits not yet pushed
+K_OID='' K_GIT='' K_LINES=0 K_AHEAD=0
 # what the room always has, where it is at least MIN art pixels wide: THING PERCENT-ACROSS MIN
 # and whether it stands on the floor, lies in it, hangs on the wall or from the ceiling
 K_HOME=(rug 46 160 in bed 24 40 floor bowl 57 70 floor window 46 100 wall hole 100 100 floor
@@ -94,7 +95,7 @@ kitty_start() {
 
 # kitty_blank: nothing queued, no chart on the wall
 kitty_blank() {
-	K_N=0 K_GX=1 K_PAL='' K_REDX=''
+	K_N=0 K_GX=1 K_PAL='' K_REDX='' K_SPENT=0
 	: >"$K_STATE/queue" && : >"$K_STATE/gauges.art" && : >"$K_STATE/gauges.at"
 }
 
@@ -144,6 +145,8 @@ kitty_gauge() {
 	text "$1" "$K_GX" 1 $((i + 1))
 	# the first chart in the red is the one she glares at
 	[ "$p" -ge 80 ] && [ -z "$K_REDX" ] && K_REDX=$((K_X + 1))
+	# the most spent of the limits is what emboldens the mouse
+	[ "$name" != ctx ] && [ "$p" -gt "$K_SPENT" ] && K_SPENT=$p
 	# its track is the floor
 	printf 'gauge.%d %d -1 -\n' "$i" $((K_X + 1)) >>"$K_STATE/gauges.at"
 	text "$(printf '%3d%%' "$p")" $((K_X + w + 3)) 1 $((i + 5))
@@ -157,8 +160,8 @@ kitty_gauge() {
 # different: all of it where what Nina does would, else only what she walks in front of.
 # shellcheck disable=SC2034  # ROOM1 and ROOM2 are the bar's to read
 kitty_scene() {
-	local from=$1 ctx=${2:-0} rc k aw ah ax rs rw fat things mood=walk sky=day hour month slot key i name x up pal
-	local react='' start='' pw ph bunting=PV R=0
+	local from=$1 ctx=${2:-0} rc k aw ah ax rs rw fat things mood=walk sky=day hour slot key i name x up pal
+	local react='' start='' pw ph bunting=PV R=0 code weather=clear dull=''
 	local -a hangs=(hang.star hang.heart hang.gem flag)
 	local -a was is
 	local -A SW SH AT
@@ -179,10 +182,18 @@ kitty_scene() {
 	things=$((ctx / 10))
 	[ "$things" -gt 9 ] && things=9
 	printf -v hour '%(%-H)T' -1
-	printf -v month '%(%-m)T' -1
+
 	{ [ "$hour" -lt 7 ] || [ "$hour" -ge 19 ]; } && sky=night
 	{ [ "$hour" -lt 6 ] || [ "$hour" -ge 23 ]; } && [ "$mood" = walk ] && mood=asleep
 	slot=${K_SEED:-$((EPOCHSECONDS / 900))}
+	# the weather out of the window is the desktop shell's last reading, a WMO code, while it is fresh
+	code=$(jq -r 'select(now - (.at // 0) / 1000 < 10800) | .code // empty' "${XDG_CACHE_HOME:-$HOME/.cache}/astal-shell/weather.json" 2>/dev/null)
+	case ${code:-0} in
+	2 | 3 | 4[0-9]) weather=cloud ;;
+	7[0-9] | 85 | 86) weather=snow ;;
+	5[0-9] | 6[0-9] | 8[0-9] | 9[0-9]) weather=rain ;;
+	esac
+	[ "$weather" = clear ] && weather=clear.$sky || dull=1
 	while read -r name x up; do SW[$name]=$x SH[$name]=$up; done < <(awk '
 		$1 == "==" { n = $2; next } n != "" && NF { w[n] = length($0); h[n]++ } END { for (n in w) print n, w[n], h[n] }' "$KDIR/art.txt")
 
@@ -207,15 +218,16 @@ kitty_scene() {
 		fi
 		rnd 34
 	done
+	# a paw print for every commit not yet pushed: a push wipes the floor
+	for ((i = 0; i < K_AHEAD && i < 30 && i < rw / 9 - 1; i++)); do
+		printf 'paw %d %d q\n' $((rs + 6 + i * 9)) $((i % 2)) >>"$K_STATE/places"
+	done
 	for ((i = 0; i < ${#K_HOME[@]}; i += 4)); do
 		name=${K_HOME[i]} up=0
 		[ "$rw" -ge "${K_HOME[i + 2]}" ] || continue
 		case $name in
 		lamp) name=lamp.$sky ;;
-		window)
-			name=window.$sky
-			[ "$sky" = day ] && { [ "$month" = 12 ] || [ "$month" -le 2 ]; } && name=window.snow
-			;;
+		window) name=window.$weather ;;
 		esac
 		case ${K_HOME[i + 3]} in
 		in) up=-1 ;;
@@ -230,6 +242,16 @@ kitty_scene() {
 		printf 'dot %d %d x\n' $((AT[clock] + K_HAND_X[i])) $((up + 6 - K_HAND_Y[i])) \
 			$((AT[clock] + (3 + K_HAND_X[i] + (K_HAND_X[i] > 3)) / 2)) $((up + 6 - (3 + K_HAND_Y[i] + (K_HAND_Y[i] > 3)) / 2)) >>"$K_STATE/places"
 	fi
+	# the mouse: at its hole from half a limit spent, out of it from 70%, at her bowl from 85%
+	if [ -n "${AT[hole]:-}" ] && [ "$K_SPENT" -ge 50 ]; then
+		if [ "$K_SPENT" -ge 85 ] && [ -n "${AT[bowl]:-}" ]; then
+			printf 'mouse %d 0 -\n' $((AT[bowl] + SW[bowl] + 1)) >>"$K_STATE/places"
+		elif [ "$K_SPENT" -ge 70 ]; then
+			printf 'mouse %d 0 -\n' $((AT[hole] - 14)) >>"$K_STATE/places"
+		else
+			printf 'mouse %d 0 -\nhole %d 0 -\n' $((AT[hole] - 2)) "${AT[hole]}" >>"$K_STATE/places"
+		fi
+	fi
 	if [ -n "${AT[calendar]:-}" ]; then
 		printf -v name '%(%d)T' -1
 		K_OUT=places text "$name" $((AT[calendar] + 2)) $((ah - 6 - SH[calendar] + 1)) x
@@ -241,7 +263,15 @@ kitty_scene() {
 	pal+=" z=$(rgba "$CYAN") b=$(rgba "${PALETTE_DIM:-BB9D53}") d=$(rgba "${PALETTE_AMBERDIM:-7A5500}") p=$(rgba "$PINK")"
 	pal+=" c=$(rgba "$CYAN") g=$(rgba "$GREEN") v=$(rgba "$VIOLET") t=$(rgba "${PALETTE_GREY:-C7C7C7}")"
 	pal+=" W=$(rgba "$K_WALL") f=$(rgba "$PINK") q=$(rgba "$(mix "$PINK" "$K_WALL" 35)")"
-	pal+=" s=$(rgba "$(mix "$CYAN" FFFFFF 55)") k=$(rgba "$(mix "$CYAN" 000000 28)")"
+	pal+=" a=$(rgba "$(mix "$CYAN" FFFFFF 55)")"
+	# the sky: a night's, a dull day's, a clear day's
+	if [ "$sky" = night ]; then
+		pal+=" s=$(rgba "$(mix "$CYAN" 000000 28)")"
+	elif [ -n "$dull" ]; then
+		pal+=" s=$(rgba "$(mix "$CYAN" 707070 30)")"
+	else
+		pal+=" s=$(rgba "$(mix "$CYAN" FFFFFF 55)")"
+	fi
 	pal+=" P=$(rgba "$(mix "$PINK" "$K_WALL" 55)") V=$(rgba "$(mix "$VIOLET" "$K_WALL" 45)")"
 	LC_ALL=C awk -v W="$aw" -v H="$ah" -v k="$k" -v top=$((ph - ah * k)) -v right=$((pw - aw * k)) \
 		-v floor=f -v wall=W -v dot=q -v dado=$((K_CH / k)) \
@@ -291,7 +321,7 @@ kitty_scene() {
 # walk keeps when it began and where she is at each moment of it.
 # shellcheck disable=SC2329  # what she does is called by its name
 nina_build() {
-	local top=$((ph - ah * k)) n=1 gh=$((K_CH / k)) T=0 X=0 F='' SX step=0 coat s
+	local top=$((ph - ah * k)) n=1 gh=$((K_CH / k)) T=0 X=0 F='' SX step=0 fed=0 coat s
 	local -A SF
 	# her coat: the letters her drawings share with the room's are black on her
 	coat="o=$(rgba "$INK") u=$(rgba "$(mix "$GREEN" "$INK" 22)") e=$(rgba "$GREEN") n=$(rgba "$PINK")"
@@ -314,6 +344,7 @@ nina_build() {
 		n=$((n + 1))
 		printf '%d %d\n' "$T" "$X" >>"$K_STATE/walk.new"
 		T=$((T + $1))
+		[ "$fed" = 0 ] || put "r=$n" bowl.empty "${AT[bowl]}"
 	}
 	# over NAME X [UP]: drawn over the frame just made
 	over() { put "r=$n" "$@"; }
@@ -321,7 +352,7 @@ nina_build() {
 	clock
 	printf '%d\n' "$NOW" >"$K_STATE/walk.new"
 	gfx "a=T,U=1,q=2,i=$K_ID,f=32,s=$pw,v=$ph,c=$rc,r=2,t=f;$(printf '%s' "$K_STATE/scene.rgba" | base64 -w0)"
-	for s in z zs heart bang blink mouse ball unball; do draw "$s" || return 1; done
+	for s in z zs heart bang blink mouse ball unball bowl.empty; do draw "$s" || return 1; done
 	if [ "$mood" = flop ]; then
 		# too full to get up: on her back, breathing
 		draw flopa && draw flopb || return 1
@@ -411,10 +442,12 @@ nina_build() {
 			go $((AT[bowl] - SW[$a] - 6))
 			go $((AT[bowl] - SW[$a]))
 			stand 8 260
+			# the bowl stays empty through what she does next, and the thing after
+			fed=3
 			rest 1400 heart
 		}
 		act_window() {
-			local wide=${SW[window.day]}
+			local wide=${SW[window.cloud]}
 			go $((AT[window] + (wide - SW[$a]) / 2))
 			rest 2600
 			rest 2600
@@ -517,7 +550,11 @@ nina_build() {
 		start=$X
 		[ -n "$react" ] && "act_$react"
 		# shellcheck disable=SC2086  # an act and what it is given
-		for act in "${acts[@]:0:6}"; do act_$act || return 1; done
+		for act in "${acts[@]:0:6}"; do
+			[ "$fed" = 0 ] || fed=$((fed - 1))
+			act_$act || return 1
+		done
+		fed=0
 		# it ends where it began, to go round again
 		go "$start"
 	fi

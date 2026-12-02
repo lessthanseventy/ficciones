@@ -521,30 +521,6 @@ oppppppppppppppppppppppppppppo
 oppppppppppppppppppppppppppppo
 o............................o
 
-== window.day
-ppdddddddddddddddpp
-ppdssssssdssssssdpp
-ppdsoosssdssssssdpp
-ppdsoosssdsswwssdpp
-ppdssssssdssssssdpp
-ppdddddddddddddddpp
-ppdssssssdssssssdpp
-ppdssswwsdssssssdpp
-p.dssssssdssssssd.p
-p.ddddddddddddddd.p
-
-== window.night
-ppdddddddddddddddpp
-ppdkkkkkkdkkkkkkdpp
-ppdkkwkkkdkkwwkkdpp
-ppdkkkkkkdkwwkkkdpp
-ppdkwkkkkdkkwwkkdpp
-ppdddddddddddddddpp
-ppdkkkkkkdkkkkwkdpp
-ppdkkkwkkdkkkkkkdpp
-p.dkkkkkkdkwkkkkd.p
-p.ddddddddddddddd.p
-
 == window.snow
 ppdddddddddddddddpp
 ppdswssssdsssswsdpp
@@ -623,10 +599,10 @@ d..........d
 
 == tank
 .ccccccccc.
-cssssossssc
-csossssgssc
-cssssssgssc
-cggsosggssc
+caaaaoaaaac
+caoaaaagaac
+caaaaaagaac
+cggaoaggaac
 ccccccccccc
 .d.......d.
 .d.......d.
@@ -686,3 +662,60 @@ wwwwwwwwwww
 wwwwwwwwwww
 wwwwwwwwwww
 wwwwwwwwwww
+
+== window.clear.day
+ppdddddddddddddddpp
+ppdssssssdssssssdpp
+ppdsoosssdssssssdpp
+ppdsoosssdsswwssdpp
+ppdssssssdssssssdpp
+ppdddddddddddddddpp
+ppdssssssdssssssdpp
+ppdssswwsdssssssdpp
+p.dssssssdssssssd.p
+p.ddddddddddddddd.p
+
+== window.clear.night
+ppdddddddddddddddpp
+ppdssssssdssssssdpp
+ppdsswsssdsswwssdpp
+ppdssssssdswwsssdpp
+ppdswssssdsswwssdpp
+ppdddddddddddddddpp
+ppdssssssdsssswsdpp
+ppdssswssdssssssdpp
+p.dssssssdswssssd.p
+p.ddddddddddddddd.p
+
+== window.cloud
+ppdddddddddddddddpp
+ppdssssssdssssssdpp
+ppdswwwssdsswwssdpp
+ppdwwwwwsdswwwwsdpp
+ppdssssssdssssssdpp
+ppdddddddddddddddpp
+ppdsswwwsdssssssdpp
+ppdswwwwwdwwssssdpp
+p.dssssssdssssssd.p
+p.ddddddddddddddd.p
+
+== window.rain
+ppdddddddddddddddpp
+ppdwwwwwsdswwwwwdpp
+ppdwwwwwwdwwwwwwdpp
+ppdscsscsdcsscssdpp
+ppdcsscssdsscsscdpp
+ppdddddddddddddddpp
+ppdscsscsdcsscssdpp
+ppdcsscssdsscsscdpp
+p.dscsscsdcsscssd.p
+p.ddddddddddddddd.p
+
+== bowl.empty
+WWWWWWW
+ccccccc
+.ccccc.
+
+== paw
+#.#
+.#.

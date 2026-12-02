@@ -19,12 +19,12 @@ ragged=$(awk '/^== / { n = $2; next } NF && n { if (!(n in w)) w[n] = length($0)
 check "every drawing is a rectangle" "$ragged" ""
 
 AMBER=FFB000 INK=0A0A0A GREEN=33FF00 PINK=F06FB6 CYAN=33C7FF VIOLET=B98AFF
-export XDG_STATE_HOME="$tmp/state-home"
+export XDG_STATE_HOME="$tmp/state-home" XDG_CACHE_HOME="$tmp/cache"
 # shellcheck source=statusline-kitty/kitty.sh
 . "$here/statusline-kitty/kitty.sh"
 drawn=$(awk '$1 == "==" { n = $2; next } NF && n { rows[n]++ } END { for (n in rows) print n }' "$here/statusline-kitty/art.txt")
 missing=
-for ((i = 0; i < ${#K_HOME[@]}; i += 4)); do grep -q "^${K_HOME[i]}\(\.day\)\?$" <<<"$drawn" || missing+="${K_HOME[i]} "; done
+for ((i = 0; i < ${#K_HOME[@]}; i += 4)); do grep -q "^${K_HOME[i]}\(\.day\|\.cloud\)\?$" <<<"$drawn" || missing+="${K_HOME[i]} "; done
 for ((i = 0; i < ${#K_THINGS[@]}; i += 2)); do grep -qx "${K_THINGS[i]}" <<<"$drawn" || missing+="${K_THINGS[i]} "; done
 check "everything the room holds has a drawing" "$missing" ""
 K_STATE="$tmp/state" K_TTY="$tmp/tty" K_COLS=120 K_CW=8 K_CH=18 BARW=8 K_SEED=1
@@ -104,6 +104,32 @@ for plan in "sit nap zoom patrol eat window scratch" "ball mouse fish glare alar
 	K_REDX=40 K_PLAN=$plan kitty_scene 20 45
 	check "she can $plan" "$(queue | cut -d' ' -f3) $(grep -c . "$K_STATE/walk" | awk '{ print ($1 > 50) }')" "bad=0 1"
 done
+
+placed() { grep -c "^$1 " "$K_STATE/places"; }
+kitty_blank
+K_AHEAD=3 scene
+check "a paw print for every commit not yet pushed, and the window clear with no weather known" "$(placed paw) $(placed 'window.clear.\(day\|night\)')" "3 1"
+mkdir -p "$tmp/cache/astal-shell"
+echo "{\"code\": 63, \"at\": ${EPOCHSECONDS}000}" >"$tmp/cache/astal-shell/weather.json"
+scene
+check "a push wipes them, and the shell's rain is at the window" "$(placed paw) $(placed window.rain)" "0 1"
+echo '{"code": 63, "at": 1000}' >"$tmp/cache/astal-shell/weather.json"
+scene
+check "a reading hours old is no weather" "$(placed window.rain)" 0
+check "no mouse while the limits are barely spent" "$(placed mouse)" 0
+spent() { # PERCENT: the picture with a limit that far spent; where the mouse is, from the hole
+	: >"$K_STATE/gauges.art"
+	: >"$K_STATE/gauges.at"
+	K_N=0 K_GX=1 K_PAL='' K_REDX='' K_SPENT=0
+	kitty_gauge WK "$1" "$PINK" "$AMBER"
+	kitty_scene 20 45
+	awk '$1 == "mouse" { m = $2 } $1 == "hole" { h = $2 } END { print (m == "" ? "none" : h - m) }' "$K_STATE/places"
+}
+check "the mouse comes further out the more of a limit is spent" "$(spent 40) $(spent 55) $(spent 75) $(($(spent 90) > 14))" "none 2 14 1"
+kitty_blank
+rm -f "$K_STATE/scene.key"
+K_PLAN="eat sit nap" kitty_scene 20 45
+check "her bowl is empty after she eats, and is filled again" "$(grep -c "$(printf '%s' "$K_STATE/s.bowl.empty.rgba" | base64 -w0)" "$K_STATE/queue" | awk '{ print ($1 > 0) }') $(tail -c 400 "$K_STATE/queue" | grep -c "$(printf '%s' "$K_STATE/s.bowl.empty.rgba" | base64 -w0 | cut -c1-60)")" "1 0"
 
 kitty_blank
 scene 95

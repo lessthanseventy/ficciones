@@ -214,7 +214,7 @@ if [ -n "$KITTY" ]; then
 	tail+=$lines
 	top+="${tail:+$wall${tail//$R/$R$wall}}$wall $R"
 	width "$top"
-	K_OID=${oid:-} K_GIT=${state:-} K_LINES=$((added + removed))
+	K_OID=${oid:-} K_GIT=${state:-} K_LINES=$((added + removed)) K_AHEAD=${ahead:-0}
 	kitty_scene "$WIDTH" "$(printf '%.0f' "${ctx:-0}")"
 	top+=$ROOM1 row=$ROOM2
 	kitty_flush
