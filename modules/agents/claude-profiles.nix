@@ -53,7 +53,7 @@ in
       [ -f "$machine" ] || machine=/dev/null
       tmp=$(mktemp "$cfg.XXXXXX")
       if ${pkgs.jq}/bin/jq --slurpfile machine "$machine" '.enabledPlugins = (($machine[0].enabledPlugins // {}) + (.enabledPlugins // {}))' "$cfg" \
-        | ${pkgs.jq}/bin/jq --arg home "$HOME" --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" --argjson allow "$allow" --arg bar "$bar" \
+        | ${pkgs.jq}/bin/jq --argjson menard_off false --arg home "$HOME" --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" --argjson allow "$allow" --arg bar "$bar" \
         --arg image "${./mods/inline-image}" -f ${./stock-settings.jq} > "$tmp" && [ -s "$tmp" ]; then
         run chmod 600 "$tmp"
         run mv -f "$tmp" "$cfg"

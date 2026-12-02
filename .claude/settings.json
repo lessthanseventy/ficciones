@@ -66,5 +66,8 @@
       "Bash(nix flake check *)",
       "Bash(nix flake show *)"
     ]
+  },
+  "enabledPlugins": {
+    "menard@menard": true
   }
 }

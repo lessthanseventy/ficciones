@@ -2,7 +2,7 @@
 # stock-settings.jq takes the arena-only settings out of settings.json and leaves the human's keys;
 # arena-settings.jq writes them as arena.json. A second run of either changes nothing.
 here=$(cd "$(dirname "$0")" && pwd)
-stock() { jq -S --arg image "${IMAGE-}" --arg home /h --arg arena_live /h/projects/arena --arg babylon_live /h/projects/babylon --argjson allow '["board","Edit(wt)"]' --arg bar "${BAR-bash /h/.claude/statusline-bar.sh}" -f "$here/stock-settings.jq"; }
+stock() { jq -S --argjson menard_off "${MENARD_OFF-false}" --arg image "${IMAGE-}" --arg home /h --arg arena_live /h/projects/arena --arg babylon_live /h/projects/babylon --argjson allow '["board","Edit(wt)"]' --arg bar "${BAR-bash /h/.claude/statusline-bar.sh}" -f "$here/stock-settings.jq"; }
 fail=0
 check() {
 	if [ "$2" = "$3" ]; then echo "ok    $1"; else
@@ -59,4 +59,9 @@ check "arena.json carries the plugins, the mods, the terminal images and the sta
 check "with no status line script it names none" \
 	"$(arena '[]' '["/d-review-pane"]' '')" \
 	'{"env":{"CLAUDE_CODE_PLUGIN_DIRS":"/d-review-pane","CLAUDE_CODE_FORCE_TERMINAL_IMAGES":"1","CLAUDE_CODE_AUTO_MODE_SERVER":"0"},"enabledPlugins":{"cc-plugin-diff@builtin":false},"permissions":{"allow":["board"]}}'
+check "menard off: the machine-wide switch is false, other plugins stay" \
+	"$(MENARD_OFF=true stock <<<'{"enabledPlugins":{"menard@menard":true,"worktrunk@worktrunk":true}}' | jq -c .enabledPlugins)" '{"menard@menard":false,"worktrunk@worktrunk":true}'
+check "menard off, none set: it is put in as false" \
+	"$(MENARD_OFF=true stock <<<'{}' | jq -c .enabledPlugins)" '{"menard@menard":false}'
+
 exit $fail
