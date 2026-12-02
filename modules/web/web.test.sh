@@ -40,7 +40,7 @@ for _ in 1 2 3 4 5; do
 	export WEB_PORT=$port
 	"$caddy" run --config "$here/Caddyfile" --adapter caddyfile >"$t/proxy.log" 2>&1 &
 	proxy=$!
-	until curl -s -o /dev/null "http://127.0.0.1:$port/"; do
+	until curl -sf --max-time 1 -o /dev/null --resolve "home.localhost:$port:127.0.0.1" "http://home.localhost:$port/_web/home.css"; do
 		kill -0 "$proxy" 2>/dev/null || break
 		sleep 0.1
 	done
