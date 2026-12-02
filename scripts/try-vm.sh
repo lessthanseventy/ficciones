@@ -111,7 +111,8 @@ try)
 	prepare
 	echo $$ >"$state/pid"
 	branch="$(git -C "$root" branch --show-current 2>/dev/null || true)"
-	title="try: $(basename "$root") (${branch:-detached}) - Ctrl+Alt+G hands the keyboard back"
+	# no spaces or commas: the run script splits QEMU_OPTS on words and -name on commas
+	title="$(printf %s "try:$(basename "$root")(${branch:-detached})_Ctrl+Alt+G_hands_the_keyboard_back" | tr -c 'A-Za-z0-9:()+_./-' _)"
 	dev=(-vga none)
 	attempts=(soft)
 	[ "${TRY_VM_GL:-1}" = 0 ] || attempts=(gl soft)

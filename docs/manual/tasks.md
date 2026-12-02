@@ -185,6 +185,7 @@ Every verb is `mise run <name>`; the same loop for the human and the agents (AGE
 |---|---|
 | `try:down` | try: stop this checkout's guest and delete its disk, console log, key and port |
 | `try:ssh` | try: ssh into this checkout's guest, or run a command there: mise run try:ssh -- journalctl --user -b |
+| `try:status` | try: say whether this checkout's guest is up |
 | `try:test` | try: boot the guest headless, wait for the shell's bar, check no unit failed and the terminal, lock, sound, network, plugins and theme work, copy a picture of it out, and stop it |
 | `try:up` | try: build this checkout's guest and boot it headless (4 E-cores, 6 GB, ssh on a loopback port of its own) |
 

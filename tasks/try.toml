@@ -16,6 +16,10 @@ run = "scripts/try-vm-script.test.sh"
 description = "try: stop this checkout's guest and delete its disk, console log, key and port"
 run = "scripts/try-vm.sh down"
 
+["try:status"]
+description = "try: say whether this checkout's guest is up"
+run = "scripts/try-vm.sh status"
+
 ["try:ssh"]
 description = "try: ssh into this checkout's guest, or run a command there: mise run try:ssh -- journalctl --user -b"
 run = "scripts/try-vm.sh ssh"
