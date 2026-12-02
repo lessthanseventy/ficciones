@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The rail companion's wall (funes-settings.json): nothing that changes the machine is allowed, the
-# tools that would are denied, and every babylon tool outside its few is denied by name.
+# tools that would are denied, and the only babylon tools allowed are its few: dontAsk refuses the
+# rest, new ones included, so no babylon tool is named in the deny list (a deny would beat an allow).
 # Args: [settings file] (default: the one beside this script). BABYLON_SERVER: babylon's MCP server source.
 # shellcheck disable=SC2016 # the $names in single quotes are jq's
 settings="${1:-$(cd "$(dirname "$0")" && pwd)/funes-settings.json}"
@@ -48,8 +49,6 @@ if [ ! -f "$server" ]; then
 else
 	tools=$(grep -oE 'component\([A-Za-z.]+, name: "[a-z_]+"\)' "$server" | sed -E 's/.*name: "([a-z_]+)".*/\1/' | jq -Rsc 'split("\n") | map(select(. != ""))')
 	holds "read $(jq length <<<"$tools") tools from babylon's server" '$tools | length > 0' "no tools read from $server" --argjson tools "$tools"
-	none "every other babylon tool is denied by name" '.permissions.deny as $deny | $tools[] | select(. as $t | $own | index([$t]) | not) | select(($b + .) as $r | $deny | index([$r]) | not)' \
-		"babylon tools neither its own nor denied" --argjson tools "$tools" --argjson own "$own" --arg b "$babylon"
 	none "its own babylon tools are babylon's" '$own[] | select(. as $t | $tools | index([$t]) | not)' "not babylon tools" \
 		--argjson tools "$tools" --argjson own "$own"
 fi
