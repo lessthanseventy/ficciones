@@ -43,8 +43,8 @@ description = "the Claude Code mods' own tests, in Claude's harness (bare bun ca
 run = "scripts/check-menard-verbs.sh || exit 1; command -v claude >/dev/null || { echo 'SKIPPED check:mods — no claude on PATH'; [ -n \"${CHECK_ALLOW_SKIP:-}\" ]; exit; }; for m in modules/agents/mods/*/; do claude plugin test \"$m\" || exit 1; done"
 
 ["check:agent-work"]
-description = "the CLAUDE_CODE_SHELL_PREFIX wrapper runs a command intact, at nice 10, pinned to the E-cores; job-slot lets only a few heavy runs overlap"
-run = "modules/agents/agent-work.test.sh && modules/agents/job-slot.test.sh"
+description = "the CLAUDE_CODE_SHELL_PREFIX wrapper runs a command intact, at nice 10, pinned to the E-cores; job-slot lets only a few heavy runs overlap; agent-tier weights a Claude scope by what is on screen"
+run = "modules/agents/agent-work.test.sh && modules/agents/job-slot.test.sh && modules/agents/agent-tier.test.sh"
 
 ["check:menard-scope"]
 description = "menard edit and write are allowed by hook only inside a ticket worktree"

@@ -80,6 +80,8 @@ in
     (pkgs.writeShellScriptBin "agent-work" (builtins.readFile ./agent-work.sh))
     # heavy runs (agent-work --slot, menard run) wait here for one of the machine's few job slots
     (pkgs.writeShellScriptBin "job-slot" (builtins.readFile ./job-slot.sh))
+    # tmux hooks run it: a Claude not on screen gets a low CPUWeight on its scope
+    (pkgs.writeShellScriptBin "agent-tier" (builtins.readFile ./agent-tier.sh))
     # ends a probe tmux server and removes its socket file (the house rule, how-to-work.md)
     (pkgs.writeShellScriptBin "tmux-done" (builtins.readFile ./tmux-done.sh))
 

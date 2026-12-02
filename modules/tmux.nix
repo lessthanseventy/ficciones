@@ -83,6 +83,12 @@ in
       }
     ];
     extraConfig = ''
+      # What is on screen sets each Claude scope's CPUWeight (agent-tier.sh)
+      set-hook -g client-attached 'run-shell -b agent-tier'
+      set-hook -g client-detached 'run-shell -b agent-tier'
+      set-hook -g client-session-changed 'run-shell -b agent-tier'
+      set-hook -g session-window-changed 'run-shell -b agent-tier'
+
       # The nix profile on the server's PATH, whatever shell started it: a command a window runs
       # directly (pram's `claude`) gets this environment and no shell rc, so without it a server
       # started before the profile existed hides mise and menard's tools for as long as it runs.
