@@ -23,6 +23,7 @@ let
     name = "web-status";
     runtimeInputs = [
       pkgs.coreutils
+      pkgs.findutils
       pkgs.curl
       pkgs.jq
     ];
@@ -85,6 +86,7 @@ in
           Environment = [ "WEB_SOCKETS=%t/web" ];
           ExecStart = "${web-status}/bin/web-status";
           StandardInput = "socket";
+          StandardError = "journal";
         };
       };
     };

@@ -63,13 +63,15 @@ function showDetail(s) {
   if (!s) return detail.replaceChildren();
   const copies = services.filter((c) => c.copy_of === s.name).map((c) => c.name);
   const field = (k, ...v) => el("div", {}, el("div", { className: "k", textContent: k }), ...v);
-  detail.replaceChildren(
+  const next = el("div", {},
     el("div", {}, el("h2", { textContent: s.name }), el("a", { href: link(s.name), textContent: `${s.name}.localhost` })),
     field("what", what(s)),
     field("state", el("span", { className: `chip ${s.state}`, textContent: s.state }),
       s.state === "silent" ? "" : ` ${s.state === "site" ? "built" : "up"} ${age(s.since)}${s.state === "site" ? " ago" : ""}`),
     field(s.copy_of ? "a copy of" : "repo · copies",
       s.copy_of || [s.repo, copies.join(", ")].filter(Boolean).join(" · ") || "—"));
+  // #detail is a live region: replacing it with the same text would be read out on every refresh.
+  if (next.textContent !== detail.textContent) detail.replaceChildren(...next.childNodes);
 }
 
 function render() {
