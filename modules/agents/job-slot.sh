@@ -85,7 +85,11 @@ while :; do
 	for fd in "${fds[@]}"; do exec {fd}>&-; done
 	if [ -z "$said" ]; then
 		: >"$dir/wait-$$"
-		echo "job-slot: all $n slots busy, waiting" >&2
+		if [ "$w" -gt 1 ]; then
+			echo "job-slot: fewer than $w of $n slots free, waiting" >&2
+		else
+			echo "job-slot: all $n slots busy, waiting" >&2
+		fi
 		said=1
 	fi
 	sleep 1

@@ -83,5 +83,5 @@ JOB_SLOT_WEIGHT=1 job-slot sleep 2 &
 await_busy 1
 is "a weight of 1 holds one slot" "$(busy)" "1"
 wait
-is "a junk weight is one slot" "$(JOB_SLOT_WEIGHT=x job-slot sh -c 'echo $JOB_SLOT')" "0"
+is "a junk weight is one slot" "$(JOB_SLOT_WEIGHT=x job-slot job-slot --status | sed 's/.*busy=\([0-9]*\).*/\1/')" "1"
 exit $bad
