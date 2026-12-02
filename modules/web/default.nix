@@ -3,6 +3,8 @@
 # with no socket gets a page of its work, sessions and last gate from babylon's board, above what `web-show` put in its
 # show directory (at /show/). home.localhost (and bare
 # localhost) is the front page over every name: NAME.json beside a socket says what it is, NAME.site is files.
+# http on `port`, https on `tlsPort` with certificates from Caddy's own local CA; `mise run web:install`
+# (sudo, once) lowers the port floor to 80 and makes the system and Floorp trust that CA.
 {
   config,
   lib,
