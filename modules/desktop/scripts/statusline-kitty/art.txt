@@ -200,14 +200,9 @@ zz
 zz
 
 == box
-== string
-bbbbbbbbbb
-
+bbbbbb
 bddddb
-== string
-bbbbbbbbbb
-
-== flag
+bbbbbb
 bddddb
 
 == books

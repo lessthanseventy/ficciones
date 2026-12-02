@@ -45,6 +45,11 @@ rnd() {
 	K_RND=$(((K_RND * 1103515245 + 12345) & 0x7fffffff))
 	R=$(((K_RND >> 16) % $1))
 }
+# clock: NOW, the moment in milliseconds, or the one a test gives as K_NOW
+clock() {
+	NOW=${EPOCHREALTIME/[.,]/}
+	NOW=${K_NOW:-$((NOW / 1000))}
+}
 # kitty_cells COLUMNS ROW [FROM]: that many of the picture's cells in one of its rows, from its
 # column FROM. columns.txt is kitty's table of the marks that number a cell's column.
 kitty_cells() {
@@ -149,7 +154,7 @@ kitty_gauge() {
 # shellcheck disable=SC2034  # ROOM1 and ROOM2 are the bar's to read
 kitty_scene() {
 	local from=$1 ctx=${2:-0} rc k aw ah ax rs rw fat things mood=walk sky=day hour month slot key i name x up pal
-	local react='' start='' now pw ph bunting=PV
+	local react='' start='' pw ph bunting=PV
 	local -a was is
 	local -A SW SH AT
 	ROOM1='' ROOM2=''
@@ -241,8 +246,8 @@ kitty_scene() {
 	if [ -n "$react" ] || [ "$(cat "$K_STATE/scene.key" 2>/dev/null)" != "$key" ]; then
 		# where she is by now in what kitty is playing: the next plan starts from there
 		if [ -s "$K_STATE/walk" ]; then
-			now=${EPOCHREALTIME/[.,]/}
-			start=$(awk -v now=$((now / 1000)) 'NR == 1 { t0 = $1; next } { T[NR] = $1; X[NR] = $2 }
+			clock
+			start=$(awk -v now="$NOW" 'NR == 1 { t0 = $1; next } { T[NR] = $1; X[NR] = $2 }
 				END { if (NR < 2) exit; e = (now - t0) % (T[NR] + 200); for (i = 2; i <= NR && T[i] <= e; i++) x = X[i]; print x }' "$K_STATE/walk")
 		fi
 		mv -f "$K_STATE/scene.new" "$K_STATE/scene.rgba"
@@ -289,8 +294,8 @@ nina_build() {
 	# over NAME X [UP]: drawn over the frame just made
 	over() { put "r=$n" "$@"; }
 
-	now=${EPOCHREALTIME/[.,]/}
-	printf '%d\n' $((now / 1000)) >"$K_STATE/walk.new"
+	clock
+	printf '%d\n' "$NOW" >"$K_STATE/walk.new"
 	gfx "a=T,U=1,q=2,i=$K_ID,f=32,s=$pw,v=$ph,c=$rc,r=2,t=f;$(printf '%s' "$K_STATE/scene.rgba" | base64 -w0)"
 	for s in z zs heart bang blink mouse ball unball; do draw "$s" || return 1; done
 	if [ "$mood" = flop ]; then

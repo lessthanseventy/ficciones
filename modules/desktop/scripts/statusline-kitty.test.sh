@@ -22,6 +22,11 @@ AMBER=FFB000 INK=0A0A0A GREEN=33FF00 PINK=F06FB6 CYAN=33C7FF VIOLET=B98AFF
 export XDG_STATE_HOME="$tmp/state-home"
 # shellcheck source=statusline-kitty/kitty.sh
 . "$here/statusline-kitty/kitty.sh"
+drawn=$(awk '$1 == "==" { n = $2; next } NF && n { rows[n]++ } END { for (n in rows) print n }' "$here/statusline-kitty/art.txt")
+missing=
+for ((i = 0; i < ${#K_HOME[@]}; i += 4)); do grep -q "^${K_HOME[i]}\(\.day\)\?$" <<<"$drawn" || missing+="${K_HOME[i]} "; done
+for ((i = 0; i < ${#K_THINGS[@]}; i += 2)); do grep -qx "${K_THINGS[i]}" <<<"$drawn" || missing+="${K_THINGS[i]} "; done
+check "everything the room holds has a drawing" "$missing" ""
 K_STATE="$tmp/state" K_TTY="$tmp/tty" K_COLS=120 K_CW=8 K_CH=18 BARW=8 K_SEED=1
 mkdir -p "$K_STATE"
 kitty_blank
@@ -84,8 +89,8 @@ check "and that is well formed" "$(queue)" "$((${built% files*} + 1)) files, bad
 
 # she is where frame 50 of what is playing puts her
 read -r at x < <(sed -n 51p "$K_STATE/walk")
-now=${EPOCHREALTIME/[.,]/}
-sed -i "1c$((now / 1000 - at))" "$K_STATE/walk"
+read -r began <"$K_STATE/walk"
+K_NOW=$((began + at))
 K_OID=abc1234 scene 47
 check "nothing happens at the first commit she sees" "$(sent T)" 1
 K_OID=def5678 scene 47
