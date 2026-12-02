@@ -41,6 +41,12 @@ test("the asking cards are those with a question open, whatever their column", (
   assert.deepEqual(asking(null), [])
 })
 
+test("an action keeps what babylon says it needs first, and none is null", () => {
+  const raw = [{ id: "a", kind: "held", text: "x", actions: [{ key: "x", label: "send back", argv: ["babylon", "back", "7"], needs: "words" }, { key: "⏎", label: "land", argv: ["go"] }] }]
+  const b = parse(JSON.stringify({ tickets: [], auto: { on: true, cap: 1, working: 0 }, needs_you: raw }))
+  assert.deepEqual(b.needsYou[0].actions.map((a) => a.needs), ["words", null])
+})
+
 test("an item with no action list still counts, with no actions", () => {
   const raw = [{ id: "a", kind: "ask", text: "x" }, { id: "b", kind: "ask", text: "y", actions: [{ key: "k", label: "L", argv: ["go"] }] }]
   const b = parse(JSON.stringify({ tickets: [], auto: { on: true }, needs_you: raw }))

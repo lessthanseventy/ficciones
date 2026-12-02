@@ -142,10 +142,12 @@ test("the card's rows: actions the bar can run are buttons, a tmux popup is not,
   assert.deepEqual(got[0].buttons[0].argv, ["babylon", "push", "x"])
 })
 
-test("an answer that wants words after --words is arena's, not a button", () => {
-  const ask = { id: "ask:1", kind: "ask", tier: "now", status: false, ticket: 1, repo: "x", text: "q", actions: [
-    { key: "1", label: "yes", argv: ["babylon", "answer", "1", "1"] },
-    { key: "c", label: "in words", argv: ["babylon", "answer", "1", "--words"] },
+test("an action babylon says needs something more is arena's, not a button, whatever its argv", () => {
+  const held = { id: "held:7", kind: "held", tier: "now", status: false, ticket: 7, repo: "x", text: "#7 held", actions: [
+    { key: "⏎", label: "land", argv: ["babylon", "land", "7"], needs: null },
+    { key: "x", label: "send back", argv: ["babylon", "back", "7"], needs: "words" },
+    { key: "c", label: "in words", argv: ["babylon", "answer", "1", "--words"], needs: "words" },
+    { key: "G", label: "give", argv: ["babylon", "give", "7"], needs: "pick" },
   ] }
-  assert.deepEqual(rows([ask])[0].buttons.map((b) => b.label), ["yes"])
+  assert.deepEqual(rows([held])[0].buttons.map((b) => b.label), ["land"])
 })

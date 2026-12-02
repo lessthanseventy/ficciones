@@ -1,7 +1,7 @@
 // The pure half of lib/board.ts: babylon's board file, read for the office rail.
 
-/** `argv` is the command that does it; null when a surface must ask for more first (words, a pick) */
-export type Action = { key: string; label: string; argv: string[] | null }
+/** `argv` is the command that does it; `needs` is what a surface must ask for first ("words", "pick", "surface"), null when the argv runs as it is */
+export type Action = { key: string; label: string; argv: string[] | null; needs: string | null }
 export type Item = { id: string; kind: string; tier: string | null; status: boolean; ticket: number | null; repo: string; text: string; actions: Action[] }
 
 /** Items with an id and a text, one per such entry, so the count is the board's; an entry with no action list has no actions. The rest of `needs_you` is not ours to guess at. */
@@ -12,7 +12,7 @@ export function items(raw: unknown): Item[] {
   ).map((i) => ({
     id: i.id, kind: String(i.kind), tier: typeof i.tier === "string" ? i.tier : null, status: i.status === true, ticket: typeof i.ticket === "number" ? i.ticket : null, repo: String(i.repo ?? ""), text: i.text,
     actions: (Array.isArray(i.actions) ? i.actions : []).filter((a: Action) => typeof a?.label === "string").map((a: Action) => ({
-      key: String(a.key), label: a.label, argv: Array.isArray(a.argv) ? a.argv.map(String) : null,
+      key: String(a.key), label: a.label, argv: Array.isArray(a.argv) ? a.argv.map(String) : null, needs: typeof a.needs === "string" ? a.needs : null,
     })),
   }))
 }

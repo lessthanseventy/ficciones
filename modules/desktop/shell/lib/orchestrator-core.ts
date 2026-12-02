@@ -38,12 +38,12 @@ export function cell(b: Board | null, session: Session | null, told: Told = null
 export type Button = { label: string; argv: string[] }
 export type Row = { id: string; text: string; ticket: number | null; dim: boolean; buttons: Button[] }
 
-/** The card's rows: what asks something of you first, then what is only status or later. An action with no argv, or one ending in `--words` (babylon still gives "in words" an argv), needs words, and a `tmux` one needs a client the bar has not: arena takes them. */
+/** The card's rows: what asks something of you first, then what is only status or later. An action that needs something first (words, a pick) and a `tmux` one, which needs a client the bar has not, are arena's. */
 export function rows(items: Item[]): Row[] {
   const out = items.map((i) => ({
     id: i.id, text: i.text, ticket: i.ticket,
     dim: i.status || i.tier === "later" || i.tier === "system",
-    buttons: i.actions.filter((a) => a.argv && a.argv[0] !== "tmux" && a.argv.at(-1) !== "--words").map((a) => ({ label: a.label, argv: a.argv as string[] })),
+    buttons: i.actions.filter((a) => a.argv && !a.needs && a.argv[0] !== "tmux").map((a) => ({ label: a.label, argv: a.argv as string[] })),
   }))
   return [...out.filter((r) => !r.dim), ...out.filter((r) => r.dim)]
 }

@@ -222,7 +222,12 @@ export default function Bar({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
   let win: Astal.Window
   const { TOP, LEFT, RIGHT } = Astal.WindowAnchor
 
-  onCleanup(() => { win.destroy(); orchPops.delete(gdkmonitor.connector ?? "") })
+  onCleanup(() => {
+    win.destroy()
+    const mine = orchPops.get(gdkmonitor.connector ?? "")?.pop
+    if (mine && cards.get("orchestrator") === mine) cards.delete("orchestrator")
+    orchPops.delete(gdkmonitor.connector ?? "")
+  })
 
   return (
     <window
