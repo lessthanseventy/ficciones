@@ -39,6 +39,25 @@ build() {
 	fi
 }
 
+# The agent stack for the guest: a COPY of the live board (never a cp of a live SQLite file) and the
+# installed builds of babylon, arena and babylon's CLI. The copy holds real ticket text, so it lives
+# in the state directory, which `down` removes, and never in the store.
+stack_share() {
+	local db="$HOME/.local/state/babylon/babylon.db" rel="$HOME/.local/share/babylon/rel"
+	local arena="$HOME/.local/share/arena/bin/arena" cli="$HOME/projects/babylon/bin/babylon"
+	[ -f "$db" ] && [ -x "$rel/bin/babylon" ] && [ -x "$arena" ] && [ -x "$cli" ] || {
+		echo "try-vm: no babylon database, release, arena or CLI to copy; the guest starts without them" >&2
+		return 0
+	}
+	mkdir -p "$state/share/stack"
+	sqlite3 "$db" ".backup '$state/share/stack/babylon.db'"
+	cp -a "$rel" "$state/share/stack/rel"
+	cp -a "$arena" "$state/share/stack/arena"
+	cp -a "$cli" "$state/share/stack/babylon"
+	mkdir -p "$state/share/stack/lib"
+	cp -aL /usr/lib/libcrypto.so.4 "$state/share/stack/lib/"
+}
+
 # fresh state: disk beside it, a key the guest trusts, a free ssh port
 prepare() {
 	rm -rf "$state"
@@ -46,6 +65,7 @@ prepare() {
 	ssh-keygen -q -t ed25519 -N '' -C try-vm -f "$state/key"
 	cp "$state/key.pub" "$state/share/authorized_keys"
 	free_port >"$state/port"
+	stack_share
 }
 
 # launch VM DISPLAY_OPTS... — qemu in its own process group, pid in the state

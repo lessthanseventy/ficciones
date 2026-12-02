@@ -35,6 +35,19 @@
   };
   programs = {
     zsh.enable = true;
+    # arena and the babylon release are Arch builds from the host's share: they ask for /lib64/ld-linux-x86-64.so.2
+    nix-ld = {
+      enable = true;
+      libraries = [
+        pkgs.stdenv.cc.cc.lib
+        pkgs.zlib
+        pkgs.openssl
+        pkgs.brotli.lib
+        pkgs.zstd
+        pkgs.ncurses
+        pkgs.libxcrypt-legacy
+      ];
+    };
     # Arch has dconf from pacman; the home's dconfSettings step fails the activation without it
     dconf.enable = true;
     # the document portal mounts through a setuid fusermount3, which Arch's fuse3 provides
