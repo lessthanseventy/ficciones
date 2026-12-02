@@ -1,6 +1,7 @@
 # Local web services by name: NAME.localhost reaches the service listening on
 # $XDG_RUNTIME_DIR/web/NAME.sock, through one Caddy on loopback. A project under ~/projects
-# with no socket gets a page of what `web-show` put in its show directory, at /show/.
+# with no socket gets a page of what `web-show` put in its show directory, at /show/. home.localhost (and bare
+# localhost) is the front page over every name: NAME.json beside a socket says what it is, NAME.site is files.
 {
   config,
   lib,
@@ -18,6 +19,15 @@ let
     };
     text = builtins.readFile ./web-show.sh;
   };
+  web-status = pkgs.writeShellApplication {
+    name = "web-status";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.curl
+      pkgs.jq
+    ];
+    text = builtins.readFile ./web-status.sh;
+  };
 in
 {
   options.ficciones.web = {
@@ -30,30 +40,53 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    systemd.user.tmpfiles.rules = [ "d %t/web 0700 - - -" ];
     home.packages = [ web-show ];
 
-    systemd.user.services.web-names = {
-      Unit = {
-        Description = "NAME.localhost to the socket in $XDG_RUNTIME_DIR/web";
-        X-Restart-Triggers = [
-          "${./Caddyfile}"
-          "${./pages}"
-        ];
+    systemd.user = {
+      tmpfiles.rules = [ "d %t/web 0700 - - -" ];
+
+      services.web-names = {
+        Unit = {
+          Description = "NAME.localhost to the socket in $XDG_RUNTIME_DIR/web";
+          X-Restart-Triggers = [
+            "${./Caddyfile}"
+            "${./pages}"
+          ];
+        };
+        Service = {
+          Environment = [
+            "WEB_PORT=${toString cfg.port}"
+            "WEB_SOCKETS=%t/web"
+            "WEB_PROJECTS=${config.home.homeDirectory}/projects"
+            "WEB_SHOW=${show}"
+            "WEB_THEME=${config.xdg.configHome}/ficciones/theme"
+            "WEB_PAGES=${./pages}"
+            "WEB_STATUS=%t/web-status.sock"
+          ];
+          ExecStart = "${pkgs.caddy}/bin/caddy run --config ${./Caddyfile} --adapter caddyfile";
+          Restart = "on-failure";
+        };
+        Install.WantedBy = [ "default.target" ];
       };
-      Service = {
-        Environment = [
-          "WEB_PORT=${toString cfg.port}"
-          "WEB_SOCKETS=%t/web"
-          "WEB_PROJECTS=${config.home.homeDirectory}/projects"
-          "WEB_SHOW=${show}"
-          "WEB_THEME=${config.xdg.configHome}/ficciones/theme"
-          "WEB_PAGES=${./pages}"
-        ];
-        ExecStart = "${pkgs.caddy}/bin/caddy run --config ${./Caddyfile} --adapter caddyfile";
-        Restart = "on-failure";
+
+      # home.localhost's status.json: one web-status per request, so nothing runs between page loads.
+      sockets.web-status = {
+        Unit.Description = "home.localhost's status of every name";
+        Socket = {
+          ListenStream = "%t/web-status.sock";
+          SocketMode = "0600";
+          Accept = true;
+        };
+        Install.WantedBy = [ "sockets.target" ];
       };
-      Install.WantedBy = [ "default.target" ];
+      services."web-status@" = {
+        Unit.Description = "home.localhost's status of every name, one request";
+        Service = {
+          Environment = [ "WEB_SOCKETS=%t/web" ];
+          ExecStart = "${web-status}/bin/web-status";
+          StandardInput = "socket";
+        };
+      };
     };
   };
 }

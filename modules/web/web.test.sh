@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # modules/web: NAME.localhost reaches NAME.sock, a project with no socket gets its show page, web-show puts a thing at its link,
-# a missing socket is a 502, and nothing listens beyond loopback
+# a missing socket is a 502, home.localhost names every socket with its state, a NAME.site is files,
+# and nothing listens beyond loopback
 here=$(cd "$(dirname "$0")" && pwd)
 caddy=${CADDY:-caddy}
+socat=${SOCAT:-socat}
 t=$(mktemp -d)
 mkdir -p "$t/web" "$t/data" "$t/projects/demo" "$t/projects/quiet" "$t/projects/shown" "$t/theme"
 echo ':root { --ground:#000; }' >"$t/theme/web.css"
@@ -11,6 +13,7 @@ pids=()
 trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$t"' EXIT
 export XDG_DATA_HOME=$t/data XDG_CONFIG_HOME=$t/data
 export WEB_PORT=$port WEB_SOCKETS=$t/web WEB_PROJECTS=$t/projects WEB_THEME=$t/theme WEB_PAGES=$here/pages WEB_SHOW=$t/show
+export WEB_STATUS=$t/status.sock
 
 cat >"$t/demo.caddy" <<CADDY
 {
@@ -27,11 +30,31 @@ CADDY
 pids+=($!)
 "$caddy" run --config "$here/Caddyfile" --adapter caddyfile >"$t/proxy.log" 2>&1 &
 pids+=($!)
+"$socat" UNIX-LISTEN:"$WEB_STATUS",fork EXEC:"$here/web-status.sh" &
+pids+=($!)
+cat >"$t/broken.sh" <<'SH'
+#!/usr/bin/env bash
+while read -r l && [ -n "${l%$'\r'}" ]; do :; done
+printf 'HTTP/1.1 500 x\r\nContent-Length: 0\r\nConnection: close\r\n\r\n'
+SH
+chmod +x "$t/broken.sh"
+"$socat" UNIX-LISTEN:"$t/web/broken.sock",fork EXEC:"$t/broken.sh" &
+pids+=($!)
+"$socat" UNIX-LISTEN:"$t/web/dead.sock" - </dev/null &
+dead=$!
 
 for _ in $(seq 50); do
-	[ -S "$t/web/demo.sock" ] && curl -s -o /dev/null "http://127.0.0.1:$port/" && break
+	[ -S "$t/web/demo.sock" ] && [ -S "$t/web/broken.sock" ] && [ -S "$t/web/dead.sock" ] && [ -S "$WEB_STATUS" ] &&
+		curl -s -o /dev/null "http://127.0.0.1:$port/" && break
 	sleep 0.1
 done
+kill -9 "$dead"
+
+printf '{"title": "the demo", "repo": "~/projects/demo"}' >"$t/web/demo.json"
+printf '{"health": "/health"}' >"$t/web/broken.json"
+printf 'not json' >"$t/web/dead.json"
+mkdir -p "$t/web/docs.site"
+printf 'docs index' >"$t/web/docs.site/index.html"
 
 printf '<p>the report</p>' >"$t/report.html"
 mkdir -p "$t/site"
@@ -69,6 +92,20 @@ page=$(get shown.localhost /show/)
 case "$page" in *'href="./report.html"'*'href="./layers/"'*) ;; *) fail "shows are not listed newest first: [${page:0:600}]" ;; esac
 "$here/web-show.sh" shown "$t/report.html" ../escape 2>/dev/null && fail "web-show took a name with a slash"
 
+contains "home.localhost is the front page" '/_web/home.js' home.localhost /
+contains "bare localhost is the front page" '/_web/home.js' localhost /
+contains "the front page's script is served" 'status.json' home.localhost /_web/home.js
+expect "a NAME.site directory is served as files" "docs index 200" docs.localhost
+status=$(curl -s --resolve "home.localhost:$port:127.0.0.1" "http://home.localhost:$port/status.json")
+states=$(jq -cS '[.services[] | {(.name): .state}] | add' <<<"$status" 2>/dev/null)
+[ "$states" = '{"broken":"erroring","dead":"silent","demo":"answering","docs":"site"}' ] ||
+	fail "status names each socket's state: [$states] from [${status:0:600}]"
+mkdir "$t/none"
+none=$(printf 'GET / HTTP/1.0\r\n\r\n' | WEB_SOCKETS=$t/none "$here/web-status.sh" | tail -1)
+jq -e '.services == []' <<<"$none" >/dev/null 2>&1 || fail "status with no names: [$none]"
+jq -e '.services[] | select(.name == "demo") | .title == "the demo" and .repo == "~/projects/demo" and (.since | type) == "number"' \
+	<<<"$status" >/dev/null 2>&1 || fail "status carries the manifest and since: [${status:0:600}]"
+
 if ss -Htln "sport = :$port" | awk '{print $4}' | grep -vqE '^(127\.0\.0\.1|\[::1\]):'; then
 	fail "the proxy listens beyond loopback: $(ss -Htln "sport = :$port")"
 fi
@@ -77,4 +114,4 @@ fi
 	sed -n '1,40p' "$t/proxy.log"
 	exit 1
 }
-echo "web: names reach their sockets, projects their show pages"
+echo "web: names reach their sockets, projects their show pages, home.localhost every name"
