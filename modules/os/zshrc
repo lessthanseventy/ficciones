@@ -132,20 +132,23 @@ function tt() {
 # In a pane of the tmux server arena shows (the default one), it also reads ~/.claude/arena.json:
 # arena's and babylon's plugins, the mods and the status line. Anywhere else it is stock.
 # Inside a project's home (~/.claude-profiles/homes, modules/agents/claude-profiles.nix) it runs
-# under that project's profile, signed in with the shared long-lived token.
+# under that project's profile, signed in with the shared long-lived token. The token goes on a
+# file descriptor, never into the environment its tools' commands inherit.
 function claude() {
   local work=${commands[agent-work]}
   local -a arena
   [[ ${${TMUX%%,*}:t} == default && -r ~/.claude/arena.json ]] && arena=(--settings ~/.claude/arena.json)
-  local home name token=$XDG_RUNTIME_DIR/agenix/claude-oauth-token
+  local home name token=/dev/null
   if [[ -z $CLAUDE_CONFIG_DIR && -r ~/.claude-profiles/homes ]]; then
     while IFS=$'\t' read -r home name; do
       [[ $PWD == $HOME/$home || $PWD == $HOME/$home/* ]] || continue
       local -x CLAUDE_CONFIG_DIR=$HOME/.claude-profiles/$name
-      [[ -r $token ]] && local -x CLAUDE_CODE_OAUTH_TOKEN=$(<$token)
+      [[ -r $XDG_RUNTIME_DIR/agenix/claude-oauth-token ]] || continue
+      token=$XDG_RUNTIME_DIR/agenix/claude-oauth-token
+      local -x CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR=3
     done < ~/.claude-profiles/homes
   fi
-  CLAUDE_CODE_SHELL_PREFIX=${work:+${work:A}} systemd-run --user --scope --quiet --collect --slice=agents.slice -- claude $arena "$@"
+  CLAUDE_CODE_SHELL_PREFIX=${work:+${work:A}} systemd-run --user --scope --quiet --collect --slice=agents.slice -- claude $arena "$@" 3<$token
 }
 
 export NNN_PLUG='f:fzopen;p:preview-tui;d:diffs;t:nmount;v:imgview'
