@@ -8,11 +8,18 @@ socat=${SOCAT:-socat}
 t=$(mktemp -d)
 mkdir -p "$t/web" "$t/data" "$t/projects/demo" "$t/projects/quiet" "$t/projects/shown" "$t/theme"
 echo ':root { --ground:#000; }' >"$t/theme/web.css"
-port=$((20000 + RANDOM % 20000))
+free_port() {
+	local p
+	while
+		p=$((20000 + RANDOM % 20000))
+		[ -n "$(ss -Htln "sport = :$p")" ]
+	do :; done
+	echo "$p"
+}
 pids=()
 trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$t"' EXIT
 export XDG_DATA_HOME=$t/data XDG_CONFIG_HOME=$t/data
-export WEB_PORT=$port WEB_SOCKETS=$t/web WEB_PROJECTS=$t/projects WEB_THEME=$t/theme WEB_PAGES=$here/pages WEB_SHOW=$t/show
+export WEB_SOCKETS=$t/web WEB_PROJECTS=$t/projects WEB_THEME=$t/theme WEB_PAGES=$here/pages WEB_SHOW=$t/show
 export WEB_STATUS=$t/status.sock
 
 cat >"$t/demo.caddy" <<CADDY
@@ -28,8 +35,18 @@ CADDY
 
 "$caddy" run --config "$t/demo.caddy" --adapter caddyfile >"$t/demo.log" 2>&1 &
 pids+=($!)
-"$caddy" run --config "$here/Caddyfile" --adapter caddyfile >"$t/proxy.log" 2>&1 &
-pids+=($!)
+for _ in 1 2 3 4 5; do
+	port=$(free_port)
+	export WEB_PORT=$port
+	"$caddy" run --config "$here/Caddyfile" --adapter caddyfile >"$t/proxy.log" 2>&1 &
+	proxy=$!
+	until curl -s -o /dev/null "http://127.0.0.1:$port/"; do
+		kill -0 "$proxy" 2>/dev/null || break
+		sleep 0.1
+	done
+	kill -0 "$proxy" 2>/dev/null && break
+done
+pids+=("$proxy")
 "$socat" UNIX-LISTEN:"$WEB_STATUS",fork EXEC:"$here/web-status.sh" &
 pids+=($!)
 cat >"$t/broken.sh" <<'SH'
