@@ -100,11 +100,13 @@ try)
 			dies_quick "$pid" || kill -9 -- "-$pid" 2>/dev/null || true
 		fi
 		rm -rf "$state"
+		[ -n "${keep:-}" ] || rm -f "$log"
 	}
 	trap cleanup EXIT
 	trap 'exit 143' INT TERM HUP
 	notice "building the desktop from $root"
 	vm="$(build)" || {
+		keep=1
 		notice "the desktop did not build; log: $log"
 		exit 1
 	}
@@ -134,6 +136,7 @@ try)
 		wait "$pid" || true
 		exit 0
 	done
+	keep=1
 	notice "the desktop's window did not stay open; log: $log"
 	exit 1
 	;;

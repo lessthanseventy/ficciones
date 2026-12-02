@@ -64,6 +64,7 @@ pgrep -f "$t/vm/bin/run-try-vm" >/dev/null && fail "a guest is left running"
 # shellcheck disable=SC2016 # expanded by the stub
 stub 'case "$QEMU_OPTS" in *gl=on*) exit 1 ;; esac; echo "$QEMU_OPTS" >"'"$t"'/opts"; sleep 2'
 TRY_VM_GL=1 "$here/try-vm.sh" try >/dev/null 2>&1 || fail "no fallback to software when GL does not start"
+[ -e "$log" ] && fail "the log is left after a window that stayed and closed"
 case "$(cat "$t/opts" 2>/dev/null)" in *" -name try:"[!\ ]*"Ctrl+Alt+G"[!\ ]*" "*) ;; *) fail "the title does not name the key: $(cat "$t/opts" 2>/dev/null)" ;; esac
 
 [ $bad = 0 ] && echo "try-vm script: ok"
