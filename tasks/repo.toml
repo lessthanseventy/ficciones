@@ -148,7 +148,7 @@ description = "the desktop shell's own gate (shell:check), where ags is installe
 run = "command -v ags >/dev/null || { echo 'SKIPPED check:shell — no ags on PATH'; [ -n \"${CHECK_ALLOW_SKIP:-}\" ]; exit; }; mise run shell:check"
 
 ["check"]
-description = "Everything green: the names gate, the cap hook, the session hook and command, the mods' tests, the desktop shell's gate, the manual's drift check, and the flake"
+description = "Everything green: the names gate, arena's shared-names list, the cap hook, the session hook and command, the mods' tests, the desktop shell's gate, the manual's drift check, and the flake"
 depends = ["check:names", "check:arena-contracts", "check:secrets", "check:stack", "check:stack-script", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:stock-settings", "check:claude-profile", "check:claude-profiles", "check:funes-settings", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:switch-reload", "check:restart-pending", "check:sandbox-sweep", "check:tmux-done", "check:session-sweep", "check:hypr-dpms", "check:hypr-nested", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shader-host", "check:shell", "manual:check", "flake:check"]
 
 ["stack:clone"]

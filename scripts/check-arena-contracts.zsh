@@ -9,7 +9,6 @@ if [[ ! -r $list ]]; then
 fi
 # the name as ficciones types it -> its file; a row naming ficciones with no entry here fails
 typeset -A file=(
-  '@arena_claude'     modules/desktop/scripts/statusline-box.sh
   '@arena_claude_ctx' modules/desktop/scripts/statusline-box.sh
   '/sessions'         modules/desktop/scripts/statusline-box.sh
   'palette.sh'        modules/desktop/theme/default.nix
@@ -23,8 +22,8 @@ while IFS='|' read -r _ _ writer reader as _; do
   f=${file[$as]:-}
   (( n++ ))
   if [[ -z $f ]]; then print "FAIL  no ficciones file known for $as"; bad=1
-  elif grep -qF -- $as $root/$f; then print "ok    $f has $as"
+  elif if [[ $as == @* ]]; then grep -qE -- "$as([^A-Za-z0-9_]|\$)" $root/$f; else grep -qF -- $as $root/$f; fi; then print "ok    $f has $as"
   else print "FAIL  $f has no $as"; bad=1; fi
 done < <(grep '^| ' $list)
-(( n >= 5 )) || { print "FAIL  read only $n ficciones rows of $list"; bad=1 }
+(( n >= 4 )) || { print "FAIL  read only $n ficciones rows of $list"; bad=1 }
 exit $bad

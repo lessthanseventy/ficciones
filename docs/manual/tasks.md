@@ -204,7 +204,7 @@ Every verb is `mise run <name>`; the same loop for the human and the agents (AGE
 | verb | does |
 |---|---|
 | `cap` | Run a command once, capture ALL output to a log, print exit + failures + tail — then read the log for more, never re-run (see AGENTS.md) |
-| `check` | Everything green: the names gate, the cap hook, the session hook and command, the mods' tests, the desktop shell's gate, the manual's drift check, and the flake |
+| `check` | Everything green: the names gate, arena's shared-names list, the cap hook, the session hook and command, the mods' tests, the desktop shell's gate, the manual's drift check, and the flake |
 | `install` | after a landing: the home-manager profile applied from main (babylon runs it) |
 | `watch` | Re-run a command on every file change, printing cap's signal — register in the background, edit, get pass/fail automatically (see AGENTS.md) |
 
