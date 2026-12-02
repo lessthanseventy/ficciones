@@ -20,7 +20,7 @@ pids=()
 trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$t"' EXIT
 export XDG_DATA_HOME=$t/data XDG_CONFIG_HOME=$t/data
 export WEB_SOCKETS=$t/web WEB_PROJECTS=$t/projects WEB_THEME=$t/theme WEB_PAGES=$here/pages WEB_SHOW=$t/show
-export WEB_STATUS=$t/status.sock
+export WEB_STATUS=$t/status.sock WEB_PROJECT=$t/project.sock WEB_BOARD=$t/board.json
 
 cat >"$t/demo.caddy" <<CADDY
 {
@@ -51,6 +51,17 @@ done
 pids+=("$proxy")
 "$socat" UNIX-LISTEN:"$WEB_STATUS",fork EXEC:"$here/web-status.sh" &
 pids+=($!)
+cat >"$t/board.json" <<'JSON'
+{"tickets": [
+ {"id": 1, "kind": "epic", "repo": null, "status": "doing", "title": "report v1", "short": null, "epic_id": null},
+ {"id": 2, "kind": "ticket", "repo": "quiet", "status": "doing", "title": "findings by layer", "short": null, "epic_id": 1, "claimed_by": "%9", "stage": null},
+ {"id": 3, "kind": "ticket", "repo": "quiet", "status": "done", "title": "intro", "short": null, "epic_id": 1, "claimed_by": null,
+  "runs": [{"stages": [{"name": "gate", "result": "ok", "detail": "Finished in 104.51s", "ended_at": "2026-12-02T10:00:00Z"}]}]},
+ {"id": 4, "kind": "ticket", "repo": "other", "status": "todo", "title": "not ours", "short": null, "epic_id": null, "claimed_by": null}
+]}
+JSON
+"$socat" UNIX-LISTEN:"$WEB_PROJECT",fork EXEC:"$here/web-project.sh" &
+pids+=($!)
 cat >"$t/broken.sh" <<'SH'
 #!/usr/bin/env bash
 while read -r l && [ -n "${l%$'\r'}" ]; do :; done
@@ -63,7 +74,7 @@ pids+=($!)
 dead=$!
 
 for _ in $(seq 50); do
-	[ -S "$t/web/demo.sock" ] && [ -S "$t/web/broken.sock" ] && [ -S "$t/web/dead.sock" ] && [ -S "$WEB_STATUS" ] &&
+	[ -S "$t/web/demo.sock" ] && [ -S "$t/web/broken.sock" ] && [ -S "$t/web/dead.sock" ] && [ -S "$WEB_STATUS" ] && [ -S "$WEB_PROJECT" ] &&
 		curl -s -o /dev/null "http://127.0.0.1:$port/" && break
 	sleep 0.1
 done
@@ -101,7 +112,12 @@ contains() {
 
 expect "a name reaches its socket" "demo answered 200" demo.localhost
 expect "a name with no socket" " 502" nothere.localhost
-expect "a project's root goes to its shows" " 302" quiet.localhost
+contains "a project's root is its page" '/_web/project.js' quiet.localhost
+contains "the page's rows are babylon's" '"open":1' quiet.localhost /_web/project.json
+contains "the work row names the goal's progress" '"done":1,"total":2' quiet.localhost /_web/project.json
+contains "the sessions row names the pane" '"pane":"%9"' quiet.localhost /_web/project.json
+contains "the gate row is the last landed gate" '"at":"2026-12-02T10:00:00Z","result":"ok","took":"Finished in 104.51s"' quiet.localhost /_web/project.json
+contains "another repo's tickets are not on it" '"work":{"open":1,"doing":[],"goals":[]}' other.localhost /_web/project.json
 contains "a project with nothing shown says so" "Nothing shown yet" quiet.localhost /show/
 contains "the page wears the theme's roles" "--ground" quiet.localhost /_web/theme.css
 [ "$link" = "http://shown.localhost:$port/show/report.html" ] || fail "web-show printed [$link]"

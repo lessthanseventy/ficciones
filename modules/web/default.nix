@@ -1,6 +1,7 @@
 # Local web services by name: NAME.localhost reaches the service listening on
 # $XDG_RUNTIME_DIR/web/NAME.sock, through one Caddy on loopback. A project under ~/projects
-# with no socket gets a page of what `web-show` put in its show directory, at /show/. home.localhost (and bare
+# with no socket gets a page of its work, sessions and last gate from babylon's board, above what `web-show` put in its
+# show directory (at /show/). home.localhost (and bare
 # localhost) is the front page over every name: NAME.json beside a socket says what it is, NAME.site is files.
 {
   config,
@@ -18,6 +19,15 @@ let
       WEB_SHOW = show;
     };
     text = builtins.readFile ./web-show.sh;
+  };
+  web-project = pkgs.writeShellApplication {
+    name = "web-project";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.gnused
+      pkgs.jq
+    ];
+    text = builtins.readFile ./web-project.sh;
   };
   web-status = pkgs.writeShellApplication {
     name = "web-status";
@@ -63,6 +73,7 @@ in
             "WEB_THEME=${config.xdg.configHome}/ficciones/theme"
             "WEB_PAGES=${./pages}"
             "WEB_STATUS=%t/web-status.sock"
+            "WEB_PROJECT=%t/web-project.sock"
           ];
           ExecStart = "${pkgs.caddy}/bin/caddy run --config ${./Caddyfile} --adapter caddyfile";
           Restart = "on-failure";
@@ -80,13 +91,34 @@ in
         };
         Install.WantedBy = [ "sockets.target" ];
       };
-      services."web-status@" = {
-        Unit.Description = "home.localhost's status of every name, one request";
-        Service = {
-          Environment = [ "WEB_SOCKETS=%t/web" ];
-          ExecStart = "${web-status}/bin/web-status";
-          StandardInput = "socket";
-          StandardError = "journal";
+      # A project page's rows: one web-project per request, reading the board babylon keeps.
+      sockets.web-project = {
+        Unit.Description = "a project page's rows from babylon's board";
+        Socket = {
+          ListenStream = "%t/web-project.sock";
+          SocketMode = "0600";
+          Accept = true;
+        };
+        Install.WantedBy = [ "sockets.target" ];
+      };
+      services = {
+        "web-project@" = {
+          Unit.Description = "a project page's rows from babylon's board, one request";
+          Service = {
+            Environment = [ "WEB_BOARD=%t/babylon/board.json" ];
+            ExecStart = "${web-project}/bin/web-project";
+            StandardInput = "socket";
+            StandardError = "journal";
+          };
+        };
+        "web-status@" = {
+          Unit.Description = "home.localhost's status of every name, one request";
+          Service = {
+            Environment = [ "WEB_SOCKETS=%t/web" ];
+            ExecStart = "${web-status}/bin/web-status";
+            StandardInput = "socket";
+            StandardError = "journal";
+          };
         };
       };
     };

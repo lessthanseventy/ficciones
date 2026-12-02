@@ -11,6 +11,11 @@
 		rewrite * /web.css
 		file_server
 	}
+	handle /_web/project.json {
+		reverse_proxy unix/{$WEB_PROJECT} {
+			header_up X-Project {http.request.host.labels.1}
+		}
+	}
 	handle_path /_web/* {
 		root * {$WEB_PAGES}
 		file_server
@@ -77,6 +82,11 @@ http://*.localhost:{$WEB_PORT} {
 				try_files {http.request.host.labels.1}/
 			}
 		}
-		redir @project /show/
+		handle @project {
+			root * {$WEB_PAGES}
+			rewrite * /project.html
+			templates
+			file_server
+		}
 	}
 }

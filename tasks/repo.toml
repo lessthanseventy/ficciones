@@ -135,7 +135,7 @@ description = "the session command sets a session's goal and next, and briefs th
 run = "modules/agents/session.test.sh"
 
 ["check:web"]
-description = "NAME.localhost reaches the service on NAME.sock through the proxy, a project with no socket gets its page of shown things, home.localhost names every service with its state, on loopback only"
+description = "NAME.localhost reaches the service on NAME.sock through the proxy, a project with no socket gets its page: work, sessions and last gate from babylon's board above what was shown, home.localhost names every service with its state, on loopback only"
 run = 'CADDY="$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#caddy)/bin/caddy" SOCAT="$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#socat)/bin/socat" modules/web/web.test.sh'
 
 ["check:shader-host"]
