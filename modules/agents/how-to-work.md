@@ -95,7 +95,8 @@ merging main in. Rewriting history that is already pushed or shared is the human
   for the code on `origin/main`.
 - **A gate is its own call.** Run the check, read its answer, then push in a separate command.
   Never join a check to a push or a deploy in one command: with `;` the push runs whether it
-  passed or not. Do not discard a tool's own summary to rebuild one with tail.
+  passed or not. Do not discard a tool's own summary to rebuild one with tail. A gate is read from
+  its log's result line, with the test count, never from a wrapper's `ok` or an agent's report.
   In a repo on babylon (its tickets and `submit_ticket`), the gate is babylon's: run the tests of
   what you changed, commit, and `submit_ticket`; babylon runs the whole gate once, then lands it.
   A repo joins babylon with a `mise run check` that passes from a clean checkout (it fetches its
@@ -106,8 +107,10 @@ merging main in. Rewriting history that is already pushed or shared is the human
   the loop itself). For state nothing will notify you about (a PR merging, a remote queue), use the
   harness's own tracked monitor: bounded, reading the state itself, ending on every terminal state,
   not only the good one. Before saying nothing is running, check your agents and background shells too.
-- **The shell is zsh.** An unquoted `$var` is not word-split, so never keep a command in a variable;
-  use a function.
+- **The shell is zsh, and in a Claude session it word-splits.** Sessions start zsh with
+  `SH_WORD_SPLIT NO_NOMATCH NO_BANG_HIST` (`~/.claude/zsh/.zshenv`), on purpose, so bash-style
+  commands work; a clean shell does not split. A zsh script or test never relies on either: it starts
+  with `emulate -R zsh`. Never keep a command in a variable; use a function.
 - **A tmux server of your own is `-L`.** Start one for a probe or a test with
   `tmux -L <name> -f /dev/null …` (or `-S <socket>`), carry the same `-L` on every later call, and
   end it with `tmux -L <name> kill-server`. `TMUX_TMPDIR` does not make one private inside a pane:
