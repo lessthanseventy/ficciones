@@ -154,6 +154,8 @@ in
   # autoCompactWindow: a 1M-window session otherwise grows to ~1M before compacting, and every
   # call re-reads all of it (one week-long session was 40% of a week's tokens at 455k a call).
   # 433k, as Claude Code compacts 33k short of the figure: at 400k.
+  # menard@menard false (menard_off): menard is on only where a repo's own tracked
+  # .claude/settings.json turns it on; profiles (./claude-profiles.nix) keep their own value.
   # In arena.json:
   # CLAUDE_CODE_PLUGIN_DIRS: arena's and babylon's plugins and the mods, each by its store path,
   # since the plugin loader refuses a module reached through a home.file symlink.
