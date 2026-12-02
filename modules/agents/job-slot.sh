@@ -3,6 +3,7 @@
 # runs (builds, suites, gates, installs) overlap however many Claudes are open.
 # job-slot --status: one line, slots= busy= waiting= temp= load=.
 # Slots are flock'd files; a lock dies with its holder, so a killed run never strands one.
+# JOB_SLOT_WEIGHT=N makes a run hold N slots (capped at the open slot count) for its whole length.
 dir=${JOB_SLOT_DIR:-${XDG_RUNTIME_DIR:-/tmp}/job-slots}
 max=${JOB_SLOTS:-3}
 mkdir -p "$dir"
@@ -51,21 +52,37 @@ fi
 [ -n "$JOB_SLOT" ] && exec "$@"
 
 trap 'rm -f "$dir/wait-$$"' EXIT
+want=${JOB_SLOT_WEIGHT:-1}
+case $want in '' | *[!0-9]* | 0) want=1 ;; esac
 start=$SECONDS
 said=
 while :; do
 	n=$(slots)
-	for ((i = 0; i < n; i++)); do
-		exec 9>"$dir/slot-$i"
-		if flock -n 9; then
-			rm -f "$dir/wait-$$"
-			[ -n "$said" ] && echo "job-slot: got slot $i after $((SECONDS - start))s" >&2
-			# 9>&- keeps the lock off the command, so a daemon it leaves running never holds a slot.
-			JOB_SLOT=$i "$@" 9>&-
-			exit $?
+	w=$want
+	[ "$w" -le "$n" ] || w=$n
+	# All w files or none: a run that waits holds nothing, so two heavy runs never each hold part.
+	fds=()
+	got=()
+	for ((i = 0; i < n && ${#got[@]} < w; i++)); do
+		exec {fd}>"$dir/slot-$i"
+		if flock -n "$fd"; then
+			fds+=("$fd")
+			got+=("$i")
+		else
+			exec {fd}>&-
 		fi
-		exec 9>&-
 	done
+	if [ "${#got[@]}" -eq "$w" ]; then
+		rm -f "$dir/wait-$$"
+		[ -n "$said" ] && echo "job-slot: got slot ${got[*]} after $((SECONDS - start))s" >&2
+		# The command gets no copy of the lock fds, so a daemon it leaves running never holds a slot.
+		(
+			for fd in "${fds[@]}"; do exec {fd}>&-; done
+			JOB_SLOT=${got[0]} exec "$@"
+		)
+		exit $?
+	fi
+	for fd in "${fds[@]}"; do exec {fd}>&-; done
 	if [ -z "$said" ]; then
 		: >"$dir/wait-$$"
 		echo "job-slot: all $n slots busy, waiting" >&2

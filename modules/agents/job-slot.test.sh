@@ -59,4 +59,29 @@ is "a daemon left behind holds no slot" "$(busy)" "0"
 
 is "agent-work --slot runs in a slot" "$(bash "$here/agent-work.sh" --slot 'echo $JOB_SLOT')" "0"
 is "agent-work alone takes none" "$(bash "$here/agent-work.sh" 'echo ${JOB_SLOT:-none}')" "none"
+
+export JOB_SLOTS=3
+await_busy() {
+	for _ in $(seq 50); do
+		[ "$(busy)" = "$1" ] && return
+		sleep 0.1
+	done
+}
+JOB_SLOT_WEIGHT=2 job-slot sleep 2 &
+await_busy 2
+is "a weight of 2 holds two slots" "$(busy)" "2"
+JOB_SLOT_WEIGHT=2 job-slot echo second 2>"$tmp/err" >"$tmp/out" &
+sleep 0.5
+is "a weight-2 run with one slot free holds none of it" "$(busy)" "2"
+wait
+is "it runs once two are free" "$(cat "$tmp/out")" "second"
+JOB_SLOT_WEIGHT=9 job-slot sleep 2 &
+await_busy 3
+is "a weight above the slot count takes all slots" "$(busy)" "3"
+wait
+JOB_SLOT_WEIGHT=1 job-slot sleep 2 &
+await_busy 1
+is "a weight of 1 holds one slot" "$(busy)" "1"
+wait
+is "a junk weight is one slot" "$(JOB_SLOT_WEIGHT=x job-slot sh -c 'echo $JOB_SLOT')" "0"
 exit $bad
