@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One HTTP answer on stdin/stdout (a systemd Accept=yes socket): what babylon's board says of the project named
-# in the X-Project header, as JSON: its work, the sessions holding its tickets, and its last gate.
-# The board keeps only what is open or done in the last six hours, so an older gate is not on it.
+# in the X-Project header, as JSON: its work, who is working in it, and its last gate.
+# A ticket in try is landed. The board keeps only what is open or done in the last six hours, so an older gate is not on it.
 set -euo pipefail
 name=
 while IFS= read -r line && [ -n "${line%$'\r'}" ]; do
@@ -20,11 +20,12 @@ reply() {
 
 body=$(jq -c --arg name "$name" '
   def title: .short // .title;
+  def landed: .status == "done" or .status == "try";
   [.tickets[] | select(.repo == $name and .kind == "ticket")] as $t
   | {
       name: $name,
       work: {
-        open: ([$t[] | select(.status != "done")] | length),
+        open: ([$t[] | select(landed | not)] | length),
         doing: [$t[] | select(.status == "doing") | {id, title: title}],
         goals: [
           .tickets as $all
@@ -32,17 +33,19 @@ body=$(jq -c --arg name "$name" '
           | ($all[] | select(.id == $e and .status != "done")) as $epic
           | {
               id: $epic.id, title: ($epic | title),
-              done: ([$all[] | select(.epic_id == $e and .status == "done")] | length),
+              done: ([$all[] | select(.epic_id == $e and landed)] | length),
               total: ([$all[] | select(.epic_id == $e)] | length)
             }
         ]
       },
-      sessions: [
-        $t[] | select(.claimed_by != null and (.status == "doing" or .status == "review"))
-        | {pane: .claimed_by, ticket: .id, title: title, status, stage}
-      ],
+      sessions: (
+        [.plan.now[]? | select(.repo == $name)
+          | {name: "#\(.ticket) \(.short // .title)", state: (.session.state // .state), doing: (.session.doing // null)}]
+        + [.projects[]? | select(.repos | index($name)) | .sessions[]?
+          | {name: (.name // .goal // .id), state: (.state // null), doing: (.goal // null)}]
+      ),
       gate: (
-        [$t[] | select(.status == "done") | {ticket: .id, gate: ([.runs[-1].stages[]? | select(.name == "gate")] | last)} | select(.gate != null)]
+        [$t[] | {ticket: .id, gate: ([.runs[-1].stages[]? | select(.name == "gate" and .ended_at != null)] | last)} | select(.gate != null)]
         | sort_by(.gate.ended_at) | last
         | if . == null then null
           else {ticket, at: .gate.ended_at, result: .gate.result, took: .gate.detail} end

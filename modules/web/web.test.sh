@@ -52,11 +52,17 @@ pids+=("$proxy")
 "$socat" UNIX-LISTEN:"$WEB_STATUS",fork EXEC:"$here/web-status.sh" &
 pids+=($!)
 cat >"$t/board.json" <<'JSON'
-{"tickets": [
+{"plan": {"now": [{"repo": "quiet", "ticket": 2, "short": "findings by layer", "state": "building", "session": {"state": "working", "doing": "drafting the layer-4 report"}}]},
+ "projects": [{"name": "Quiet", "repos": ["quiet"], "sessions": [{"name": "the kept one", "state": "idle"}]}],
+ "tickets": [
  {"id": 1, "kind": "epic", "repo": null, "status": "doing", "title": "report v1", "short": null, "epic_id": null},
  {"id": 2, "kind": "ticket", "repo": "quiet", "status": "doing", "title": "findings by layer", "short": null, "epic_id": 1, "claimed_by": "%9", "stage": null},
  {"id": 3, "kind": "ticket", "repo": "quiet", "status": "done", "title": "intro", "short": null, "epic_id": 1, "claimed_by": null,
   "runs": [{"stages": [{"name": "gate", "result": "ok", "detail": "Finished in 104.51s", "ended_at": "2026-12-02T10:00:00Z"}]}]},
+ {"id": 5, "kind": "ticket", "repo": "quiet", "status": "try", "title": "landed, untried", "short": null, "epic_id": 1, "claimed_by": null,
+  "runs": [{"stages": [{"name": "gate", "result": "ok", "detail": "Finished in 90s", "ended_at": "2026-12-02T11:00:00Z"}]}]},
+ {"id": 6, "kind": "ticket", "repo": "quiet", "status": "review", "title": "gate running", "short": null, "epic_id": null, "claimed_by": null,
+  "runs": [{"stages": [{"name": "gate", "result": null, "detail": null, "ended_at": null}]}]},
  {"id": 4, "kind": "ticket", "repo": "other", "status": "todo", "title": "not ours", "short": null, "epic_id": null, "claimed_by": null}
 ]}
 JSON
@@ -113,10 +119,11 @@ contains() {
 expect "a name reaches its socket" "demo answered 200" demo.localhost
 expect "a name with no socket" " 502" nothere.localhost
 contains "a project's root is its page" '/_web/project.js' quiet.localhost
-contains "the page's rows are babylon's" '"open":1' quiet.localhost /_web/project.json
-contains "the work row names the goal's progress" '"done":1,"total":2' quiet.localhost /_web/project.json
-contains "the sessions row names the pane" '"pane":"%9"' quiet.localhost /_web/project.json
-contains "the gate row is the last landed gate" '"at":"2026-12-02T10:00:00Z","result":"ok","took":"Finished in 104.51s"' quiet.localhost /_web/project.json
+contains "the page's rows are babylon's" '"open":2' quiet.localhost /_web/project.json
+contains "the work row names the goal's progress, a try step counted" '"done":2,"total":3' quiet.localhost /_web/project.json
+contains "the sessions row names who is working and on what" '"name":"#2 findings by layer","state":"working","doing":"drafting the layer-4 report"' quiet.localhost /_web/project.json
+contains "the sessions row has the project's kept sessions" '"name":"the kept one","state":"idle"' quiet.localhost /_web/project.json
+contains "the gate row is the last finished gate, a try ticket's" '"ticket":5,"at":"2026-12-02T11:00:00Z","result":"ok","took":"Finished in 90s"' quiet.localhost /_web/project.json
 contains "another repo's tickets are not on it" '"work":{"open":1,"doing":[],"goals":[]}' other.localhost /_web/project.json
 contains "a project with nothing shown says so" "Nothing shown yet" quiet.localhost /show/
 contains "the page wears the theme's roles" "--ground" quiet.localhost /_web/theme.css

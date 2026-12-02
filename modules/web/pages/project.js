@@ -25,7 +25,7 @@ const sessions = (list) =>
   section(
     "sessions",
     ...(list.length
-      ? list.map((s) => line(`${s.pane}  #${s.ticket} ${s.title} · ${s.stage || s.status}`))
+      ? list.map((s) => line([s.name, s.state, s.doing && `"${s.doing}"`].filter(Boolean).join("  ")))
       : [line("nobody is working in it", "none")]),
   );
 
@@ -53,10 +53,14 @@ const get = async (url, accept) => {
 
 async function draw() {
   const [board, items] = await Promise.all([
-    get("/_web/project.json", "application/json"),
+    get("/_web/project.json", "application/json").catch((e) => e),
     get("/show/", "application/json").catch(() => []),
   ]);
-  rows.replaceChildren(work(board.work), sessions(board.sessions), gate(board.gate), shown(items));
+  const above =
+    board instanceof Error
+      ? [section("board", line(`The board did not answer: ${board.message}`, "none"))]
+      : [work(board.work), sessions(board.sessions), gate(board.gate)];
+  rows.replaceChildren(...above, shown(items));
 }
 
-draw().catch((e) => rows.replaceChildren(line(`The board did not answer: ${e.message}`)));
+draw();
