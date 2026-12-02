@@ -24,7 +24,11 @@ K_OID='' K_GIT='' K_LINES=0
 # and whether it stands on the floor, lies in it, hangs on the wall or from the ceiling
 K_HOME=(rug 46 160 in bed 24 40 floor bowl 57 70 floor window 46 100 wall hole 100 100 floor
 	post 80 140 floor ball 38 150 floor lamp 4 180 floor chandelier 62 200 ceiling tank 65 220 floor
-	shelf 72 240 wall bookcase 10 280 floor frame 17 300 wall vanity 33 340 floor palm 93 360 floor)
+	shelf 72 240 wall bookcase 10 280 floor frame 17 300 wall vanity 33 340 floor palm 93 360 floor
+	clock 54 200 wall calendar 40 300 wall)
+# where the clock's hand ends at each hour, across and down its face
+K_HAND_X=(3 4 5 5 5 4 3 2 1 1 1 2)
+K_HAND_Y=(1 1 2 3 4 5 5 5 4 3 2 1)
 # what gathers in it, in the order it arrives: THING PERCENT-ACROSS
 K_THINGS=(box 75 books 15 mug 52 paper 36 plant 88 crumple 7 yarn 61 bottle 20 pizza 42)
 
@@ -100,7 +104,7 @@ text() {
 	K_X=$2
 	for ((i = 0; i < ${#1}; i++)); do
 		c=${1:i:1}
-		[ "$c" = " " ] || printf 'ch.%s %d %d %s\n' "$c" "$K_X" "$3" "$4" >>"$K_STATE/gauges.at"
+		[ "$c" = " " ] || printf 'ch.%s %d %d %s\n' "$c" "$K_X" "$3" "$4" >>"$K_STATE/${K_OUT:-gauges.at}"
 		K_X=$((K_X + 4))
 		[ "$c" = m ] && K_X=$((K_X + 2))
 	done
@@ -154,7 +158,8 @@ kitty_gauge() {
 # shellcheck disable=SC2034  # ROOM1 and ROOM2 are the bar's to read
 kitty_scene() {
 	local from=$1 ctx=${2:-0} rc k aw ah ax rs rw fat things mood=walk sky=day hour month slot key i name x up pal
-	local react='' start='' pw ph bunting=PV
+	local react='' start='' pw ph bunting=PV R=0
+	local -a hangs=(hang.star hang.heart hang.gem flag)
 	local -a was is
 	local -A SW SH AT
 	ROOM1='' ROOM2=''
@@ -187,10 +192,20 @@ kitty_scene() {
 		AT[${4:-$1}]=$((rs + (rw - SW[$1]) * $2 / 100))
 		printf '%s %d %d -\n' "$1" "${AT[${4:-$1}]}" "${3:-0}" >>"$K_STATE/places"
 	}
-	# bunting along the top of what the bar's first row leaves to see
-	i=0
-	for ((x = ax; x < aw; x += 10)); do
-		printf 'string %d %d q\nflag %d %d %s\n' "$x" $((ah - 2)) "$x" $((ah - 5)) "${bunting:i++ % 2:1}" >>"$K_STATE/places"
+	# a moulding along the top of what the bar's first row leaves to see, and what hangs from it:
+	# the same from one repaint to the next, and no two stretches of it alike
+	for ((x = ax; x < aw; x += 10)); do printf 'string %d %d q\n' "$x" $((ah - 2)) >>"$K_STATE/places"; done
+	K_RND=11
+	for ((x = ax + 6; x < aw - 16; x += 14 + R)); do
+		rnd 4
+		name=${hangs[R]}
+		rnd 2
+		if [ "$name" = flag ]; then
+			for i in 0 5 10; do printf 'flag %d %d %s\n' $((x + i)) $((ah - 5)) "${bunting:R:1}" >>"$K_STATE/places"; done
+		else
+			printf '%s %d %d %s\n' "$name" "$x" $((ah - 2 - SH[$name])) "${bunting:R:1}" >>"$K_STATE/places"
+		fi
+		rnd 34
 	done
 	for ((i = 0; i < ${#K_HOME[@]}; i += 4)); do
 		name=${K_HOME[i]} up=0
@@ -210,6 +225,15 @@ kitty_scene() {
 		[ "$up" -lt -1 ] && up=0
 		place "$name" "${K_HOME[i + 1]}" "$up" "${K_HOME[i]}"
 	done
+	if [ -n "${AT[clock]:-}" ]; then
+		up=$((ah - 6 - SH[clock])) i=$((hour % 12))
+		printf 'dot %d %d x\n' $((AT[clock] + K_HAND_X[i])) $((up + 6 - K_HAND_Y[i])) \
+			$((AT[clock] + (3 + K_HAND_X[i] + (K_HAND_X[i] > 3)) / 2)) $((up + 6 - (3 + K_HAND_Y[i] + (K_HAND_Y[i] > 3)) / 2)) >>"$K_STATE/places"
+	fi
+	if [ -n "${AT[calendar]:-}" ]; then
+		printf -v name '%(%d)T' -1
+		K_OUT=places text "$name" $((AT[calendar] + 2)) $((ah - 6 - SH[calendar] + 1)) x
+	fi
 	for ((i = 0; i < things; i++)); do place "${K_THINGS[i * 2]}" "${K_THINGS[i * 2 + 1]}"; done
 	[ "$things" -ge 7 ] && printf 'web %d %d -\n' "$ax" $((ah - 1 - SH[web])) >>"$K_STATE/places"
 

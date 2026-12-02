@@ -642,3 +642,47 @@ bbbbbbbbbb
 #####.
 .###..
 ..#...
+
+== hang.star
+.#.
+.#.
+.#.
+###
+.#.
+
+== hang.heart
+.#.
+#.#
+###
+.#.
+
+== hang.gem
+.#.
+.#.
+.#.
+.#.
+###
+.#.
+
+== clock
+.ooooo.
+owwwwwo
+owwwwwo
+owwxwwo
+owwwwwo
+owwwwwo
+.ooooo.
+
+== dot
+#
+
+== calendar
+ppppppppppp
+ppppppppppp
+wwwwwwwwwww
+wwwwwwwwwww
+wwwwwwwwwww
+wwwwwwwwwww
+wwwwwwwwwww
+wwwwwwwwwww
+wwwwwwwwwww
