@@ -62,6 +62,10 @@ run = "modules/agents/allow-merge.test.sh"
 description = "the rail companion's settings allow nothing that changes the machine: Bash, Edit, Write and menard are denied, and only its few babylon tools are allowed"
 run = "modules/agents/funes-settings.test.sh"
 
+["reads:babylon"]
+description = "babylon's gate runs this against its own change: the rail companion's wall still names tools babylon has"
+run = "modules/agents/funes-settings.test.sh"
+
 ["check:asterion-seed"]
 description = "Asterion's calendar feed and own bot token are seeded once from agenix, at 0600"
 run = "modules/agents/asterion-seed.test.sh"

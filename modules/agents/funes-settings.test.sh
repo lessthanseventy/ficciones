@@ -2,10 +2,10 @@
 # The rail companion's wall (funes-settings.json): nothing that changes the machine is allowed, the
 # tools that would are denied, and the only babylon tools allowed are its few: dontAsk refuses the
 # rest, new ones included, so no babylon tool is named in the deny list (a deny would beat an allow).
-# Args: [settings file] (default: the one beside this script). BABYLON_SERVER: babylon's MCP server source.
+# Args: [settings file] (default: the one beside this script). BABYLON_SERVER: babylon's MCP server source (default: under BABYLON_CHECKOUT, else ~/projects/babylon).
 # shellcheck disable=SC2016 # the $names in single quotes are jq's
 settings="${1:-$(cd "$(dirname "$0")" && pwd)/funes-settings.json}"
-server="${BABYLON_SERVER:-$HOME/projects/babylon/lib/babylon/mcp/server.ex}"
+server="${BABYLON_SERVER:-${BABYLON_CHECKOUT:-$HOME/projects/babylon}/lib/babylon/mcp/server.ex}"
 babylon=mcp__plugin_babylon_babylon__
 own='["file_idea","ask_human","journal","inbox","list_tickets","get_ticket","digest"]'
 fail=0
