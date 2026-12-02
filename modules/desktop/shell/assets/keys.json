@@ -97,7 +97,7 @@
  {
   "group": "shell",
   "keys": "SUPER+U",
-  "does": "tell the orchestrator"
+  "does": "orchestrator card: what needs you, tell it"
  },
  {
   "group": "shell",

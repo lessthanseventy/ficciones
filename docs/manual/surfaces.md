@@ -44,10 +44,13 @@ at 4:04 it says `404` (the time cannot be found), at 3:14 `π`.
 
 **The bar's orchestrator cell says what waits on you.** `▲ N · orchestrator: <state>`: N is the
 length of `needs_you` in `$XDG_RUNTIME_DIR/babylon/shell.json`, the state is
-the orchestrator's session record (working, waits on you, idle, restarting, off). A click opens
-arena on its inbox (`arena inbox`). `SUPER+U` opens a one-line entry, `tell the orchestrator ❯`: Enter
-runs `babylon tell "<line>"` and closes it (the cell then says `on it`, then `answered`, until its
-next click); a refusal stays in the entry with babylon's reason; Esc sends nothing.
+the orchestrator's session record (working, waits on you, idle, restarting, off). A click, or
+`SUPER+U`, opens its card: each item that needs you, with a button for each of its actions the bar
+can run and one that opens it in arena (an action that needs words or a tmux popup is left to
+arena); what asks nothing of you, an unpushed repo or a `later` item, is grey and last. Under them,
+`tell the orchestrator ❯` (focused by `SUPER+U`): Enter runs `babylon tell "<line>"` and closes the
+card (the cell then says `on it`, then `answered`, until `go to arena`); a refusal stays with
+babylon's reason; Esc sends nothing. `go to arena` opens arena on its inbox (`arena inbox`).
 
 **Funes, the one you talk to, is a cell at the rail's foot.** A click, or `SUPER+M`, opens a terminal
 on the right edge attached to Funes's Claude session (`tmux -L funes attach -t funes`); the same key,

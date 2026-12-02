@@ -58,7 +58,7 @@ function raise(i: Item, n: number, socket: string | null) {
   })
 }
 
-function run(argv: string[]) {
+export function run(argv: string[]) {
   try {
     const p = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDERR_SILENCE)
     p.wait_async(null, (_, r) => {

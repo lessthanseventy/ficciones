@@ -1,5 +1,6 @@
-// Tell the orchestrator (Super+U) or the house (Super+Shift+U): a one-line entry at the top of the screen. Enter runs
-// `babylon tell "<line>"` or `asterion -- --tell "<line>"` and closes; a refusal stays open with its reason; Esc sends nothing.
+// Tell the house (Super+Shift+U): a one-line entry at the top of the screen. Enter runs
+// `asterion -- --tell "<line>"` and closes; a refusal stays open with its reason; Esc sends nothing.
+// (Super+U tells the orchestrator from the bar's card, panes/OrchestratorCard.tsx.)
 // "This is wrong" (Super+Shift+B) grabs the screen first, then asks for the sentence, and files both as a want.
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
@@ -24,7 +25,7 @@ let shot: string | undefined
 const TITLE: Record<Dest, string> = { work: "TELL", house: "TELL HOUSE", wrong: "THIS IS WRONG" }
 const PS: Record<Dest, string> = { work: "tell the orchestrator ❯", house: "tell the house ❯", wrong: "what is wrong ❯" }
 
-const run: Run = (argv) =>
+export const run: Run = (argv) =>
   new Promise((resolve, reject) => {
     try {
       const p = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDERR_PIPE)

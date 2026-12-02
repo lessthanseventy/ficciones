@@ -1,7 +1,7 @@
 // node --test lib/orchestrator-core.test.mjs (mise shell:test): the bar's orchestrator cell from a fake session record and board.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { cell, followTold } from "./orchestrator-core.ts"
+import { cell, followTold, rows } from "./orchestrator-core.ts"
 import { parse } from "./board-core.ts"
 
 const card = (id, extra = {}) => ({ id, status: "todo", title: `t${id}`, repo: "x", claimed_by: null, ask: null, stage: null, blocked_by: [], ...extra })
@@ -122,4 +122,22 @@ test("narrow: the paused part goes first, then the orchestrator state, never the
 
 test("a board with no repo_caps has no paused repos", () => {
   assert.equal(cell(board(), session("done")).paused, "")
+})
+
+test("the card's rows: actions the bar can run are buttons, a tmux popup is not, and what asks nothing is dim and last", () => {
+  const item = (id, extra) => ({ id, kind: "k", tier: null, status: false, ticket: null, repo: "x", text: id, actions: [], ...extra })
+  const push = { key: "⏎", label: "push", argv: ["babylon", "push", "x"] }
+  const look = { key: "l", label: "look", argv: ["tmux", "display-popup", "-E", "git log"] }
+  const words = { key: "a", label: "answer", argv: null }
+  const got = rows([
+    item("unpushed", { status: true, actions: [push, look] }),
+    item("later", { tier: "later", ticket: 7, actions: [push] }),
+    item("ask", { tier: "now", ticket: 9, actions: [words, push] }),
+  ])
+  assert.deepEqual(got.map((r) => [r.id, r.dim, r.ticket, r.buttons.map((b) => b.label)]), [
+    ["ask", false, 9, ["push"]],
+    ["unpushed", true, null, ["push"]],
+    ["later", true, 7, ["push"]],
+  ])
+  assert.deepEqual(got[0].buttons[0].argv, ["babylon", "push", "x"])
 })

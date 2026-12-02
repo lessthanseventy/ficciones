@@ -286,3 +286,11 @@ $card-hues: (
 .states .state { font-size: $size; min-width: 22px; &.red { color: $alarm; } &.cyan { color: $key; } &.dim { color: $meta; } &.amber { color: $body; } }
 // measured: the tunnel glyph inked 5 left, its label 2 wide of the gap
 .sys .item.vpn { margin-top: 1px; margin-bottom: -3px; .icon { margin-right: 6px; margin-left: 0; margin-bottom: -4px; } .sm { font-size: 9px; } &.live .icon, &.live .sm { color: $live; } }
+
+// ── bar: the orchestrator's card ───────────────────────────────────────────
+.card-orch {
+  min-width: 520px;
+  .need.dim label { color: $meta; }
+  .act { padding: 0 $sp-2; label { color: $key; } &:hover label { color: $max-contrast; } }
+  .refusal { color: $attention; }
+}

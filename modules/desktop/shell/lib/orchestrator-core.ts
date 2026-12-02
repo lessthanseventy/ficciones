@@ -1,5 +1,5 @@
 // The pure half of the bar's orchestrator cell: `▲ N · working/cap · orchestrator: <state> · held · <repos> paused`.
-import type { Board } from "./board-core"
+import type { Board, Item } from "./board-core"
 import type { Session } from "./sessions-core"
 
 /** A line told to the orchestrator, from `at` (whole unix seconds, taken before babylon ran, as the records' are): `sent` until its turn on it starts, `on it` while it runs, `answered` after. */
@@ -33,4 +33,17 @@ export function cell(b: Board | null, session: Session | null, told: Told = null
     : fits(full + held) ? { text: full, held, paused: "" }
     : { text: lead.join(" · "), held, paused: "" }
   return { ...shown, dim: n === 0, attention: state === "waits on you" || state === "stalled" }
+}
+
+export type Button = { label: string; argv: string[] }
+export type Row = { id: string; text: string; ticket: number | null; dim: boolean; buttons: Button[] }
+
+/** The card's rows: what asks something of you first, then what is only status or later. An action with no argv needs words, and a `tmux` one needs a client the bar has not: arena takes both. */
+export function rows(items: Item[]): Row[] {
+  const out = items.map((i) => ({
+    id: i.id, text: i.text, ticket: i.ticket,
+    dim: i.status || i.tier === "later" || i.tier === "system",
+    buttons: i.actions.filter((a) => a.argv && a.argv[0] !== "tmux").map((a) => ({ label: a.label, argv: a.argv as string[] })),
+  }))
+  return [...out.filter((r) => !r.dim), ...out.filter((r) => r.dim)]
 }

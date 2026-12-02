@@ -1,4 +1,6 @@
-import { capture } from "../lib/hypr"
+import { capture, hypr } from "../lib/hypr"
+import { hoverPopover, cards, type HoverPop } from "../lib/hover"
+import { OrchestratorCard } from "../panes/OrchestratorCard"
 import { nextUp, untilText } from "../lib/nextup"
 import { kbd, layoutShort } from "../lib/kbd"
 import { awake } from "../lib/awake"
@@ -20,9 +22,7 @@ import { PerfCells } from "../panes/PerfCells"
 import { Panel, LazyPopover } from "../lib/tui"
 import { RuleV, RuleH } from "../lib/tui"
 import { pct, hhmm } from "../lib/format"
-import { board } from "../lib/board"
-import { orchestratorCell, noteShown } from "../lib/orchestrator"
-import { goToInbox } from "../lib/sessions"
+import { orchestratorCell } from "../lib/orchestrator"
 import { quietOsd } from "./Osd"
 
 /** The brightness slider (lib/brightness.ts picks the backend). */
@@ -136,19 +136,41 @@ function RecCell() {
   )
 }
 
-/** What waits on you and what the orchestrator is doing, in one cell; working/cap, held and paused repos beside them; a click opens arena on its inbox. */
-function OrchestratorCell() {
+const orchPops = new Map<string, { pop: HoverPop; entry: () => Gtk.Entry | null }>()
+
+/** Super+U: the focused monitor's card, its tell line focused. */
+export function toggleOrchestratorCard() {
+  const o = orchPops.get(hypr.focusedMonitor?.name ?? "") ?? [...orchPops.values()][0]
+  if (!o) return
+  o.pop.toggle()
+  if (o.pop.open()) GLib.idle_add(GLib.PRIORITY_DEFAULT, () => { o.entry()?.grab_focus(); return GLib.SOURCE_REMOVE })
+}
+
+/** What waits on you and what the orchestrator is doing, in one cell; working/cap, held and paused repos beside them; a click opens its card. */
+function OrchestratorCell({ connector, win }: { connector: string; win: () => Astal.Window }) {
+  let pop: HoverPop
+  let entry: Gtk.Entry | null = null
   return (
-    <button
+    <menubutton
       cssClasses={orchestratorCell((c) => ["cell", "orch", "clickable", ...(c.dim ? ["dim"] : []), ...(c.attention ? ["await"] : [])])}
-      onClicked={() => { noteShown(); goToInbox(board.peek()?.socket ?? null) }}
+      direction={Gtk.ArrowType.DOWN}
+      $={(self) => {
+        // the bar takes no keys, so the tell line could not be typed in without this while the card is up
+        pop = hoverPopover(self, "bar", undefined, { onShow: () => { win().keymode = Astal.Keymode.EXCLUSIVE } })
+        ;(self.popover as Gtk.Popover).connect("closed", () => { win().keymode = Astal.Keymode.NONE; entry = null })
+        orchPops.set(connector, { pop, entry: () => entry })
+        cards.set("orchestrator", pop)
+      }}
     >
       <box>
         <label label={orchestratorCell((c) => c.text)} />
         <label cssClasses={["held"]} label={orchestratorCell((c) => c.held)} visible={orchestratorCell((c) => c.held !== "")} />
         <label label={orchestratorCell((c) => c.paused)} visible={orchestratorCell((c) => c.paused !== "")} />
       </box>
-    </button>
+      <LazyPopover cssClasses={["pop", "pop-orch"]}>
+        {() => <OrchestratorCard close={() => pop.close()} entryRef={(e) => (entry = e)} />}
+      </LazyPopover>
+    </menubutton>
   )
 }
 
@@ -200,7 +222,7 @@ export default function Bar({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
   let win: Astal.Window
   const { TOP, LEFT, RIGHT } = Astal.WindowAnchor
 
-  onCleanup(() => win.destroy())
+  onCleanup(() => { win.destroy(); orchPops.delete(gdkmonitor.connector ?? "") })
 
   return (
     <window
@@ -217,7 +239,7 @@ export default function Bar({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
       <box>
         <Windows connector={gdkmonitor.connector ?? ""} />
         <box hexpand />
-        <OrchestratorCell />
+        <OrchestratorCell connector={gdkmonitor.connector ?? ""} win={() => win} />
         <NextUpCell />
         <box hexpand />
         <StateCells />

@@ -510,7 +510,7 @@ bind(M .. " + C", exec(shell .. "/shell-req.sh toggle deck"))
 -- shell). non_consuming: every Super+key bind still fires
 hl.bind("SUPER_L", function() hl.exec_cmd(shell .. "/shell-req.sh super down") end, { non_consuming = true })
 hl.bind("SUPER_L", function() hl.exec_cmd(shell .. "/shell-req.sh super up") end, { non_consuming = true, release = true })
-bind(M .. " + U", exec("astal-shell toggle tell"))
+bind(M .. " + U", exec("astal-shell toggle orchestrator"))
 bind(M .. " + SHIFT + U", exec("astal-shell toggle tell house"))
 bind(M .. " + M", exec("astal-shell toggle funes")) -- Funes, the rail companion
 bind(M .. " + SHIFT + B", exec("astal-shell wrong")) -- this is wrong: the screen and a sentence, filed as a want

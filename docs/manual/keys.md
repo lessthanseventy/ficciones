@@ -31,7 +31,7 @@ Generated from `modules/desktop/hypr/hyprland.lua` by `mise run manual:gen` — 
 | `SUPER+SHIFT+I` | calendar drawer |
 | `SUPER+N` | notifications |
 | `SUPER+C` | deck: log · media · timer |
-| `SUPER+U` | tell the orchestrator |
+| `SUPER+U` | orchestrator card: what needs you, tell it |
 | `SUPER+SHIFT+U` | tell the house |
 | `SUPER+M` | Funes, the rail companion |
 | `SUPER+SHIFT+B` | this is wrong: the screen and a sentence, filed as a want |
