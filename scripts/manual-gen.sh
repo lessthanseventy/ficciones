@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Write the generated manual pages (docs/manual/{keys,tasks,palette}.md) from their sources, and
 # the keys again as the shell's cheatsheet data (modules/desktop/shell/assets/keys.json).
-# `--check` only diffs, exit 1 on drift — `mise run manual:check`. Same rule as theme-gen.sh:
+# `--check` only diffs, exit 1 on drift — `mise run manual:check`; tasks.md is the exception: it is
+# git-ignored and written only here, since every ticket that adds a task would conflict on it. Same rule as theme-gen.sh:
 # a page with a source is never edited by hand.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -175,6 +176,7 @@ for f in keys.md tasks.md palette.md keys.json; do
 	dst="docs/manual/$f"
 	[ "$f" = keys.json ] && dst="modules/desktop/shell/assets/keys.json"
 	if [ "$mode" = "--check" ]; then
+		[ "$f" = tasks.md ] && continue
 		if ! diff -u "$dst" "$out/$f" >/dev/null 2>&1; then
 			echo "manual:check — $dst drifts from its source (run: mise run manual:gen)"
 			rc=1

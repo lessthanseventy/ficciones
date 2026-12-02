@@ -58,3 +58,6 @@ HANDOFF.md
 # Claude Code writes these into a mod it loads from a folder
 modules/agents/mods/*/tsconfig.json
 modules/agents/mods/*/.claude-plugin/types/
+
+# generated on demand by `mise run manual:gen`, never committed (it conflicts whenever two tickets add a task)
+/docs/manual/tasks.md

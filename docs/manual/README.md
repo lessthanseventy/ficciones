@@ -9,7 +9,7 @@ is **generated from it** by `mise run manual:gen` and checked by `mise run manua
 | Page | What it answers | Source |
 |---|---|---|
 | [keys.md](keys.md) | every keybinding, by group | generated — the `bind(...)` lines of `modules/desktop/hypr/hyprland.lua` (hyprctl binds -j only knows them as `__lua`) |
-| [tasks.md](tasks.md) | every verb (`mise run …`), by group | generated — `mise tasks ls --json` |
+| tasks.md | every verb (`mise run …`), by group | generated, git-ignored — `mise tasks ls --json`; `mise run manual:gen` writes it |
 | [palette.md](palette.md) | the roles, the four palettes, the law | generated — `render.nix` |
 | [surfaces.md](surfaces.md) | the surfaces and which one does what | hand |
 | [update.md](update.md) | how a change reaches the running machine | hand |

@@ -135,7 +135,7 @@ ficciones/
 ## The loop
 
 Every command a human or an agent runs is a mise task, in `tasks/<group>.toml`; `mise tasks`
-lists them and `docs/manual/tasks.md` is generated from that list.
+lists them; `mise run manual:gen` writes the same list to `docs/manual/tasks.md` (git-ignored).
 
 - `mise run check`: every `check:*` task, the manual's drift check and the flake.
   Green before a commit.
