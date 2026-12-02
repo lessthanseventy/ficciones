@@ -5,7 +5,7 @@ import { parse, asking } from "./board-core.ts"
 import { golden } from "./golden.mjs"
 
 const card = (id, status, extra = {}) => ({ id, status, title: `ticket ${id}`, repo: "ficciones", claimed_by: null, ask: null, ...extra })
-const board = (tickets, extra = {}) => ({ tickets, auto: { on: true, cap: 2, working: 1 }, hold: false, gating: false, socket: null, needsYou: [], orchestrator: { on: true, running: true }, ...extra })
+const board = (tickets, extra = {}) => ({ tickets, auto: { on: true, cap: 2, working: 1 }, hold: false, gating: false, socket: null, needsYou: [], orchestrator: { on: true, running: true }, suggestions: [], plan: null, context: {}, sessions: [], ...extra })
 const ask ={ id: 4, question: "which way out?", options: ["vendor", "remove"] }
 
 test("a board parses, and anything else is dropped", () => {
@@ -45,4 +45,38 @@ test("an item with no action list still counts, with no actions", () => {
   const raw = [{ id: "a", kind: "ask", text: "x" }, { id: "b", kind: "ask", text: "y", actions: [{ key: "k", label: "L", argv: ["go"] }] }]
   const b = parse(JSON.stringify({ tickets: [], auto: { on: true }, needs_you: raw }))
   assert.deepEqual(b.needsYou.map((i) => i.actions.length), [0, 1])
+})
+
+const parsed = (extra) => parse(JSON.stringify({ tickets: [], auto: { on: true, cap: 2, working: 1 }, ...extra }))
+
+test("the rest of the board is read when it is there", () => {
+  const b = parsed({
+    suggestions: [{ id: "suggestion:1", kind: "item", text: "land #5", ticket: 5, actions: [{ key: "a", label: "Go", argv: ["go"] }] }],
+    plan: { driving: 7, goals: [{ epic: 7, title: "goal", short: "g", stack: null, landed: 1, total: 3, steps: [] }] },
+    auto: { on: true, cap: 2, working: 1, idle: { slots: 1, why: "capped" } },
+    context: { orchestrator: { window: 1000, stop: 600, checkpoints: [100, 200] }, builder: { window: 500, stop: 300, checkpoints: [] } },
+    sessions: [{ pane: "%3", started_at: "2026-12-02T10:00:00Z", installed_since: [] }],
+  })
+  assert.deepEqual(b.suggestions.map((s) => [s.id, s.ticket, s.actions.length]), [["suggestion:1", 5, 1]])
+  assert.deepEqual(b.plan, { driving: 7, goals: [{ epic: 7, title: "goal", landed: 1, total: 3 }] })
+  assert.deepEqual(b.auto.idle, { slots: 1, why: "capped" })
+  assert.deepEqual(b.context.orchestrator, { window: 1000, stop: 600, checkpoints: [100, 200] })
+  assert.deepEqual(b.sessions, [{ pane: "%3", started_at: "2026-12-02T10:00:00Z" }])
+})
+
+test("a field of the wrong shape is absent, never a null board", () => {
+  const b = parsed({ suggestions: "x", plan: { driving: "7", goals: [{ epic: 1 }, null, { epic: 2, title: "t", landed: 0, total: 1 }] }, auto: { on: true, idle: { slots: "1" } }, context: { orchestrator: { window: "big" }, builder: 3 }, sessions: [{ pane: 1 }, {}] })
+  assert.deepEqual(b.suggestions, [])
+  assert.deepEqual(b.plan, { driving: null, goals: [{ epic: 2, title: "t", landed: 0, total: 1 }] })
+  assert.equal("idle" in b.auto, false)
+  assert.deepEqual(b.context, {})
+  assert.deepEqual(b.sessions, [])
+  const bare = parsed({ plan: 5, context: [], sessions: {} })
+  assert.equal(bare.plan, null)
+  assert.deepEqual(bare.context, {})
+})
+
+test("the golden board, which has none of them yet, reads them as absent", { skip: !real }, () => {
+  const b = parse(real)
+  assert.deepEqual([b.suggestions, b.plan, b.context, b.sessions, "idle" in b.auto], [[], null, {}, [], false])
 })
