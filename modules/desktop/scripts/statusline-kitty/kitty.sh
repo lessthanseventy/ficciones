@@ -149,7 +149,7 @@ kitty_gauge() {
 # shellcheck disable=SC2034  # ROOM1 and ROOM2 are the bar's to read
 kitty_scene() {
 	local from=$1 ctx=${2:-0} rc k aw ah ax rs rw fat things mood=walk sky=day hour month slot key i name x up pal
-	local react='' start='' now pw ph bunting=pvco
+	local react='' start='' now pw ph bunting=PV
 	local -a was is
 	local -A SW SH AT
 	ROOM1='' ROOM2=''
@@ -184,8 +184,8 @@ kitty_scene() {
 	}
 	# bunting along the top of what the bar's first row leaves to see
 	i=0
-	for ((x = ax; x < aw; x += 6)); do
-		printf 'string %d %d -\nflag %d %d %s\n' "$x" $((ah - 2)) "$x" $((ah - 5)) "${bunting:i++ % 4:1}" >>"$K_STATE/places"
+	for ((x = ax; x < aw; x += 10)); do
+		printf 'string %d %d q\nflag %d %d %s\n' "$x" $((ah - 2)) "$x" $((ah - 5)) "${bunting:i++ % 2:1}" >>"$K_STATE/places"
 	done
 	for ((i = 0; i < ${#K_HOME[@]}; i += 4)); do
 		name=${K_HOME[i]} up=0
@@ -213,6 +213,7 @@ kitty_scene() {
 	pal+=" c=$(rgba "$CYAN") g=$(rgba "$GREEN") v=$(rgba "$VIOLET") t=$(rgba "${PALETTE_GREY:-C7C7C7}")"
 	pal+=" W=$(rgba "$K_WALL") f=$(rgba "$PINK") q=$(rgba "$(mix "$PINK" "$K_WALL" 35)")"
 	pal+=" s=$(rgba "$(mix "$CYAN" FFFFFF 55)") k=$(rgba "$(mix "$CYAN" 000000 28)")"
+	pal+=" P=$(rgba "$(mix "$PINK" "$K_WALL" 55)") V=$(rgba "$(mix "$VIOLET" "$K_WALL" 45)")"
 	LC_ALL=C awk -v W="$aw" -v H="$ah" -v k="$k" -v top=$((ph - ah * k)) -v right=$((pw - aw * k)) \
 		-v floor=f -v wall=W -v dot=q -v dado=$((K_CH / k)) \
 		-v pal="$pal$K_PAL" -v places="$K_STATE/places" -f "$KDIR/scene.awk" \
