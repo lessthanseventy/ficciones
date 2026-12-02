@@ -157,7 +157,7 @@ function OrchestratorCell({ connector, win }: { connector: string; win: () => As
       $={(self) => {
         // the bar takes no keys, so the tell line could not be typed in without this while the card is up
         pop = hoverPopover(self, "bar", undefined, { onShow: () => { win().keymode = Astal.Keymode.EXCLUSIVE } })
-        ;(self.popover as Gtk.Popover).connect("closed", () => { win().keymode = Astal.Keymode.NONE; entry = null })
+        ;(self.popover as Gtk.Popover).connect("closed", () => { win().keymode = Astal.Keymode.NONE; win().set_focus(null); entry = null })
         orchPops.set(connector, { pop, entry: () => entry })
         cards.set("orchestrator", pop)
       }}

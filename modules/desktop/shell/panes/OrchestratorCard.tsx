@@ -1,7 +1,6 @@
 // The bar's orchestrator card: what needs you with the buttons the bar can run, a line to tell the
 // orchestrator, and one button to arena (lib/orchestrator-core.ts `rows`).
 import Gtk from "gi://Gtk?version=4.0"
-import Gdk from "gi://Gdk?version=4.0"
 import { For, createComputed, createState } from "ags"
 import { Panel, RuleH } from "../lib/tui"
 import { closeKeys } from "../lib/keys"
@@ -44,7 +43,7 @@ export function OrchestratorCard({ close, entryRef }: { close: () => void; entry
           {(r) => (
             <box orientation={Gtk.Orientation.VERTICAL} spacing={2} cssClasses={r.dim ? ["need", "dim"] : ["need"]}>
               <label label={r.text} xalign={0} wrap maxWidthChars={60} />
-              <box spacing={6} halign={Gtk.Align.END}>
+              <Gtk.FlowBox selectionMode={Gtk.SelectionMode.NONE} maxChildrenPerLine={4} columnSpacing={6} rowSpacing={4} halign={Gtk.Align.END}>
                 {r.buttons.map((b) => (
                   <button cssClasses={["act", "clickable"]} tooltipText={b.label} onClicked={() => act(b.argv)}>
                     <label label={b.label} ellipsize={3} maxWidthChars={28} />
@@ -53,7 +52,7 @@ export function OrchestratorCard({ close, entryRef }: { close: () => void; entry
                 <button cssClasses={["act", "clickable"]} onClicked={() => toItem(r.ticket)}>
                   <label label="arena" />
                 </button>
-              </box>
+              </Gtk.FlowBox>
             </box>
           )}
         </For>
@@ -65,16 +64,12 @@ export function OrchestratorCard({ close, entryRef }: { close: () => void; entry
           $={(self) => {
             entry = self
             entryRef(self)
-            const onKey = (kv: number) => {
-              if (kv !== Gdk.KEY_Return && kv !== Gdk.KEY_KP_Enter) return false
-              void send()
-              return true
-            }
-            self.add_controller(closeKeys({ close, onKey }))
+            self.add_controller(closeKeys({ close }))
           }}
           hexpand
           widthChars={32}
           onNotifyText={() => setRefusal("")}
+          onActivate={() => void send()}
         />
         <label cssClasses={["hint"]} label="Enter sends" />
       </box>
