@@ -63,14 +63,14 @@
     after = [ "home-manager-andrew.service" ];
   };
 
-  # The host's public key arrives in qemu-vm.nix's `shared` directory, which try-vm.sh points at
-  # its state through $SHARED_DIR when the guest starts.
+  # The public half of a key try-vm.sh makes fresh at `up` arrives in qemu-vm.nix's `shared`
+  # directory, which try-vm.sh points at its state through $SHARED_DIR when the guest starts.
   services.openssh = {
     enable = true;
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
-      # 9p shares carry the host's ownership
+      # the shared directory keeps the host's ownership, which sshd's checks would refuse
       StrictModes = false;
     };
     authorizedKeysFiles = [ "/tmp/shared/authorized_keys" ];

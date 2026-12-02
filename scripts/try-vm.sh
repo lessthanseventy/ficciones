@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# try-vm up --headless|down|ssh [cmd...]|status — this checkout's desktop in a throwaway NixOS guest
+# try-vm up --headless|down|ssh [cmd...]|status|state — this checkout's desktop in a throwaway NixOS guest
 # (modules/try-vm). State (disk, pid, console log, key, port) is per checkout under
 # $XDG_RUNTIME_DIR/try-vm, and `down` removes all of it.
 set -euo pipefail
