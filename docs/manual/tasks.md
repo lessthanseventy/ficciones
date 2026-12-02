@@ -19,7 +19,7 @@ Every verb is `mise run <name>`; the same loop for the human and the agents (AGE
 | `check:asterion` | asterion, asterion dev/widget/demo and house reach house:app, house:run, house:widget and house:demo |
 | `check:asterion-seed` | Asterion's calendar feed and own bot token are seeded once from agenix, at 0600 |
 | `check:cap-hook` | the hook that refuses cap piped into a filter reaches every verdict it should |
-| `check:funes-settings` | the rail companion's settings allow nothing that changes the machine: Bash, Edit, Write, menard and every babylon tool outside its few are denied |
+| `check:funes-settings` | the rail companion's settings allow nothing that changes the machine: Bash, Edit, Write and menard are denied, and only its few babylon tools are allowed |
 | `check:gpu-hang-watch` | after a GPU hang the shell is restarted once per burst, and any other program is named in a notice, never killed |
 | `check:hypr-dpms` | screens-off is not a trap: no bind turns the screens off, and a key press or mouse move wakes them |
 | `check:hypr-nested` | hypr-nested waits for the nested instance to answer instead of sleeping, and a failed step names itself with hyprctl's own words |

@@ -59,7 +59,7 @@ description = "the install drops the allow rules it wrote before, keeps hand-add
 run = "modules/agents/allow-merge.test.sh"
 
 ["check:funes-settings"]
-description = "the rail companion's settings allow nothing that changes the machine: Bash, Edit, Write, menard and every babylon tool outside its few are denied"
+description = "the rail companion's settings allow nothing that changes the machine: Bash, Edit, Write and menard are denied, and only its few babylon tools are allowed"
 run = "modules/agents/funes-settings.test.sh"
 
 ["check:asterion-seed"]
