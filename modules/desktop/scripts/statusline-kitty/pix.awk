@@ -1,5 +1,5 @@
 # One named drawing of art.txt as raw RGBA on stdout, each art pixel k screen pixels square.
-# pal is "c=R,G,B,A …"; flip=1 mirrors it; its size in art pixels goes to the file dims.
+# pal is "c=R,G,B,A …"; flip=1 mirrors it.
 BEGIN {
 	n = split(pal, e, " ")
 	for (i = 1; i <= n; i++) {
@@ -15,7 +15,6 @@ BEGIN {
 /^== / { on = ($2 == name); next }
 on && NF {
 	w = length($0)
-	h++
 	row = ""
 	for (i = 1; i <= w; i++) {
 		c = substr($0, flip ? w + 1 - i : i, 1)
@@ -23,4 +22,3 @@ on && NF {
 	}
 	for (j = 0; j < k; j++) printf "%s", row
 }
-END { if (dims) print w, h > dims }

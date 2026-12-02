@@ -86,18 +86,20 @@ fi
 read -r scoped scoped_reset < <(jq -r '[.limits[]? | select(.kind == "weekly_scoped")][0] | select(.)
   | "\(.percent) \(.resets_at // "" | sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdate? // "")"' "$usage" 2>/dev/null)
 
-# in kitty the gauges and the free columns are pictures (statusline-kitty/kitty.sh); inside tmux
-# a picture would need its passthrough, so there the bar stays text
+# in kitty the second row and what the first leaves free are one picture, the gauges charts in
+# it (statusline-kitty/kitty.sh); inside tmux a picture would need its passthrough, so there the
+# bar stays text
 KITTY=
+TINT=${PALETTE_AMBERTINT2:-332800}
 if [ -n "${KITTY_WINDOW_ID:-}" ] && [ -z "${TMUX:-}" ] && [ -n "$model" ] && [ -r "$(dirname "$0")/statusline-kitty/kitty.sh" ]; then
 	# shellcheck source=statusline-kitty/kitty.sh
 	. "$(dirname "$0")/statusline-kitty/kitty.sh" && kitty_start "$session" &&
-		K_RESET=([5h]=$five_reset [wk]=$week_reset [fab]=$scoped_reset) && KITTY=1
+		K_RESET=([5h]=$five_reset [wk]=$week_reset [fab]=$scoped_reset) && KITTY=1 TINT=$K_WALL
 fi
 
 top=
 [ -n "$model" ] && top=$(field "$AMBER" "$INK" " ✱ $(clip "${model^^}" 24) ")
-[ -n "$effort" ] && top+=$(field "${PALETTE_AMBERTINT2:-332800}" "$EMBER" " ◆ ${effort^^}")
+[ -n "$effort" ] && top+=$(field "$TINT" "$EMBER" " ◆ ${effort^^}")
 tail=
 git_at() { git -C "$dir" --no-optional-locks "$@" 2>/dev/null; }
 if [ -n "$dir" ] && repo=$(git_at rev-parse --path-format=absolute --show-toplevel --absolute-git-dir --git-common-dir); then
@@ -113,7 +115,7 @@ if [ -n "$dir" ] && repo=$(git_at rev-parse --path-format=absolute --show-toplev
 		linked=1
 		main=${common%/.git}
 	fi
-	top+=$(field "${PALETTE_AMBERTINT2:-332800}" "$CYAN" " ${I_FOLDER} $(squeeze "${main##*/}${dir#"$root"}" 28) ")
+	top+=$(field "$TINT" "$CYAN" " ${I_FOLDER} $(squeeze "${main##*/}${dir#"$root"}" 28) ")
 	[ -n "$linked" ] && top+=$(field "$CYAN" "$INK" " WT ")
 	read -r head oid ahead behind changed < <(git_at status --porcelain=v2 --branch | awk '
     $2 == "branch.head" { head = $3 } $2 == "branch.oid" { oid = substr($3, 1, 7) }
@@ -146,11 +148,11 @@ if [ -n "$dir" ] && repo=$(git_at rev-parse --path-format=absolute --show-toplev
 	[ "${ahead:-0}" != 0 ] && tail+=" $(fg "$CYAN")↑${ahead}${R}"
 	[ "${behind:-0}" != 0 ] && tail+=" $(fg "$CYAN")↓${behind}${R}"
 elif [ -n "$dir" ]; then
-	top+=$(field "${PALETTE_AMBERTINT2:-332800}" "$CYAN" " ${I_FOLDER} $(squeeze "${dir/#$HOME/\~}" 28) ")
+	top+=$(field "$TINT" "$CYAN" " ${I_FOLDER} $(squeeze "${dir/#$HOME/\~}" 28) ")
 fi
 
-# gauge COLOUR ICON LABEL PCT [TIME-LEFT]: BARW cells of bar, the time left where TIMES is set,
-# the bar a picture where DRAW is
+# gauge COLOUR ICON LABEL PCT [TIME-LEFT]: BARW cells of bar, the time left where TIMES is set;
+# where DRAW is, a chart in the picture and no text
 gauge() {
 	[ -n "$4" ] || return 0
 	local p n i hex level bar
@@ -163,16 +165,16 @@ gauge() {
 	else
 		hex=$GREEN
 	fi
-	level=$(fg "$hex")
 	if [ -n "$DRAW" ]; then
-		bar=$(kitty_gauge "$3" "$p" "$hex")
-	else
-		bar=$level
-		for ((i = 0; i < BARW; i++)); do
-			[ "$i" -eq "$n" ] && bar+=$TRACK
-			bar+=━
-		done
+		kitty_gauge "$3" "$p" "$1" "$hex" "${TIMES:+${5:-}}"
+		return
 	fi
+	level=$(fg "$hex")
+	bar=$level
+	for ((i = 0; i < BARW; i++)); do
+		[ "$i" -eq "$n" ] && bar+=$TRACK
+		bar+=━
+	done
 	printf ' %s%s %-3s %s %s\033[1m%3d%%%s%s  ' "$(fg "$1")" "$2" "$3" "$bar" "$level" "$p" "$R" "${TIMES:+${5:+ $DIM$5$R}}"
 }
 gauges() {
@@ -199,27 +201,29 @@ for layout in "1 8" " 8" " 6" " 4"; do
 	width "$row"
 	[ "$WIDTH" -le "$limit" ] && break
 done
-# a picture's cells are as wide as the bar they stand for: the row was measured as text
 roww=$WIDTH
-if [ -n "$KITTY" ] && [ -n "$row" ]; then
-	DRAW=1
-	row=$(gauges)
-	row=${row%  }
-fi
 lines=
 [ "$added" != 0 ] && lines+=" $(fg "$GREEN")+${added}${R}"
 [ "$removed" != 0 ] && lines+=" $(fg "$RED")-${removed}${R}"
-width "$lines"
-if [ -n "$lines" ] && [ $((roww + WIDTH + 2)) -le "$limit" ]; then
-	roww=$((roww + WIDTH + (roww > 0 ? 2 : 0)))
-	row+=${row:+  }$lines
-fi
-top+=$tail
 if [ -n "$KITTY" ]; then
+	# the charts are as wide in the picture as the text measured above; the second row is all
+	# picture, so what else it held ends the first, on the picture's wall
+	DRAW=1
+	gauges
+	wall=$(sgr 48 "$K_WALL")
+	tail+=$lines
+	top+="${tail:+$wall${tail//$R/$R$wall}}$wall $R"
 	width "$top"
-	kitty_room "$WIDTH" "$roww" "$(printf '%.0f' "${ctx:-0}")"
-	top+=$ROOM1 row+=$ROOM2
+	K_OID=${oid:-} K_GIT=${state:-} K_LINES=$((added + removed))
+	kitty_scene "$WIDTH" "$(printf '%.0f' "${ctx:-0}")"
+	top+=$ROOM1 row=$ROOM2
 	kitty_flush
+else
+	width "$lines"
+	if [ -n "$lines" ] && [ $((roww + WIDTH + 2)) -le "$limit" ]; then
+		row+=${row:+  }$lines
+	fi
+	top+=$tail
 fi
 printf '%s\n' "$top"
 [ -n "$row" ] && printf '%s\n' "$row"

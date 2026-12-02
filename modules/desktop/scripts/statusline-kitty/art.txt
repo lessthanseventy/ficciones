@@ -1,182 +1,193 @@
-The tiger and the things in its room. A drawing starts at "== name"; a letter is a palette
-colour (kitty.sh maps them), a dot is clear. The tiger faces right; name.N is how fat it is.
+Nina, the black cat in a tiara, and the things in her room. A drawing starts at "== name"; a
+letter is a palette colour (kitty.sh maps them, and Nina's own are black), a dot is clear, and a
+# is the colour its place gives it. Nina faces right; name.N is how fat she is.
 
 == walka.0
-..........o...o.
-.o........ooooo.
-o.........oeoeo.
-o..oxoxoxooowno.
-.oooxoxoxooooo..
-..owwwwwwooo....
-..o.o....o.o....
-.o..o...o..o....
+............o.....o
+.o..........ooypyoo
+o...........ooooooo
+o...........oeoooeo
+.oooooooooooooonooo
+...ooooooooo.ooooo.
+...ooooooooo.......
+...o.o....o.o......
+..o..o...o..o......
 
 == walkb.0
-..........o...o.
-o.........ooooo.
-o.........oeoeo.
-.o.oxoxoxooowno.
-.oooxoxoxooooo..
-..owwwwwwooo....
-..o.o....o.o....
-..o..o...o..o...
+............o.....o
+o...........ooypyoo
+o...........ooooooo
+.o..........oeoooeo
+..ooooooooooooonooo
+...ooooooooo.ooooo.
+...ooooooooo.......
+...o.o....o.o......
+...o..o...o..o.....
 
 == walka.1
-..........o...o.
-.o........ooooo.
-o.........oeoeo.
-o.ooxoxoxooowno.
-.oooxoxoxooooo..
-.oooxoxoxoooo...
-..owwwwwwwoo....
-..o.o....o.o....
-.o..o...o..o....
+............o.....o
+.o..........ooypyoo
+o...........ooooooo
+o...........oeoooeo
+.oooooooooooooonooo
+...ooooooooo.ooooo.
+..ooooooooooo......
+...ooooooooo.......
+...o.o....o.o......
+..o..o...o..o......
 
 == walkb.1
-..........o...o.
-o.........ooooo.
-o.........oeoeo.
-.oooxoxoxooowno.
-.oooxoxoxooooo..
-.oooxoxoxoooo...
-..owwwwwwwoo....
-..o.o....o.o....
-..o..o...o..o...
+............o.....o
+o...........ooypyoo
+o...........ooooooo
+.o..........oeoooeo
+..ooooooooooooonooo
+...ooooooooo.ooooo.
+..ooooooooooo......
+...ooooooooo.......
+...o.o....o.o......
+...o..o...o..o.....
 
 == walka.2
-...........o...o
-.o.........ooooo
-o..........oeoeo
-o.oooxoxoxooowno
-.ooooxoxoxooooo.
-ooooxoxoxoxoooo.
-ooooxoxoxoxooo..
-.oowwwwwwwwoo...
-..owwwwwwwwo....
-..oo.o...oo.o...
+............o.....o
+.o..........ooypyoo
+o...........ooooooo
+o...........oeoooeo
+.oooooooooooooonooo
+...ooooooooo.ooooo.
+..ooooooooooo......
+..ooooooooooo......
+...ooooooooo.......
+...o.o....o.o......
+..o..o...o..o......
 
 == walkb.2
-...........o...o
-o..........ooooo
-o..........oeoeo
-.ooooxoxoxooowno
-.ooooxoxoxooooo.
-ooooxoxoxoxoooo.
-ooooxoxoxoxooo..
-.oowwwwwwwwoo...
-..owwwwwwwwo....
-...oo.o...oo.o..
+............o.....o
+o...........ooypyoo
+o...........ooooooo
+.o..........oeoooeo
+..ooooooooooooonooo
+...ooooooooo.ooooo.
+..ooooooooooo......
+..ooooooooooo......
+...ooooooooo.......
+...o.o....o.o......
+...o..o...o..o.....
 
 == walka.3
-............o...o
-.o..........ooooo
-o...........oeoeo
-o..ooxoxoxoooowno
-.ooooxoxoxoxoooo.
-ooooxoxoxoxoxooo.
-oooooxoxoxoxoooo.
-oooooxoxoxoxooo..
-ooowwwwwwwwwooo..
-.oowwwwwwwwwwoo..
-..owwwwwwwwwwo...
-..oo.o....oo.o...
+............o.....o
+.o..........ooypyoo
+o...........ooooooo
+o...........oeoooeo
+.oooooooooooooonooo
+...ooooooooo.ooooo.
+.ooooooooooooo.....
+.ooooooooooooo.....
+..ooooooooooo......
+...ooooooooo.......
+...o.o....o.o......
+..o..o...o..o......
 
 == walkb.3
-............o...o
-o...........ooooo
-o...........oeoeo
-.o.ooxoxoxoooowno
-.ooooxoxoxoxoooo.
-ooooxoxoxoxoxooo.
-oooooxoxoxoxoooo.
-oooooxoxoxoxooo..
-ooowwwwwwwwwooo..
-.oowwwwwwwwwwoo..
-..owwwwwwwwwwo...
-...oo.o....oo.o..
+............o.....o
+o...........ooypyoo
+o...........ooooooo
+.o..........oeoooeo
+..ooooooooooooonooo
+...ooooooooo.ooooo.
+.ooooooooooooo.....
+.ooooooooooooo.....
+..ooooooooooo......
+...ooooooooo.......
+...o.o....o.o......
+...o..o...o..o.....
 
 == sit.0
-.o...o...
-.ooooo...
-.oeoeo...
-.oownoo..
-..ooo....
-.oxoxo...
-.owwwo..o
-.owwwo.o.
-.oo.oooo.
+.o.....o...
+.ooypyoo...
+.ooooooo...
+.oeoooeo...
+.ooonooo...
+..ppppp....
+.ooooooo..o
+.ooooooo.o.
+.oooooooo..
 
 == sit.1
-.o...o...
-.ooooo...
-.oeoeo...
-.oownoo..
-..ooo....
-.oxoxo...
-ooxoxoo.o
-oowwwoo.o
-.oo.oooo.
+.o.....o...
+.ooypyoo...
+.ooooooo...
+.oeoooeo...
+.ooonooo...
+..ppppp....
+.ooooooo...
+ooooooooo.o
+ooooooooo.o
+.ooooooooo.
 
 == sit.2
-..o...o...
-..ooooo...
-..oeoeo...
-..oownoo..
-..ooooo...
-.oxoxoxo..
-ooxoxoxoo.
-oowwwwwoo.
-oowwwwwooo
-.oo...oooo
+..o.....o....
+..ooypyoo....
+..ooooooo....
+..oeoooeo....
+..ooonooo....
+...ppppp.....
+..ooooooo....
+.ooooooooo...
+ooooooooooo.o
+ooooooooooo.o
+.ooooooooooo.
 
 == sit.3
-...o...o...
-...ooooo...
-...oeoeo...
-...oownoo..
-..ooooooo..
-.oxoxoxoxo.
-ooxoxoxoxoo
-oowwwwwwwoo
-oowwwwwwwoo
-oowwwwwwwoo
-.oo.....ooo
-
+...o.....o.....
+...ooypyoo.....
+...ooooooo.....
+...oeoooeo.....
+...ooonooo.....
+....ppppp......
+...ooooooo.....
+.ooooooooooo...
+ooooooooooooo.o
+ooooooooooooo.o
+ooooooooooooo.o
+.ooooooooooooo.
 
 == sleep.0
-............o...o
-....oxoxoxo.ooooo
-.ooooxoxoxooxoxoo
-oo.owwwwwwooowno.
+............o.....o
+............ooypyoo
+....ooooooo.ooooooo
+..ooooooooooouooouo
+oo.oooooooooooonooo
 
 == sleep.2
-..............o...o
-...ooxoxoxoo..ooooo
-.oooxoxoxoxoooxoxoo
-oooooxoxoxoxoooowno
-oo.owwwwwwwwwooooo.
+..............o.....o
+..............ooypyoo
+....ooooooooo.ooooooo
+..ooooooooooooooooooo
+.oooooooooooooouooouo
+oo.oooooooooooooonooo
 
 == flopa
-....................
-...o.......o........
-...o.......o........
-..ooowwwwwooo.......
-.oowwwwwwwwwoo.o..o.
-oowwwwwwwwwwwooooooo
-oxwwwwwwwwwwwoxoxooo
-oxoxoxoxoxoxooooonoo
-.oooooooooooooooooo.
+....o.....o...........
+....o.....o....o.....o
+...ooooooooo...ooypyoo
+.ooooooooooooo.ooooooo
+oooooooooooooooouooouo
+oooooooooooooooooonooo
+.ooooooooooooo..ooooo.
 
 == flopb
-...o.......o........
-..ooowwwwwooo.......
-.oowwwwwwwwwoo......
-.owwwwwwwwwwwo......
-.owwwwwwwwwwwo.o..o.
-oowwwwwwwwwwwooooooo
-oxwwwwwwwwwwwoxoxooo
-oxoxoxoxoxoxooooonoo
-.oooooooooooooooooo.
+....o.....o...........
+....o.....o...........
+...ooooooooo...o.....o
+..ooooooooooo..ooypyoo
+.ooooooooooooo.ooooooo
+oooooooooooooooouooouo
+oooooooooooooooooonooo
+.ooooooooooooo..ooooo.
+
+== blink
+o...o
 
 == z
 zzz
@@ -189,9 +200,14 @@ zz
 zz
 
 == box
+== string
 bbbbbb
+
 bddddb
+== string
 bbbbbb
+
+== flag
 bddddb
 
 == books
@@ -244,3 +260,390 @@ t.t.t
 tt.t.
 t.t..
 tt...
+
+== bowl
+.nnnnn.
+ccccccc
+.ccccc.
+
+== lamp.night
+..ooooo..
+.ooooooo.
+ooooooooo
+....d....
+....d....
+....d....
+....d....
+....d....
+....d....
+....d....
+....d....
+....d....
+....d....
+..ddddd..
+
+== shelf
+p.c..g.v....o
+pvc.pgcv..b.o
+pvcgpgcv.bb.o
+ddddddddddddd
+d...........d
+
+== palm
+..g...g..
+.ggg.ggg.
+g..ggg..g
+..g.g.g..
+.g..g..g.
+....g....
+....g....
+...ddd...
+...ddd...
+...ddd...
+
+== ch.0
+###
+#.#
+#.#
+#.#
+###
+
+== ch.1
+.#.
+##.
+.#.
+.#.
+###
+
+== ch.2
+###
+..#
+###
+#..
+###
+
+== ch.3
+###
+..#
+###
+..#
+###
+
+== ch.4
+#.#
+#.#
+###
+..#
+..#
+
+== ch.5
+###
+#..
+###
+..#
+###
+
+== ch.6
+###
+#..
+###
+#.#
+###
+
+== ch.7
+###
+..#
+..#
+..#
+..#
+
+== ch.8
+###
+#.#
+###
+#.#
+###
+
+== ch.9
+###
+#.#
+###
+..#
+###
+
+== ch.%
+#.#
+..#
+.#.
+#..
+#.#
+
+== ch.d
+..#
+..#
+###
+#.#
+###
+
+== ch.h
+#..
+#..
+###
+#.#
+#.#
+
+== ch.m
+.....
+.....
+##.#.
+#.#.#
+#.#.#
+
+== ch.C
+###
+#..
+#..
+#..
+###
+
+== ch.T
+###
+.#.
+.#.
+.#.
+.#.
+
+== ch.X
+#.#
+#.#
+.#.
+#.#
+#.#
+
+== ch.H
+#.#
+#.#
+###
+#.#
+#.#
+
+== ch.W
+#.#
+#.#
+#.#
+###
+#.#
+
+== ch.K
+#.#
+#.#
+##.
+#.#
+#.#
+
+== ch.F
+###
+#..
+##.
+#..
+#..
+
+== ch.A
+.#.
+#.#
+###
+#.#
+#.#
+
+== ch.B
+##.
+#.#
+##.
+#.#
+##.
+
+== lamp.day
+..bbbbb..
+.bbbbbbb.
+bbbbbbbbb
+....d....
+....d....
+....d....
+....d....
+....d....
+....d....
+....d....
+....d....
+....d....
+....d....
+..ddddd..
+
+== hole
+.xxx.
+xxxxx
+xxxxx
+
+== ball
+.p.
+pvp
+.p.
+
+== unball
+WWW
+WWW
+WWW
+
+== mouse
+.tt.
+tttt
+
+== heart
+p.p
+ppp
+.p.
+
+== bang
+y
+y
+y
+.
+y
+
+== bed
+.pppppppppppppppppppppppppppp.
+pppppppppppppppppppppppppppppp
+pvpvpvpvpvpvpvpvpvpvpvpvpvpvpv
+o............................o
+o............................o
+o............................o
+o............................o
+o............................o
+o............................o
+o............................o
+o............................o
+oww..........................o
+oppppppppppppppppppppppppppppo
+oppppppppppppppppppppppppppppo
+o............................o
+
+== window.day
+ppdddddddddddddddpp
+ppdssssssdssssssdpp
+ppdsoosssdssssssdpp
+ppdsoosssdsswwssdpp
+ppdssssssdssssssdpp
+ppdddddddddddddddpp
+ppdssssssdssssssdpp
+ppdssswwsdssssssdpp
+p.dssssssdssssssd.p
+p.ddddddddddddddd.p
+
+== window.night
+ppdddddddddddddddpp
+ppdkkkkkkdkkkkkkdpp
+ppdkkwkkkdkkwwkkdpp
+ppdkkkkkkdkwwkkkdpp
+ppdkwkkkkdkkwwkkdpp
+ppdddddddddddddddpp
+ppdkkkkkkdkkkkwkdpp
+ppdkkkwkkdkkkkkkdpp
+p.dkkkkkkdkwkkkkd.p
+p.ddddddddddddddd.p
+
+== window.snow
+ppdddddddddddddddpp
+ppdswssssdsssswsdpp
+ppdssssswdswssssdpp
+ppdsswsssdsssswsdpp
+ppdswssssdsswsssdpp
+ppdddddddddddddddpp
+ppdsssswsdswssssdpp
+ppdswssssdssswssdpp
+p.dwwwwwwdwwwwwwd.p
+p.ddddddddddddddd.p
+
+== post
+....bbbbbbb....
+....bbbbbbb....
+......wdw......
+......dwd......
+bbbbbbwdw......
+bbbbbbdwd......
+..wdw.wdw......
+..dwd.dwd......
+..wdw.wdwbbbbbb
+..dwd.dwdbbbbbb
+..wdw.wdw..wdw.
+..dwd.dwd..dwd.
+..wdw.wdw..wdw.
+bbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbb
+
+== frame
+ooooooooo
+o.......o
+o.p.p.p.o
+o.ppppp.o
+o.ppppp.o
+o.......o
+ooooooooo
+
+== chandelier
+.....o.....
+.....o.....
+.p...o...p.
+.o.ooooo.o.
+.ooooooooo.
+..c..c..c..
+
+== vanity
+...ooooo....
+..occccco...
+..occwcco...
+..occccco...
+...ooooo....
+.....d......
+dddddddddddd
+d.dd.dd.dd.d
+dddddddddddd
+d.dd.dd.dd.d
+dddddddddddd
+d..........d
+
+== bookcase
+dddddddddddd
+dpcgvop.cgvd
+dpcgvop.cgvd
+dddddddddddd
+dvgp.cvgopcd
+dvgp.cvgopcd
+dddddddddddd
+dcc.pvgo.vpd
+dcc.pvgo.vpd
+dddddddddddd
+dgopvc.gpvcd
+dgopvc.gpvcd
+dddddddddddd
+d..........d
+
+== tank
+.ccccccccc.
+cssssossssc
+csossssgssc
+cssssssgssc
+cggsosggssc
+ccccccccccc
+.d.......d.
+.d.......d.
+.d.......d.
+
+== rug
+vpvpvpvpvpvpvpvpvpvpvpvpvpvpvpvpvpvpvpvp
+
+== string
+bbbbbb
+
+== flag
+#####.
+.###..
+..#...

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# The bar's pictures in kitty, without a kitty: what is queued for the terminal is well formed,
-# every picture is the size its cells are, and one that has not changed is not sent again.
+# The bar's picture in kitty, without a kitty: what is queued for the terminal is well formed,
+# the picture is the size its cells are, what has not changed is not sent again, and Nina
+# answers to what happens.
 set -uo pipefail
 export LC_ALL=C.UTF-8
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -21,12 +22,13 @@ AMBER=FFB000 INK=0A0A0A GREEN=33FF00 PINK=F06FB6 CYAN=33C7FF VIOLET=B98AFF
 export XDG_STATE_HOME="$tmp/state-home"
 # shellcheck source=statusline-kitty/kitty.sh
 . "$here/statusline-kitty/kitty.sh"
-K_STATE="$tmp/state" K_TTY="$tmp/tty" K_COLS=120 K_CW=8 K_CH=18 BARW=8
+K_STATE="$tmp/state" K_TTY="$tmp/tty" K_COLS=120 K_CW=8 K_CH=18 BARW=8 K_SEED=1
 mkdir -p "$K_STATE"
-: >"$K_STATE/queue"
+kitty_blank
 cell=$'\xf4\x8e\xbb\xae'
 cells() { grep -o "$cell" <<<"$1" | wc -l; }
 size() { stat -c %s "$1"; }
+sent() { grep -o "a=$1" "$K_STATE/queue" | wc -l; }
 # every command in the queue ends, and every file it names holds the pixels it says
 queue() {
 	local esc=$'\033' cmd s v f bad=0 n=0
@@ -40,38 +42,67 @@ queue() {
 	done <"$K_STATE/queue"
 	echo "$n files, bad=$bad"
 }
+# scene [CTX]: the bar's one repaint, a chart of the context and the picture about it
+scene() {
+	: >"$K_STATE/gauges.art"
+	: >"$K_STATE/gauges.at"
+	K_N=0 K_GX=1 K_PAL='' K_REDX=''
+	kitty_gauge CTX "${1:-45}" "$CYAN" "$GREEN"
+	kitty_scene "${TOPW:-60}" "${1:-45}"
+}
 
-out=$(kitty_gauge CTX 40 "$GREEN")
-check "a gauge is as many cells as its bar" "$(cells "$out")" 8
-check "the cells carry the picture's id as their colour" "$(grep -c $'\033\[38;5;202m' <<<"$out")" 1
-check "the picture is the size of its cells" "$(size "$K_STATE/ctx.rgba")" $((8 * 8 * 18 * 4))
-check "it is queued for the terminal" "$(queue)" "1 files, bad=0"
-kitty_gauge CTX 40 "$GREEN" >/dev/null
-check "a picture that has not changed is not sent again" "$(queue)" "1 files, bad=0"
-kitty_gauge CTX 55 "$AMBER" >/dev/null
-check "one that has is" "$(queue)" "2 files, bad=0"
-
+kitty_gauge CTX 40 "$CYAN" "$GREEN"
+check "a chart is as many art pixels as its bar's cells, a row of cells high" \
+	"$(awk 'NR > 1 { print length($0) }' "$K_STATE/gauges.art" | sort -u) by $(($(wc -l <"$K_STATE/gauges.art") - 1))" "32 by 9"
+check "its name is before it and its reading after, in the picture's letters" \
+	"$(cut -d' ' -f1 "$K_STATE/gauges.at" | tr '\n' ' ')" "ch.C ch.T ch.X gauge.0 ch.4 ch.0 ch.% "
 K_RESET[5h]=$((EPOCHSECONDS + 9000))
-kitty_gauge 5H 50 "$AMBER" >/dev/null
-check "a window's gauge keeps what was spent when" "$(cut -d' ' -f2 "$XDG_STATE_HOME/ficciones/usage/5h.log")" 50
+kitty_gauge 5H 50 "$VIOLET" "$AMBER" 2h30m
+check "a window's chart keeps what was spent when" "$(cut -d' ' -f2 "$XDG_STATE_HOME/ficciones/usage/5h.log")" 50
 echo "$((EPOCHSECONDS - 20000)) 90" >"$XDG_STATE_HOME/ficciones/usage/5h.log"
-kitty_gauge 5H 4 "$GREEN" >/dev/null
+kitty_gauge 5H 4 "$VIOLET" "$GREEN"
 check "and forgets the window before" "$(cut -d' ' -f2 "$XDG_STATE_HOME/ficciones/usage/5h.log")" 4
+check "no chart is in the red" "$K_REDX" ""
+kitty_gauge WK 91 "$PINK" "$AMBER"
+check "one at 80% or over is" "$([ -n "$K_REDX" ] && echo red)" red
 
-: >"$K_STATE/queue"
-kitty_room 60 70 45
-check "the room takes the free columns, in fours" "$(cells "$ROOM1") $(cells "$ROOM2")" "44 44"
-shopt -s extglob
-plain=${ROOM1//$'\033['*([0-9;])m/}
-plain=${plain//$'\xcc\x85'/}
-check "and ends four columns short of the edge" $((60 + ${#plain})) 116
-check "the room is two rows of cells" "$(size "$K_STATE/room.rgba")" $((44 * 8 * 2 * 18 * 4))
+kitty_blank
+scene
+check "the second row is all picture, four columns short of the edge" "$(cells "$ROOM2")" 116
+check "the first row's is what its text leaves" "$(cells "$ROOM1")" 56
+# shellcheck disable=SC2059  # the format is the mark's escape
+check "and starts at the picture's column under it" "$(grep -c "$(printf "\\U$(sed -n 61p "$here/statusline-kitty/columns.txt")")" <<<"$ROOM1")" 1
+check "the picture is two rows of cells" "$(size "$K_STATE/scene.rgba")" $((116 * 8 * 2 * 18 * 4))
 built=$(queue)
 check "its frames are well formed" "${built#* files, }" "bad=0"
-kitty_room 60 70 47
-check "the same room is not sent again" "$(queue)" "$built"
-kitty_room 60 70 95
-check "at 90% the tiger is on its back" "$(grep -c flopa <<<"$(ls "$K_STATE")")" 1
-kitty_room 110 112 45
-check "no room where the bar leaves none" "$ROOM1$ROOM2" ""
+check "it is sent whole, once" "$(sent T)" 1
+scene
+check "the same picture is not sent again" "$(queue)" "$built"
+scene 47
+check "a reading that moves writes over the room alone: she walks on" "$(sent T) $(grep -c 'X=1' "$K_STATE/queue")" "1 1"
+check "and that is well formed" "$(queue)" "$((${built% files*} + 1)) files, bad=0"
+
+# she is where frame 50 of what is playing puts her
+read -r at x < <(sed -n 51p "$K_STATE/walk")
+now=${EPOCHREALTIME/[.,]/}
+sed -i "1c$((now / 1000 - at))" "$K_STATE/walk"
+K_OID=abc1234 scene 47
+check "nothing happens at the first commit she sees" "$(sent T)" 1
+K_OID=def5678 scene 47
+check "a new commit is a new plan" "$(sent T)" 2
+read -r _ began < <(sed -n 2p "$K_STATE/walk")
+check "which starts from where she was" "$((began - x < 6 && x - began < 6))" 1
+
+for plan in "sit nap zoom patrol eat window scratch" "ball mouse fish glare alarm greet party"; do
+	kitty_blank
+	rm -f "$K_STATE/scene.key"
+	K_REDX=40 K_PLAN=$plan kitty_scene 20 45
+	check "she can $plan" "$(queue | cut -d' ' -f3) $(grep -c . "$K_STATE/walk" | awk '{ print ($1 > 50) }')" "bad=0 1"
+done
+
+kitty_blank
+scene 95
+check "at 90% she is on her back" "$(grep -c flopa <<<"$(ls "$K_STATE")") $(queue | cut -d' ' -f3)" "1 bad=0"
+K_COLS=10 scene
+check "no picture in a terminal too narrow for one" "$ROOM1$ROOM2" ""
 exit $fail
