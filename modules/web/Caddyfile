@@ -1,0 +1,10 @@
+{
+	admin off
+	auto_https off
+}
+
+# A name is its socket: NAME.localhost goes to $WEB_SOCKETS/NAME.sock, and a name with no socket gets a 502.
+http://*.localhost:{$WEB_PORT} {
+	bind 127.0.0.1 ::1
+	reverse_proxy unix/{$WEB_SOCKETS}/{http.request.host.labels.1}.sock
+}
