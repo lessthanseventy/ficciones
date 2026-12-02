@@ -13,5 +13,5 @@ description = "try: ssh into this checkout's guest, or run a command there: mise
 run = "scripts/try-vm.sh ssh"
 
 ["try:test"]
-description = "try: boot the guest headless, wait for the shell's bar, copy a picture of it out, and stop it"
+description = "try: boot the guest headless, wait for the shell's bar, check no unit failed and the terminal, lock, sound, network, plugins and theme work, copy a picture of it out, and stop it"
 run = "scripts/try-vm.test.sh"

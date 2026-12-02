@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# try:test — boot this checkout's guest headless and wait for the shell's bar; copy a picture of
-# it out. Up, checks and down in one call: an agent's Bash cannot reach a guest a later call started.
+# try:test — boot this checkout's guest headless and wait for the shell's bar; check no unit
+# failed and the terminal, lock, sound, network, plugins and theme work; copy a picture of it out. Up, checks and down in one call: an agent's Bash cannot reach a guest a later call started.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -72,8 +72,8 @@ wait_for "the lock" 'pgrep -x hyprlock'
 "$vm" ssh pkill -USR1 -x hyprlock
 wait_for "the unlock" '! pgrep -x hyprlock'
 
-# shellcheck disable=SC2016 # expanded in the guest
-wait_for "a default sink" 'wpctl status | grep -q "\*.*[0-9]\."'
+# fails when there is no default sink; a starred line in `wpctl status` could be a default source
+wait_for "a default sink" 'wpctl inspect @DEFAULT_AUDIO_SINK@'
 wait_for "a connected network" 'nmcli -t general | grep -q "^connected"'
 
 plugins="$(in_guest 'hyprctl plugin list')"
