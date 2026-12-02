@@ -4,7 +4,52 @@
 }
 
 # A name is its socket: NAME.localhost goes to $WEB_SOCKETS/NAME.sock, and a name with no socket gets a 502.
+# A directory under $WEB_PROJECTS with no socket gets its page instead; /show/ and /_web/ are the proxy's on every name.
 http://*.localhost:{$WEB_PORT} {
 	bind 127.0.0.1 ::1
-	reverse_proxy unix/{$WEB_SOCKETS}/{http.request.host.labels.1}.sock
+
+	handle /_web/theme.css {
+		root * {$WEB_THEME}
+		rewrite * /web.css
+		file_server
+	}
+	handle_path /_web/* {
+		root * {$WEB_PAGES}
+		file_server
+	}
+	handle_path /show/* {
+		@empty not file {
+			root {$WEB_SHOW}
+			try_files {http.request.host.labels.1}/
+		}
+		handle @empty {
+			root * {$WEB_PAGES}
+			rewrite * /empty.html
+			templates
+			file_server
+		}
+		handle {
+			root * {$WEB_SHOW}/{http.request.host.labels.1}
+			file_server {
+				browse {$WEB_PAGES}/show.html {
+					sort time desc
+				}
+			}
+		}
+	}
+	handle {
+		reverse_proxy unix/{$WEB_SOCKETS}/{http.request.host.labels.1}.sock
+	}
+
+	# The file matcher cannot see a socket, so a project's page is the fallback when its socket does not answer.
+	handle_errors 502 {
+		@project {
+			path /
+			file {
+				root {$WEB_PROJECTS}
+				try_files {http.request.host.labels.1}/
+			}
+		}
+		redir @project /show/
+	}
 }

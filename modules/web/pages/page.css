@@ -1,0 +1,16 @@
+body {
+	background: var(--ground);
+	color: var(--body);
+	font-family: var(--font);
+	font-size: 1.25rem;
+	margin: 2rem auto;
+	max-width: 60rem;
+	padding: 0 1rem;
+}
+h1 { font-size: 1.75rem; margin: 0 0 0.25rem; }
+p, time { color: var(--meta); }
+a { color: var(--key); }
+a:visited { color: var(--visited); }
+a:focus-visible { outline: 3px solid var(--cursor-field); outline-offset: 2px; }
+ul { list-style: none; padding: 0; border-top: 1px solid var(--structure); }
+li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--edge); }

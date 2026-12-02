@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{placeholder "http.request.host.labels.1"}}{{.Path}}</title>
+<link rel="stylesheet" href="/_web/theme.css">
+<link rel="stylesheet" href="/_web/page.css">
+</head>
+<body>
+<h1>{{placeholder "http.request.host.labels.1"}}</h1>
+<p>{{if .CanGoUp}}<a href="..">up</a> · {{html .Path}}{{else}}Shown here, newest first{{end}}</p>
+<ul>
+{{- range .Items}}
+<li><a href="{{html .URL}}">{{html .Name}}</a><time datetime="{{.ModTime.Format "2006-01-02T15:04:05Z07:00"}}">{{.HumanModTime "2006-01-02 15:04 MST"}}</time></li>
+{{- end}}
+</ul>
+</body>
+</html>

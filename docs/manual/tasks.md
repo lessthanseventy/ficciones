@@ -45,7 +45,7 @@ Every verb is `mise run <name>`; the same loop for the human and the agents (AGE
 | `check:tmux-save` | the tmux save filter keeps hand-made sessions and windows and drops babylon's |
 | `check:try` | try: the gate boots the guest headless (try:test); SKIPPED on a host with no /dev/kvm |
 | `check:try-script` | try: the try verb against stubs: building and failure notices, one guest per checkout, nothing left behind, software GL when GL does not start |
-| `check:web` | NAME.localhost reaches the service on NAME.sock through the proxy, on loopback only |
+| `check:web` | NAME.localhost reaches the service on NAME.sock through the proxy, a project with no socket gets its page of shown things, on loopback only |
 | `check:xss-safe` | the measured safe set of screensaver hacks was measured on the flake's xscreensaver version |
 
 ## desktop

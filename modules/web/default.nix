@@ -1,5 +1,6 @@
 # Local web services by name: NAME.localhost reaches the service listening on
-# $XDG_RUNTIME_DIR/web/NAME.sock, through one Caddy on loopback.
+# $XDG_RUNTIME_DIR/web/NAME.sock, through one Caddy on loopback. A project under ~/projects
+# with no socket gets a page of what `web-show` put in its show directory, at /show/.
 {
   config,
   lib,
@@ -8,6 +9,15 @@
 }:
 let
   cfg = config.ficciones.web;
+  show = "${config.xdg.dataHome}/web/show";
+  web-show = pkgs.writeShellApplication {
+    name = "web-show";
+    runtimeEnv = {
+      WEB_PORT = toString cfg.port;
+      WEB_SHOW = show;
+    };
+    text = builtins.readFile ./web-show.sh;
+  };
 in
 {
   options.ficciones.web = {
@@ -21,16 +31,24 @@ in
 
   config = lib.mkIf cfg.enable {
     systemd.user.tmpfiles.rules = [ "d %t/web 0700 - - -" ];
+    home.packages = [ web-show ];
 
     systemd.user.services.web-names = {
       Unit = {
         Description = "NAME.localhost to the socket in $XDG_RUNTIME_DIR/web";
-        X-Restart-Triggers = [ "${./Caddyfile}" ];
+        X-Restart-Triggers = [
+          "${./Caddyfile}"
+          "${./pages}"
+        ];
       };
       Service = {
         Environment = [
           "WEB_PORT=${toString cfg.port}"
           "WEB_SOCKETS=%t/web"
+          "WEB_PROJECTS=${config.home.homeDirectory}/projects"
+          "WEB_SHOW=${show}"
+          "WEB_THEME=${config.xdg.configHome}/ficciones/theme"
+          "WEB_PAGES=${./pages}"
         ];
         ExecStart = "${pkgs.caddy}/bin/caddy run --config ${./Caddyfile} --adapter caddyfile";
         Restart = "on-failure";
