@@ -65,10 +65,6 @@ in
   home.activation.claudeSessionHooks = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     allow='${builtins.toJSON allowRules}'
     env='${builtins.toJSON sessionEnv}'
-    cfg="$HOME/.claude/settings.json"
-    record="$HOME/.claude/.ficciones-allow.json"
-    prev='[]'
-    [ -f "$record" ] && prev=$(cat "$record")
     dead='["Write(~/projects/*/.worktrees/**)","Write(~/.cache/babylon/work/**)","mcp__plugin_menard_menard__edit","mcp__plugin_menard_menard__write","mcp__tlon"]'
     arena="$HOME/projects/arena"
     has_arena=false
@@ -83,7 +79,17 @@ in
     babylon_dir="$babylon"
     $has_arena && arena_dir=$(snap "$arena" arena-plugin)
     $has_babylon && babylon_dir=$(snap "$babylon" babylon-plugin)
-    [ -f "$cfg" ] || { run mkdir -p "$HOME/.claude"; run sh -c 'echo "{}" > "$1"' _ "$cfg"; }
+    # ~/.claude and every project's profile (./claude-profiles.nix) get the same merge
+    for d in "$HOME/.claude" ${
+      lib.concatMapStringsSep " " (n: ''"$HOME/.claude-profiles/${n}"'') (
+        builtins.attrNames (import ./claude-profile-list.nix)
+      )
+    }; do
+    cfg="$d/settings.json"
+    record="$d/.ficciones-allow.json"
+    prev='[]'
+    [ -f "$record" ] && prev=$(cat "$record")
+    [ -f "$cfg" ] || { run mkdir -p "$d"; run sh -c 'echo "{}" > "$1"' _ "$cfg"; }
     if [ -f "$cfg" ]; then
       tmp=$(mktemp "$cfg.XXXXXX")
       if ${pkgs.jq}/bin/jq --slurpfile sessions ${sessionHooks} --arg arena "$arena_dir" --arg babylon "$babylon_dir" --arg arena_live "$arena" --arg babylon_live "$babylon" --argjson has_babylon "$has_babylon" --argjson allow "$allow" --argjson env "$env" --argjson prev "$prev" --argjson dead "$dead" --argjson has_arena "$has_arena" '.env += $env | del(.env.TLON_HOUSE_GATE)
@@ -102,5 +108,6 @@ in
         rm -f "$tmp"
       fi
     fi
+    done
   '';
 }

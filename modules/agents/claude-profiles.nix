@@ -1,8 +1,9 @@
 # A Claude profile per project: ~/.claude-profiles/<name>, a CLAUDE_CONFIG_DIR of its own, so a
 # project's sessions keep their own rules, memory, history and settings. Each is made from the
-# defaults: the shared rules (./how-to-work.md, without this computer's part), the stock
-# settings.json (./stock-settings.jq), the plugin installs of ~/.claude (menard among them) and the
-# /goal and /brief skills. A project adds `rules`, appended to its CLAUDE.md. Arena's and babylon's
+# defaults: the shared rules (./how-to-work.md, without this computer's part), the settings.json
+# ~/.claude gets (./claude.nix's merge, then ./stock-settings.jq) with ~/.claude's enabledPlugins
+# under its own, the plugin installs of ~/.claude (menard among them) and the /goal and /brief skills.
+# The list is ./claude-profile-list.nix. A project adds `rules`, appended to its CLAUDE.md. Arena's and babylon's
 # plugins come with `claude --settings ~/.claude/arena.json` at launch, as for ~/.claude.
 # `homes` maps each project's home to its profile, one tab-separated line each.
 {
@@ -11,12 +12,7 @@
   ...
 }:
 let
-  profiles = {
-    bounty_research = {
-      home = "projects/bounty_research";
-      rules = "";
-    };
-  };
+  profiles = import ./claude-profile-list.nix;
 
   dir = name: ".claude-profiles/${name}";
   perProfile =
@@ -50,9 +46,12 @@ in
       [ -e "$d/plugins" ] || run ln -s "$HOME/.claude/plugins" "$d/plugins"
       cfg="$d/settings.json"
       [ -f "$cfg" ] || run sh -c 'echo "{}" > "$1"' _ "$cfg"
+      machine="$HOME/.claude/settings.json"
+      [ -f "$machine" ] || machine=/dev/null
       tmp=$(mktemp "$cfg.XXXXXX")
-      if ${pkgs.jq}/bin/jq --arg home "$HOME" --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" --argjson allow "$allow" --arg bar "$bar" \
-        --arg image "${./mods/inline-image}" -f ${./stock-settings.jq} "$cfg" > "$tmp"; then
+      if ${pkgs.jq}/bin/jq --slurpfile machine "$machine" '.enabledPlugins = (($machine[0].enabledPlugins // {}) + (.enabledPlugins // {}))' "$cfg" \
+        | ${pkgs.jq}/bin/jq --arg home "$HOME" --arg arena_live "$HOME/projects/arena" --arg babylon_live "$HOME/projects/babylon" --argjson allow "$allow" --arg bar "$bar" \
+        --arg image "${./mods/inline-image}" -f ${./stock-settings.jq} > "$tmp" && [ -s "$tmp" ]; then
         run chmod 600 "$tmp"
         run mv -f "$tmp" "$cfg"
       else
