@@ -79,3 +79,11 @@ test("a status-only item is never raised, whatever its tier", () => {
   assert.equal(items([{ id: "a", text: "t", status: true }])[0].status, true)
   assert.equal(items([{ id: "a", text: "t" }])[0].status, false)
 })
+
+test("an action babylon marks as needing words raises no notice button, though its argv runs", () => {
+  const held = { ...words, actions: [{ key: "b", label: "send back", argv: ["babylon", "back", "7"], needs: "words" }, { key: "1", label: "a", argv: ["babylon", "answer", "5", "1"], needs: null }] }
+  const argv = noticeArgv(held, 1)
+  assert.deepEqual(argv.filter((_, k) => argv[k - 1] === "-A"), ["default=open", "a0=a"])
+  assert.deepEqual(chosen(held, "a0"), ["babylon", "answer", "5", "1"])
+  assert.equal(chosen(held, "a1"), null)
+})

@@ -26,9 +26,12 @@ export function parseRaised(text: string): string[] {
 export const HINT = "x-needs-you"
 
 
-/** notify-send, blocking until an action is chosen: `default` is the click on the body, `aN` the Nth action with an argv. */
+/** What the notice can run as it stands: an argv, and nothing asked of the human first. */
+const runnable = (i: Item) => i.actions.filter((a) => a.argv && !a.needs)
+
+/** notify-send, blocking until an action is chosen: `default` is the click on the body, `aN` the Nth runnable action. */
 export function noticeArgv(i: Item, n: number): string[] {
-  const acts = i.actions.filter((a) => a.argv)
+  const acts = runnable(i)
   return [
     "notify-send", "-a", "arena", ...(i.tier === "now" ? ["-u", "critical"] : []), "-h", `string:${HINT}:${i.id}`, "-A", "default=open",
     ...acts.flatMap((a, k) => ["-A", `a${k}=${a.label}`]),
@@ -39,5 +42,5 @@ export function noticeArgv(i: Item, n: number): string[] {
 /** The argv an action name printed by notify-send stands for; null for `default` (open) or none. */
 export const chosen = (i: Item, name: string): string[] | null => {
   const k = /^a(\d+)$/.exec(name.trim())
-  return k ? (i.actions.filter((a) => a.argv)[Number(k[1])]?.argv ?? null) : null
+  return k ? (runnable(i)[Number(k[1])]?.argv ?? null) : null
 }
