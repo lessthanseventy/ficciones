@@ -54,6 +54,10 @@ case "$(notices)" in *"already up"*) ;; *) fail "no already-up notice: $(notices
 [ "$(wc -l <"$t/starts")" = 1 ] || fail "the second start started a guest"
 kill -0 "$first" 2>/dev/null || fail "the first start died with the second"
 sock="$t/run/web/try-babylon.sock"
+for _ in $(seq 25); do
+	[ -S "$sock" ] && break
+	sleep 0.2
+done
 [ -S "$sock" ] || fail "no try-babylon socket while the guest is up"
 
 # stopped from outside: no guest and no state left
