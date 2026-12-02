@@ -58,7 +58,8 @@ merging main in. Rewriting history that is already pushed or shared is the human
     re-run to see more.
   - Zig builds and tests go through `menard run test|check|compile`, never bare `zig build` or
     `zig test`: it kills the process group at the end, reaps orphaned compilers and ends a wait on
-    a stuck cache lock with the holder named.
+    a stuck cache lock with the holder named. Where menard is not on, use plain `zig build` /
+    `zig build test`, and say that the repo has not opted in.
   - **menard's gaps are tickets.** When menard gets in your way, could do a job better, or
     something that should run through it does not, file a
     babylon ticket with repo `menard`: what you ran, what happened, what would have been better.
