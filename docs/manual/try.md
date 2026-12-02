@@ -36,6 +36,10 @@ The gate runs it as `check:try`, and prints `SKIPPED` on a host with no `/dev/kv
 opens the window. `try:ssh -- CMD` runs a command in a running guest; `try:status` says whether one is up;
 `try:down` removes it.
 
+While the window is open, the guest's babylon answers on the host at `try-babylon.localhost`, through a
+socket the web proxy reads (`$XDG_RUNTIME_DIR/web/try-babylon.sock`); closing the window or `try:down`
+removes the socket, and the name answers 502.
+
 ## What is real
 
 | | |

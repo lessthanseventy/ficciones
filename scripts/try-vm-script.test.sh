@@ -53,11 +53,26 @@ sleep 1.5
 case "$(notices)" in *"already up"*) ;; *) fail "no already-up notice: $(notices)" ;; esac
 [ "$(wc -l <"$t/starts")" = 1 ] || fail "the second start started a guest"
 kill -0 "$first" 2>/dev/null || fail "the first start died with the second"
+sock="$t/run/web/try-babylon.sock"
+[ -S "$sock" ] || fail "no try-babylon socket while the guest is up"
 
 # stopped from outside: no guest and no state left
 kill "$first"
 wait "$first" 2>/dev/null
 [ -e "$state" ] && fail "the state is left after the first start is killed"
+[ -e "$sock" ] && fail "the try-babylon socket is left after the window closes"
+
+# down: the socket goes with it
+"$here/try-vm.sh" try >/dev/null 2>&1 &
+second=$!
+for _ in $(seq 50); do
+	[ -S "$sock" ] && break
+	sleep 0.2
+done
+[ -S "$sock" ] || fail "the second start made no socket"
+"$here/try-vm.sh" down >/dev/null
+[ -e "$sock" ] && fail "the try-babylon socket is left after down"
+wait "$second" 2>/dev/null
 pgrep -f "$t/vm/bin/run-try-vm" >/dev/null && fail "a guest is left running"
 
 # the window's own GL failing falls back to software

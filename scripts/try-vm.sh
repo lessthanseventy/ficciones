@@ -2,7 +2,8 @@
 # try-vm up --headless|try|down|ssh [cmd...]|status|state — this checkout's desktop in a throwaway NixOS guest
 # (modules/try-vm). State (disk, pid, console log, key, port) is per checkout under
 # $XDG_RUNTIME_DIR/try-vm, and `down` removes all of it. `try` is the human's: a window, in the
-# foreground, state removed when it ends; log beside the state, kept after a failure.
+# foreground, state removed when it ends; log beside the state, kept after a failure. While it is up, the
+# guest's babylon answers at try-babylon.localhost (a socket under $XDG_RUNTIME_DIR/web).
 # TRY_VM_BUILD (an executable printing the guest's store path) and TRY_VM_QUICK (seconds) are for the test.
 set -euo pipefail
 
@@ -10,7 +11,26 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 # a hash of the checkout's path, not its name: virtiofsd's sockets live here and must fit sun_path
 state="${XDG_RUNTIME_DIR:-/tmp}/try-vm/$(printf %s "$root" | sha1sum | cut -c1-8)"
 
-running() { [ -f "$state/pid" ] && kill -0 "$(cat "$state/pid")" 2>/dev/null; }
+running() { [ -f "$state/pid" ] && kill -0 "$(cat "$state/pid" 2>/dev/null)" 2>/dev/null; }
+
+# The guest's babylon listens on the guest's loopback, which QEMU's hostfwd cannot reach: the web proxy's
+# socket for try-babylon.localhost tunnels through ssh to it.
+sock="${XDG_RUNTIME_DIR:-/tmp}/web/try-babylon.sock"
+
+expose() {
+	mkdir -p "$(dirname "$sock")"
+	printf '#!/bin/sh\nexec ssh -i %s -p %s -o BatchMode=yes -o LogLevel=ERROR -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -W 127.0.0.1:4050 andrew@127.0.0.1\n' \
+		"$state/key" "$(cat "$state/port")" >"$state/tunnel"
+	chmod +x "$state/tunnel"
+	setsid socat "UNIX-LISTEN:$sock,fork,unlink-early,mode=600" "EXEC:$state/tunnel" >/dev/null 2>&1 &
+	echo $! >"$state/socat.pid"
+}
+
+unexpose() {
+	[ -f "$state/socat.pid" ] || return 0
+	kill "$(cat "$state/socat.pid")" 2>/dev/null || true
+	rm -f "$sock" "$state/socat.pid"
+}
 
 guest() {
 	ssh -i "$state/key" -p "$(cat "$state/port")" \
@@ -114,6 +134,7 @@ try)
 	cleanup() {
 		trap - EXIT INT TERM HUP
 		local pid
+		unexpose
 		pid="$(cat "$state/pid" 2>/dev/null || true)"
 		if [ -n "$pid" ] && [ "$pid" != "$$" ]; then
 			kill -- "-$pid" 2>/dev/null || true
@@ -153,6 +174,7 @@ try)
 			echo "try-vm: the $mode window exited at once"
 			continue
 		fi
+		expose
 		wait "$pid" || true
 		exit 0
 	done
@@ -191,6 +213,7 @@ up)
 	exit 1
 	;;
 down)
+	unexpose
 	if running; then
 		pid="$(cat "$state/pid")"
 		kill -- "-$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true
