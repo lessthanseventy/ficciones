@@ -17,6 +17,11 @@ is() {
 	fi
 }
 there() { [ -S "$sock/$1" ] && echo yes || echo no; }
+# a killed server holds its socket until the kernel closes it: wait for the refusal the sweep reads
+refused() { for _ in $(seq 50); do
+	[[ "$(tmux -S "$sock/$1" ls 2>&1)" == "no server running"* ]] && return
+	sleep 0.1
+done; }
 
 tmux -L td-live -f /dev/null new-session -d
 is "a started probe has its socket" "$(there td-live)" yes
@@ -25,7 +30,7 @@ is "tmux-done ends a live server and removes its socket" "$(there td-live)" no
 
 tmux -L td-dead -f /dev/null new-session -d
 kill -KILL "$(tmux -L td-dead display -p "#{pid}")"
-sleep 0.2
+refused td-dead
 is "a killed server leaves its socket" "$(there td-dead)" yes
 tmux-done td-dead
 is "tmux-done removes the socket of a dead server" "$(there td-dead)" no
@@ -40,7 +45,7 @@ is "tmux-done refuses default" "$?" 2
 tmux -L td-live -f /dev/null new-session -d
 tmux -L td-gone -f /dev/null new-session -d
 kill -KILL "$(tmux -L td-gone display -p "#{pid}")"
-sleep 0.2
+refused td-gone
 touch "$sock/not-a-socket"
 tmux-sweep >/dev/null
 is "tmux-sweep keeps a live server's socket" "$(there td-live)" yes
