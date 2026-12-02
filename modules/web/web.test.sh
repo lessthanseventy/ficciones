@@ -119,10 +119,10 @@ contains() {
 	case "$got" in *"$want"*) ;; *) fail "$name: [$want] not in [${got:0:300}]" ;; esac
 }
 
-tls=$(curl -sk --resolve "home.localhost:$tls:127.0.0.1" "https://home.localhost:$tls/status.json")
-jq -e '.services' <<<"$tls" >/dev/null 2>&1 || fail "home.localhost over https: [${tls:0:300}]"
-tls=$(curl -sk --resolve "demo.localhost:$tls:127.0.0.1" "https://demo.localhost:$tls/")
-[ "$tls" = "demo answered" ] || fail "a name over https: [${tls:0:300}]"
+tlsgot=$(curl -sk --resolve "home.localhost:$tls:127.0.0.1" "https://home.localhost:$tls/status.json")
+jq -e '.services' <<<"$tlsgot" >/dev/null 2>&1 || fail "home.localhost over https: [${tlsgot:0:300}]"
+tlsgot=$(curl -sk --resolve "demo.localhost:$tls:127.0.0.1" "https://demo.localhost:$tls/")
+[ "$tlsgot" = "demo answered" ] || fail "a name over https: [${tlsgot:0:300}]"
 
 expect "a name reaches its socket" "demo answered 200" demo.localhost
 expect "a name with no socket" " 502" nothere.localhost
