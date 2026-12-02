@@ -19,7 +19,7 @@ ragged=$(awk '/^== / { n = $2; next } NF && n { if (!(n in w)) w[n] = length($0)
 check "every drawing is a rectangle" "$ragged" ""
 
 AMBER=FFB000 INK=0A0A0A GREEN=33FF00 PINK=F06FB6 CYAN=33C7FF VIOLET=B98AFF
-export XDG_STATE_HOME="$tmp/state-home" XDG_CACHE_HOME="$tmp/cache"
+export XDG_CACHE_HOME="$tmp/cache"
 # shellcheck source=statusline-kitty/kitty.sh
 . "$here/statusline-kitty/kitty.sh"
 drawn=$(awk '$1 == "==" { n = $2; next } NF && n { rows[n]++ } END { for (n in rows) print n }' "$here/statusline-kitty/art.txt")
@@ -57,26 +57,14 @@ scene() {
 }
 
 kitty_gauge CTX 40 "$CYAN" "$GREEN"
-check "a chart is as many art pixels as its bar's cells, a row of cells high" \
-	"$(awk 'NR > 1 { print length($0) }' "$K_STATE/gauges.art" | sort -u) by $(($(wc -l <"$K_STATE/gauges.art") - 1))" "32 by 9"
+check "a meter is as many art pixels as its bar's cells, four rows of dots" \
+	"$(awk 'NR > 1 { print length($0) }' "$K_STATE/gauges.art" | sort -u) by $(($(wc -l <"$K_STATE/gauges.art") - 1))" "32 by 7"
+check "its dots are lit as far as it is full" "$(sed -n 2p "$K_STATE/gauges.art")" "5.5.5.5.5.5.u.u.u.u.u.u.u.u.u.u."
 check "its name is before it and its reading after, in the picture's letters" \
 	"$(cut -d' ' -f1 "$K_STATE/gauges.at" | tr '\n' ' ')" "ch.C ch.T ch.X gauge.0 ch.4 ch.0 ch.% "
-K_RESET[5h]=$((EPOCHSECONDS + 9000))
-kitty_gauge 5H 50 "$VIOLET" "$AMBER" 2h30m
-spent5h() { tail -n +2 "$XDG_STATE_HOME/ficciones/usage/5h.log" | cut -d' ' -f2 | tr '\n' ' '; }
-check "a window's chart keeps what was spent when" "$(spent5h)" "50 "
-kitty_gauge 5H 12 "$VIOLET" "$GREEN"
-kitty_gauge 5H 53 "$VIOLET" "$AMBER"
-check "an idle session's older reading is not kept: what is spent only grows" "$(spent5h)" "50 53 "
-K_RESET[5h]=$((EPOCHSECONDS - 9000))
-kitty_gauge 5H 70 "$VIOLET" "$AMBER"
-check "nor is a reading of the window before" "$(spent5h)" "50 53 "
-K_RESET[5h]=$((EPOCHSECONDS + 9000 + 18000))
-kitty_gauge 5H 4 "$VIOLET" "$GREEN"
-check "a new window forgets the one before" "$(spent5h)" "4 "
-check "a window's chart runs from its start to the moment: its last columns are the last reading" \
-	"$(printf 'reset 2000\n1100 50\n' | awk -v W=10 -v H=10 -v mode=time -v start=1000 -v len=1000 -v at=1120 -v fill=F -v line=L -v track=t -v pace=p -f "$here/statusline-kitty/gauge.awk" | sed -n 6p)" ".......LLL"
-check "no chart is in the red" "$K_REDX" ""
+kitty_gauge 5H 4 "$VIOLET" "$GREEN" 2h30m
+check "a meter barely begun has one dot lit" "$(grep -A1 "^== gauge.1" "$K_STATE/gauges.art" | tail -n1 | cut -c1-4)" "6.u."
+check "no meter is in the red" "$K_REDX" ""
 kitty_gauge WK 91 "$PINK" "$AMBER"
 check "one at 80% or over is" "$([ -n "$K_REDX" ] && echo red)" red
 

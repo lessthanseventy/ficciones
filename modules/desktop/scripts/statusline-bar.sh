@@ -52,7 +52,7 @@ squeeze() {
 input=$(cat)
 # ctx counts to where Claude Code compacts (33k short of autoCompactWindow), not to the model's window
 window=$(jq -r '.autoCompactWindow // empty' "$HOME/.claude/settings.json" 2>/dev/null)
-IFS=$'\x1f' read -r model effort dir added removed ctx five five_left week week_left session five_reset week_reset < <(jq -r --arg w "$window" '
+IFS=$'\x1f' read -r model effort dir added removed ctx five five_left week week_left session < <(jq -r --arg w "$window" '
   def left: (tonumber? // 0) - now
     | if . <= 0 then ""
       elif . >= 86400 then "\(. / 86400 | floor)d\((. % 86400) / 3600 | floor)h"
@@ -67,7 +67,7 @@ IFS=$'\x1f' read -r model effort dir added removed ctx five five_left week week_
       (if $cap and $t > 0 then $t * 100 / $cap else ($c.used_percentage // "") end),
       (.rate_limits.five_hour.used_percentage // ""), (.rate_limits.five_hour.resets_at // "" | left),
       (.rate_limits.seven_day.used_percentage // ""), (.rate_limits.seven_day.resets_at // "" | left),
-      (.session_id // ""), (.rate_limits.five_hour.resets_at // ""), (.rate_limits.seven_day.resets_at // "") ]
+      (.session_id // "") ]
   | map(tostring | gsub("[\n\t\u001f]"; " ")) | join("\u001f")' <<<"$input")
 
 # a model family's own weekly limit (Fable's, beside the all-models one) is not in the input:
@@ -83,18 +83,16 @@ if [ -n "$model" ] && [ -z "$(find "$usage" -mmin -5 2>/dev/null)" ]; then
 			mv -f "$usage.new" "$usage"
 	) </dev/null >/dev/null 2>&1 &
 fi
-read -r scoped scoped_reset < <(jq -r '[.limits[]? | select(.kind == "weekly_scoped")][0] | select(.)
-  | "\(.percent) \(.resets_at // "" | sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdate? // "")"' "$usage" 2>/dev/null)
+scoped=$(jq -r '[.limits[]? | select(.kind == "weekly_scoped")][0] | select(.) | .percent' "$usage" 2>/dev/null)
 
-# in kitty the second row and what the first leaves free are one picture, the gauges charts in
+# in kitty the second row and what the first leaves free are one picture, the gauges meters in
 # it (statusline-kitty/kitty.sh); inside tmux a picture would need its passthrough, so there the
 # bar stays text
 KITTY=
 TINT=${PALETTE_AMBERTINT2:-332800}
 if [ -n "${KITTY_WINDOW_ID:-}" ] && [ -z "${TMUX:-}" ] && [ -n "$model" ] && [ -r "$(dirname "$0")/statusline-kitty/kitty.sh" ]; then
 	# shellcheck source=statusline-kitty/kitty.sh
-	. "$(dirname "$0")/statusline-kitty/kitty.sh" && kitty_start "$session" &&
-		K_RESET=([5h]=$five_reset [wk]=$week_reset [fab]=$scoped_reset) && KITTY=1 TINT=$K_WALL
+	. "$(dirname "$0")/statusline-kitty/kitty.sh" && kitty_start "$session" && KITTY=1 TINT=$K_WALL
 fi
 
 top=
@@ -152,7 +150,7 @@ elif [ -n "$dir" ]; then
 fi
 
 # gauge COLOUR ICON LABEL PCT [TIME-LEFT]: BARW cells of bar, the time left where TIMES is set;
-# where DRAW is, a chart in the picture and no text
+# where DRAW is, a meter in the picture and no text
 gauge() {
 	[ -n "$4" ] || return 0
 	local p n i hex level bar
@@ -206,7 +204,7 @@ lines=
 [ "$added" != 0 ] && lines+=" $(fg "$GREEN")+${added}${R}"
 [ "$removed" != 0 ] && lines+=" $(fg "$RED")-${removed}${R}"
 if [ -n "$KITTY" ]; then
-	# the charts are as wide in the picture as the text measured above; the second row is all
+	# the meters are as wide in the picture as the text measured above; the second row is all
 	# picture, so what else it held ends the first, on the picture's wall
 	DRAW=1
 	gauges

@@ -1,9 +1,9 @@
 # shellcheck shell=bash
 # The bar's picture, where the terminal is kitty: under the bar's first row and beside it, the
-# room of Nina, a black cat in a tiara, as wide as the terminal. Each gauge is a chart on its
+# room of Nina, a black cat in a tiara, as wide as the terminal. Each gauge is a meter of dots on its
 # back wall; Nina fattens and the room fills with things as the context does, the window and the
 # lamp keep the hour, and what she does is a plan drawn again every quarter of an hour and
-# broken into by what happens (a commit, a conflict, a chart going red). Its wall and floor are
+# broken into by what happens (a commit, a conflict, a meter going red). Its wall and floor are
 # the theme's violet and pink: a black cat needs a wall that is not. Claude Code passes none of
 # kitty's own escape codes on, so the picture is sent to the terminal itself and placed by the
 # Unicode placeholder cells the bar prints (kitty's graphics protocol, "Unicode placeholders");
@@ -15,9 +15,7 @@ K_CELL=$'\xf4\x8e\xbb\xae'
 K_ROW=($'\xcc\x85' $'\xcc\x8d')
 # the image id is the 256-colour foreground of the cells
 K_ID=201
-declare -A K_LEN=([5h]=18000 [wk]=604800 [fab]=604800)
-# when each window ends, in epoch seconds: the bar fills it in
-declare -A K_RESET=()
+
 # what the bar knows that she answers to: the commit and the state of the checkout, the lines
 # changed, the commits not yet pushed
 K_OID='' K_GIT='' K_LINES=0 K_AHEAD=0
@@ -93,7 +91,7 @@ kitty_start() {
 	kitty_blank
 }
 
-# kitty_blank: nothing queued, no chart on the wall
+# kitty_blank: nothing queued, no meter on the wall
 kitty_blank() {
 	K_N=0 K_GX=1 K_PAL='' K_REDX='' K_SPENT=0
 	: >"$K_STATE/queue" && : >"$K_STATE/gauges.art" && : >"$K_STATE/gauges.at"
@@ -112,51 +110,28 @@ text() {
 	return 0
 }
 
-# kitty_gauge LABEL PCT LABEL-HEX LEVEL-HEX [TIME-LEFT]: the next chart on the wall, its name
+# kitty_gauge LABEL PCT LABEL-HEX LEVEL-HEX [TIME-LEFT]: the next meter on the wall, its name
 # before it and its reading after
 kitty_gauge() {
-	local name=${1,,} p=$2 log k w mode=cols start=0 len f was i=$K_N fills=ABCD
-	len=${K_LEN[$name]:-}
-	if [ "$name" = ctx ]; then
-		log=$K_STATE/ctx.log
-	else
-		log=${XDG_STATE_HOME:-$HOME/.local/state}/ficciones/usage/$name.log
-		mkdir -p "${log%/*}"
-	fi
+	local name=${1,,} p=$2 k w n lit c row='' i=$K_N
 	k=$((K_CH / 8))
 	[ "$k" -lt 1 ] && k=1
-	w=$((BARW * K_CW / k))
-	if [ -n "$len" ] && [ -n "${K_RESET[$name]:-}" ]; then
-		mode=time start=$((${K_RESET[$name]} - len))
-		# The log is one window's, its first line when that ends. Every session writes it, and one
-		# left idle still holds an old reading: what is spent in a window only grows, so a reading
-		# under the last, or of a window before, is such a one and is not kept. The hour is for a
-		# window's end told a second apart.
-		f=0
-		[ -r "$log" ] && read -r was f <"$log" && [ "$was" = reset ] || f=0
-		if [ "${K_RESET[$name]}" -gt $((f + 3600)) ]; then
-			printf 'reset %s\n%s %s\n' "${K_RESET[$name]}" "$EPOCHSECONDS" "$p" >"$log"
-		elif [ "${K_RESET[$name]}" -ge $((f - 3600)) ] && [ "$p" -gt "$(tail -n1 "$log" | cut -d' ' -f2)" ]; then
-			printf '%s %s\n' "$EPOCHSECONDS" "$p" >>"$log"
-		fi
-	else
-		[ "$(tail -n1 "$log" 2>/dev/null)" = "$p" ] || printf '%s\n' "$p" >>"$log"
-		f=$(tail -n "$w" "$log") && printf '%s\n' "$f" >"$log"
-	fi
-	# the chart's own letters: its name's colour, its level's, and the level's under the line
-	K_PAL+=" $((i + 1))=$(rgba "$3") $((i + 5))=$(rgba "$4") ${fills:i:1}=$(rgba "$(mix "$4" "$K_WALL" 43)")"
-	{
-		echo "== gauge.$i"
-		LC_ALL=C awk -v W="$w" -v H=$((K_CH / k)) -v mode="$mode" -v start="$start" -v len="${len:-1}" -v at="$EPOCHSECONDS" \
-			-v fill="${fills:i:1}" -v line=$((i + 5)) -v track=f -v pace=b -f "$KDIR/gauge.awk" "$log"
-	} >>"$K_STATE/gauges.art"
+	w=$((BARW * K_CW / k)) n=$((BARW * K_CW / k / 2))
+	lit=$(((p * n + 50) / 100))
+	[ "$p" -gt 0 ] && [ "$lit" -lt 1 ] && lit=1
+	# the meter's own letters: its name's colour and its level's
+	K_PAL+=" $((i + 1))=$(rgba "$3") $((i + 5))=$(rgba "$4")"
+	# a dot every other art pixel, four rows of them: lit as far as it is full
+	for ((c = 0; c < n; c++)); do
+		if [ "$c" -lt "$lit" ]; then row+="$((i + 5))."; else row+="u."; fi
+	done
+	printf '== gauge.%d\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' "$i" "$row" "${row//[!.]/.}" "$row" "${row//[!.]/.}" "$row" "${row//[!.]/.}" "$row" >>"$K_STATE/gauges.art"
 	text "$1" "$K_GX" 1 $((i + 1))
-	# the first chart in the red is the one she glares at
+	# the first meter in the red is the one she glares at
 	[ "$p" -ge 80 ] && [ -z "$K_REDX" ] && K_REDX=$((K_X + 1))
 	# the most spent of the limits is what emboldens the mouse
 	[ "$name" != ctx ] && [ "$p" -gt "$K_SPENT" ] && K_SPENT=$p
-	# its track is the floor
-	printf 'gauge.%d %d -1 -\n' "$i" $((K_X + 1)) >>"$K_STATE/gauges.at"
+	printf 'gauge.%d %d 0 -\n' "$i" $((K_X + 1)) >>"$K_STATE/gauges.at"
 	text "$(printf '%3d%%' "$p")" $((K_X + w + 3)) 1 $((i + 5))
 	# as wide as the longest time left, so the room does not shift as one shortens
 	[ -n "${5:-}" ] && text "$5" $((K_X + 2)) 1 b && K_X=$((K_X - ${#5} * 4 + 22))
@@ -180,7 +155,7 @@ kitty_scene() {
 	k=$((K_CH / 8))
 	[ "$k" -lt 1 ] && k=1
 	aw=$((rc * K_CW / k)) ah=$((2 * K_CH / k)) pw=$((rc * K_CW)) ph=$((2 * K_CH))
-	# the bar's first row hides the picture's as far as ax; the room is what is right of that and of the charts
+	# the bar's first row hides the picture's as far as ax; the room is what is right of that and of the meters
 	ax=$(((from * K_CW + k - 1) / k))
 	rs=$((K_GX > ax ? K_GX : ax)) rw=$((aw - rs))
 	[ "$rw" -lt 0 ] && rw=0
@@ -271,7 +246,7 @@ kitty_scene() {
 	pal+=" z=$(rgba "$CYAN") b=$(rgba "${PALETTE_DIM:-BB9D53}") d=$(rgba "${PALETTE_AMBERDIM:-7A5500}") p=$(rgba "$PINK")"
 	pal+=" c=$(rgba "$CYAN") g=$(rgba "$GREEN") v=$(rgba "$VIOLET") t=$(rgba "${PALETTE_GREY:-C7C7C7}")"
 	pal+=" W=$(rgba "$K_WALL") f=$(rgba "$PINK") q=$(rgba "$(mix "$PINK" "$K_WALL" 35)")"
-	pal+=" a=$(rgba "$(mix "$CYAN" FFFFFF 55)")"
+	pal+=" a=$(rgba "$(mix "$CYAN" FFFFFF 55)") u=$(rgba "$(mix FFFFFF "$K_WALL" 22)")"
 	# the sky: a night's, a dull day's, a clear day's
 	if [ "$sky" = night ]; then
 		pal+=" s=$(rgba "$(mix "$CYAN" 000000 28)")"
@@ -515,7 +490,7 @@ nina_build() {
 			done
 			rest 2600
 		}
-		# a chart in the red: she goes and looks at it
+		# a meter in the red: she goes and looks at it
 		act_glare() {
 			go $((K_REDX - SW[$a]))
 			F=
