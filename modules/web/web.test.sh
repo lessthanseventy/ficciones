@@ -40,7 +40,9 @@ for _ in 1 2 3 4 5; do
 	export WEB_PORT=$port
 	"$caddy" run --config "$here/Caddyfile" --adapter caddyfile >"$t/proxy.log" 2>&1 &
 	proxy=$!
-	until curl -sf --max-time 1 -o /dev/null --resolve "home.localhost:$port:127.0.0.1" "http://home.localhost:$port/_web/home.css"; do
+	# bounded: a proxy that is up but never serves home.css fails the checks below instead of hanging the gate
+	for _ in $(seq 50); do
+		curl -sf --max-time 1 -o /dev/null --resolve "home.localhost:$port:127.0.0.1" "http://home.localhost:$port/_web/home.css" && break
 		kill -0 "$proxy" 2>/dev/null || break
 		sleep 0.1
 	done
