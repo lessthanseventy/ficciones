@@ -16,11 +16,8 @@
     cores = 4;
     diskSize = 8192;
     graphics = true;
-    # Software GL in the guest: the store QEMU's GL display aborts on the Arch host (no host EGL).
-    qemu.options = [
-      "-vga none"
-      "-device virtio-vga"
-    ];
+    # The display device comes from try-vm.sh (virtio-vga-gl in a window, virtio-vga headless).
+    qemu.options = [ ];
     # ssh's port forward is added at run time (try-vm.sh), so two checkouts' guests never collide.
   };
 

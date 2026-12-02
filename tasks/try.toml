@@ -4,6 +4,14 @@
 description = "try: build this checkout's guest and boot it headless (4 E-cores, 6 GB, ssh on a loopback port of its own)"
 run = "scripts/try-vm.sh up --headless"
 
+["try"]
+description = "try: build this checkout's guest and open its desktop in a window; the guest and its state are gone when the window closes (a notice says what happens when there is no terminal)"
+run = "scripts/try-vm.sh try"
+
+["check:try-script"]
+description = "try: the try verb against stubs: building and failure notices, one guest per checkout, nothing left behind, software GL when GL does not start"
+run = "scripts/try-vm-script.test.sh"
+
 ["try:down"]
 description = "try: stop this checkout's guest and delete its disk, console log, key and port"
 run = "scripts/try-vm.sh down"

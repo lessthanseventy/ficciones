@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# try-vm up --headless|down|ssh [cmd...]|status|state — this checkout's desktop in a throwaway NixOS guest
+# try-vm up --headless|try|down|ssh [cmd...]|status|state — this checkout's desktop in a throwaway NixOS guest
 # (modules/try-vm). State (disk, pid, console log, key, port) is per checkout under
-# $XDG_RUNTIME_DIR/try-vm, and `down` removes all of it.
+# $XDG_RUNTIME_DIR/try-vm, and `down` removes all of it. `try` is the human's: a window, in the
+# foreground, state removed when it ends; log beside the state, kept after a failure.
+# TRY_VM_BUILD (an executable printing the guest's store path) and TRY_VM_QUICK (seconds) are for the test.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -28,7 +30,112 @@ free_port() {
 	return 1
 }
 
+gpu=()
+build() {
+	if [ -n "${TRY_VM_BUILD:-}" ]; then
+		"$TRY_VM_BUILD"
+	else
+		nix build --no-link --print-out-paths "$root#nixosConfigurations.try.config.system.build.vm"
+	fi
+}
+
+# fresh state: disk beside it, a key the guest trusts, a free ssh port
+prepare() {
+	rm -rf "$state"
+	mkdir -p "$state/share"
+	ssh-keygen -q -t ed25519 -N '' -C try-vm -f "$state/key"
+	cp "$state/key.pub" "$state/share/authorized_keys"
+	free_port >"$state/port"
+}
+
+# launch VM DISPLAY_OPTS... — qemu in its own process group, pid in the state
+launch() {
+	local vm=$1 e_cores pin=()
+	shift
+	e_cores="$(cat /sys/devices/cpu_atom/cpus 2>/dev/null || true)"
+	[ -z "$e_cores" ] || pin=(taskset -c "$e_cores")
+	pin+=("${gpu[@]}")
+	NIX_DISK_IMAGE="$state/disk.qcow2" TMPDIR="$state" SHARED_DIR="$state/share" \
+		QEMU_NET_OPTS="hostfwd=tcp:127.0.0.1:$(cat "$state/port")-:22" \
+		QEMU_OPTS="$*" \
+		setsid "${pin[@]}" "$vm"/bin/run-try-vm >>"$log" 2>&1 &
+	echo $! >"$state/pid"
+	date +%s >"$state/started"
+}
+
+notice() {
+	echo "try-vm: $1"
+	[ -t 1 ] || notify-send -a try-vm "try-vm" "$1" || true
+}
+
+# true when pid dies within TRY_VM_QUICK seconds
+dies_quick() {
+	local i
+	for ((i = 0; i < ${TRY_VM_QUICK:-5} * 5; i++)); do
+		kill -0 "$1" 2>/dev/null || return 0
+		sleep 0.2
+	done
+	return 1
+}
+
 case "${1:-}" in
+try)
+	log="$state.log"
+	if running; then
+		notice "already up for $root (pid $(cat "$state/pid"))"
+		exit 0
+	fi
+	mkdir -p "$state"
+	: >"$log"
+	[ -t 1 ] || exec >>"$log" 2>&1
+	echo $$ >"$state/pid"
+	# the group of qemu, never of this script: the pid file holds this script's own pid until qemu starts
+	# shellcheck disable=SC2329 # run by the trap
+	cleanup() {
+		trap - EXIT INT TERM HUP
+		local pid
+		pid="$(cat "$state/pid" 2>/dev/null || true)"
+		if [ -n "$pid" ] && [ "$pid" != "$$" ]; then
+			kill -- "-$pid" 2>/dev/null || true
+			dies_quick "$pid" || kill -9 -- "-$pid" 2>/dev/null || true
+		fi
+		rm -rf "$state"
+	}
+	trap cleanup EXIT
+	trap 'exit 143' INT TERM HUP
+	notice "building the desktop from $root"
+	vm="$(build)" || {
+		notice "the desktop did not build; log: $log"
+		exit 1
+	}
+	prepare
+	echo $$ >"$state/pid"
+	branch="$(git -C "$root" branch --show-current 2>/dev/null || true)"
+	title="try: $(basename "$root") (${branch:-detached}) - Ctrl+Alt+G hands the keyboard back"
+	dev=(-vga none)
+	attempts=(soft)
+	[ "${TRY_VM_GL:-1}" = 0 ] || attempts=(gl soft)
+	for mode in "${attempts[@]}"; do
+		if [ "$mode" = gl ]; then
+			# the store qemu finds the host's mesa through nix-gpu
+			gpu=()
+			! command -v nix-gpu >/dev/null || gpu=(nix-gpu)
+			launch "$vm" "${dev[@]}" -device virtio-vga-gl -display "gtk,gl=on,grab-on-hover=on" -name "$title" -serial "file:$state/console.log"
+		else
+			gpu=()
+			launch "$vm" "${dev[@]}" -device virtio-vga -display "gtk,grab-on-hover=on" -name "$title" -serial "file:$state/console.log"
+		fi
+		pid="$(cat "$state/pid")"
+		if dies_quick "$pid"; then
+			echo "try-vm: the $mode window exited at once"
+			continue
+		fi
+		wait "$pid" || true
+		exit 0
+	done
+	notice "the desktop's window did not stay open; log: $log"
+	exit 1
+	;;
 up)
 	[ "${2:-}" = --headless ] || {
 		echo "usage: try-vm up --headless" >&2
@@ -41,21 +148,10 @@ up)
 	if [ -n "$(git -C "$root" status --porcelain)" ]; then
 		echo "try-vm: the tree is dirty; building it as it stands (untracked files are not in a flake build)" >&2
 	fi
-	vm="$(nix build --no-link --print-out-paths "$root#nixosConfigurations.try.config.system.build.vm")"
-	rm -rf "$state"
-	mkdir -p "$state/share"
-	ssh-keygen -q -t ed25519 -N '' -C try-vm -f "$state/key"
-	cp "$state/key.pub" "$state/share/authorized_keys"
-	free_port >"$state/port"
-	e_cores="$(cat /sys/devices/cpu_atom/cpus 2>/dev/null || true)"
-	pin=()
-	[ -z "$e_cores" ] || pin=(taskset -c "$e_cores")
-	NIX_DISK_IMAGE="$state/disk.qcow2" TMPDIR="$state" SHARED_DIR="$state/share" \
-		QEMU_NET_OPTS="hostfwd=tcp:127.0.0.1:$(cat "$state/port")-:22" \
-		QEMU_OPTS="-display none -serial file:$state/console.log" \
-		setsid "${pin[@]}" "$vm"/bin/run-try-vm >"$state/qemu.out" 2>&1 &
-	echo $! >"$state/pid"
-	date +%s >"$state/started"
+	vm="$(build)"
+	prepare
+	log="$state/qemu.out"
+	launch "$vm" -vga none -device virtio-vga -display none -serial "file:$state/console.log"
 	for _ in $(seq 120); do
 		if guest true 2>/dev/null; then
 			echo "try-vm: up on port $(cat "$state/port") — scripts/try-vm.sh ssh"
@@ -98,7 +194,7 @@ status)
 	if running; then echo "try-vm: up (pid $(cat "$state/pid"), port $(cat "$state/port"))"; else echo "try-vm: down"; fi
 	;;
 *)
-	echo "usage: try-vm up --headless|down|ssh [cmd...]|status|state" >&2
+	echo "usage: try-vm up --headless|try|down|ssh [cmd...]|status|state" >&2
 	exit 2
 	;;
 esac
