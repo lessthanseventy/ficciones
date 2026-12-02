@@ -15,6 +15,7 @@ is **generated from it** by `mise run manual:gen` and checked by `mise run manua
 | [update.md](update.md) | how a change reaches the running machine | hand |
 | [bring-up.md](bring-up.md) | what a new machine needs by hand, in order | hand |
 | [try.md](try.md) | how to try a checkout in a throwaway VM, and what the VM fakes | hand |
+| [sandbox.md](sandbox.md) | how to run a directory in a clean, closed throwaway guest and read the results | hand |
 
 Where to look when a page here is not enough: `docs/what-it-is.md`
 (the design), `AGENTS.md` (the loop), `modules/*/AGENTS.md` (per module).

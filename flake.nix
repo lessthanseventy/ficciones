@@ -429,6 +429,31 @@
         ];
       };
 
+      # The guest of `mise run sandbox` (scripts/sandbox-vm.sh): the same pkgs, a chosen OTP major and
+      # an optional Elixir "1.18"-style minor, nothing of the desktop.
+      lib.sandboxGuest =
+        {
+          otp,
+          elixir ? null,
+          memMiB ? 4096,
+        }:
+        let
+          bp = pkgs.beam.packages."erlang_${otp}";
+        in
+        (nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs.memMiB = memMiB;
+          specialArgs.beamPackages = {
+            inherit (bp) erlang;
+            elixir =
+              if elixir == null then bp.elixir else bp."elixir_${builtins.replaceStrings [ "." ] [ "_" ] elixir}";
+          };
+          modules = [
+            ./modules/sandbox-vm
+            { nixpkgs.pkgs = pkgs; }
+          ];
+        }).config.system.build.vm;
+
       # The throwaway VM that stands in for another box on the tailnet (`mise run runner-vm:up`).
       nixosConfigurations.runner = nixpkgs.lib.nixosSystem {
         inherit system;

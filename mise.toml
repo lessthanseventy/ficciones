@@ -20,4 +20,5 @@ includes = [
   "tasks/desktop.toml",
   "tasks/runner-vm.toml",
   "tasks/try.toml",
+  "tasks/sandbox.toml",
 ]

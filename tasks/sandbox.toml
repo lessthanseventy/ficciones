@@ -1,0 +1,13 @@
+# tasks/sandbox.toml — a clean-room guest that runs a directory's script and hands back the log (modules/sandbox-vm).
+
+["sandbox"]
+description = "sandbox: run DIR's script in a throwaway headless guest with a chosen OTP and RAM, no network but hex.pm, and get stdout, exit codes and OOM lines back: mise run sandbox -- DIR [--otp 27|28|29] [--elixir 1.18] [--mem 2G] [--cmd run.sh] [--out DIR]"
+run = "scripts/sandbox-vm.sh"
+
+["sandbox:test"]
+description = "sandbox: boot the guest on a fixture that prints, exits 3, overruns a 2G cap and curls out; check what comes back, that Hex works through the proxy and that nothing is left behind"
+run = "scripts/sandbox-vm.test.sh"
+
+["check:sandbox"]
+description = "sandbox: the gate boots the guest (sandbox:test); SKIPPED on a host with no /dev/kvm"
+run = "[ -w /dev/kvm ] || { echo 'SKIPPED check:sandbox — no /dev/kvm'; [ -n \"${CHECK_ALLOW_SKIP:-}\" ]; exit; }; mise run sandbox:test"

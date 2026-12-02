@@ -42,6 +42,12 @@ project's run command (`babylon run Ficciones`). `desktop:look` stays the quick 
 `mise run try:test` (headless: up, checks, a picture, down, in one call) and never opens the window.
 What is real in the guest and what is stood in: `docs/manual/try.md`.
 
+### Run something where nothing of this machine is installed — the sandbox guest
+
+`mise run sandbox -- DIR [--otp 27|28|29] [--mem 2G]` runs DIR's `run.sh` in a throwaway headless guest with
+no network but hex.pm and returns stdout, exit codes, timings and OOM lines; `sandbox:test` proves it.
+`docs/manual/sandbox.md`.
+
 ### Run once, read the log — never re-run to see more
 
 Tests, the gate and compiles of Elixir and Zig go through `menard run test|check|compile`, which
