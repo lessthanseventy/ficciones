@@ -74,8 +74,8 @@ check "nor is a reading of the window before" "$(spent5h)" "50 53 "
 K_RESET[5h]=$((EPOCHSECONDS + 9000 + 18000))
 kitty_gauge 5H 4 "$VIOLET" "$GREEN"
 check "a new window forgets the one before" "$(spent5h)" "4 "
-check "the column the moment is in holds the last reading" \
-	"$(printf 'reset 2000\n1100 50\n' | awk -v W=10 -v H=10 -v mode=time -v start=1000 -v len=1000 -v at=1120 -v fill=F -v line=L -v track=t -v pace=p -f "$here/statusline-kitty/gauge.awk" | sed -n 6p)" ".L..p....."
+check "a window's chart runs from its start to the moment: its last columns are the last reading" \
+	"$(printf 'reset 2000\n1100 50\n' | awk -v W=10 -v H=10 -v mode=time -v start=1000 -v len=1000 -v at=1120 -v fill=F -v line=L -v track=t -v pace=p -f "$here/statusline-kitty/gauge.awk" | sed -n 6p)" ".......LLL"
 check "no chart is in the red" "$K_REDX" ""
 kitty_gauge WK 91 "$PINK" "$AMBER"
 check "one at 80% or over is" "$([ -n "$K_REDX" ] && echo red)" red
