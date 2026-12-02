@@ -14,7 +14,7 @@ let
   arenaRepo = "${home}/projects/arena";
   babylonBin = "${home}/projects/babylon/bin/babylon";
   # Repos whose landings wait on their local main for `babylon push`; every other repo pushes on landing.
-  offerRepos = "arena:babylon:ficciones:menard";
+  offerRepos = "arena:babylon:ficciones:menard:excessibility:asterion:tlon";
   # repo=unit: the systemd user unit that runs each repo's build, so the board can say when one
   # has been up since before its repo's last install. The shell is built from this repo.
   repoUnits = "babylon=babylon.service:ficciones=astal-shell.service";
