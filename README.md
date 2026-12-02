@@ -155,7 +155,9 @@ lists them and `docs/manual/tasks.md` is generated from that list.
 
 `modules/agents/how-to-work.md` is installed as `~/.claude/CLAUDE.md`: the four rules and the code
 standards every agent on this machine works by, with `how-to-work-machine.md` after them for the
-sessions that work on this computer itself. Beside it live the skills (`agent-browser`,
+sessions that work on this computer itself. A project's sessions get a Claude profile of their own,
+`~/.claude-profiles/<name>` (`modules/agents/claude-profiles.nix`), made from the shared rules
+alone and the same defaults. Beside it live the skills (`agent-browser`,
 `agent-desktop`, `brief`, `goal`), the mods (`review-pane`, `transcript-rows`, `inline-image`,
 which only a Claude inside arena loads, from `~/.claude/arena.json`) and the agents' zsh. Each
 repo adds its own law in `AGENTS.md`; this one's is at the root.

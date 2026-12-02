@@ -25,6 +25,7 @@ in
 {
   imports = [
     ./claude.nix
+    ./claude-profiles.nix
     ./babylon.nix
     ./funes.nix
   ];
