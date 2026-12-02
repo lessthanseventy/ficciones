@@ -89,15 +89,18 @@ done
 # the board: babylon on the copy writes board.json, and arena shows a ticket from it
 # shellcheck disable=SC2016 # expanded in the guest
 wait_for "the board's board.json" 'jq -e . "$XDG_RUNTIME_DIR/babylon/board.json"'
-# from the copy the guest was given: the live board moves while this runs, and a ticket that left doing is not on arena's screen
-title="$(sqlite3 -readonly "$state/share/stack/babylon.db" "select substr(short, 1, 10) from ticket where status = 'doing' and kind = 'ticket' and short <> '' and instr(short, '''') = 0 order by id limit 1")"
-[ -n "$title" ] || red "the copied board has no ticket in doing with a short name to look for"
+# from the copy the guest was given: the live board moves while this runs, and a ticket that left doing is not on arena's screen.
+# Any working ticket will do: arena's strip names only the first few, in its own order, and folds the rest into "+N".
+names="$(sqlite3 -readonly "$state/share/stack/babylon.db" "select substr(short, 1, 10) from ticket where status in ('doing', 'review') and kind = 'ticket' and short <> '' and instr(short, '''') = 0")"
+[ -n "$names" ] || red "the copied board has no working ticket with a short name to look for"
+patterns=""
+while IFS= read -r name; do patterns+=" -e '$name'"; done <<<"$names"
 # shellcheck disable=SC2016 # expanded in the guest
 [ "$(in_guest 'hyprctl dispatch "hl.dsp.exec_cmd(\"kitty --class arena-try -o allow_remote_control=socket-only --listen-on unix:$XDG_RUNTIME_DIR/arena-try.sock arena\")"')" = ok ] ||
 	red "the arena dispatch was refused"
 wait_for "an arena window" 'hyprctl clients -j | grep -q "\"class\": *\"arena-try\""'
 # shellcheck disable=SC2016 # expanded in the guest
-wait_for "a ticket's name on arena's screen" "kitty @ --to unix:\$XDG_RUNTIME_DIR/arena-try.sock get-text | grep -qF -- '$title'"
+wait_for "a working ticket's name on arena's screen" "kitty @ --to unix:\$XDG_RUNTIME_DIR/arena-try.sock get-text | grep -qF$patterns"
 # once, not waited for: a retry would pass as soon as a real claude happened to exit
 in_guest '! pgrep -f "(^|/)claude( |\$)"' || red "a claude is running in the guest"
 # the host's babylon writes its board while this runs, so its mtime proves nothing: the guest must hold a file of its own
