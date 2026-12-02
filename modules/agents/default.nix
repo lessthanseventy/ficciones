@@ -125,6 +125,9 @@ in
     }
     // lib.optionalAttrs (builtins.pathExists ../../secrets/plaid-access-token.age) {
       plaid-access-token.file = ../../secrets/plaid-access-token.age;
+    }
+    // lib.optionalAttrs (builtins.pathExists ../../secrets/claude-oauth-token.age) {
+      claude-oauth-token.file = ../../secrets/claude-oauth-token.age;
     };
 
   # The four working rules (modules/agents/how-to-work.md), as Claude Code's global CLAUDE.md.

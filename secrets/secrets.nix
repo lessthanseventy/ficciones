@@ -29,4 +29,7 @@ in
   "plaid-client-id.age".publicKeys = all;
   "plaid-secret.age".publicKeys = all;
   "plaid-access-token.age".publicKeys = all;
+  # A long-lived Claude login from `claude setup-token`: every per-project Claude profile signs in
+  # with it, so no profile refreshes a credentials file the others share.
+  "claude-oauth-token.age".publicKeys = all;
 }
