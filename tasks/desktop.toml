@@ -197,6 +197,27 @@ sudo systemctl enable keyd
 sudo systemctl restart keyd
 '''
 
+# After home:switch, which starts the proxy and makes its CA; the proxy binds 80 and 443 as the user.
+["web:install"]
+description = "machine (sudo): let the user bind ports 80 and 443 for the NAME.localhost proxy, and make Floorp trust its CA"
+run = '''
+set -euo pipefail
+printf 'net.ipv4.ip_unprivileged_port_start = 80\n' | sudo install -Dm644 /dev/stdin /etc/sysctl.d/98-web-names.conf
+sudo sysctl --system >/dev/null
+systemctl --user restart web-names
+root="${XDG_DATA_HOME:-$HOME/.local/share}/caddy/pki/authorities/local/root.crt"
+for _ in $(seq 50); do [ -s "$root" ] && break; sleep 0.2; done
+[ -s "$root" ] || { echo "no CA at $root: is web-names running? (systemctl --user status web-names)"; exit 1; }
+sudo trust anchor "$root"
+policies=/usr/lib/floorp/distribution/policies.json
+if [ -e "$policies" ]; then
+	grep -q ImportEnterpriseRoots "$policies" || echo "add \"Certificates\": {\"ImportEnterpriseRoots\": true} to $policies by hand"
+else
+	printf '{"policies": {"Certificates": {"ImportEnterpriseRoots": true}}}\n' | sudo install -Dm644 /dev/stdin "$policies"
+fi
+echo "restart Floorp, then open https://home.localhost"
+'''
+
 # The upstream unit runs the daemon at -vv, a DEBUG line per CLI call; the shell asks every 5 s.
 ["mullvad:quiet"]
 description = "machine (sudo): run the Mullvad daemon at its default level (errors), not the upstream unit's -vv DEBUG"

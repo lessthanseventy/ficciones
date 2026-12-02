@@ -35,6 +35,8 @@ in
   home.activation.babylonService = lib.mkForce (lib.hm.dag.entryAnywhere "");
 
   ficciones.desktop.host = "try";
+  # the guest's user cannot bind 80/443, and the host's proxy is the one that names things
+  ficciones.web.enable = lib.mkForce false;
   # no key in the guest to decrypt them with
   age.secrets = lib.mkForce { };
 

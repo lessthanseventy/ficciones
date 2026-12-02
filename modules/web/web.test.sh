@@ -37,7 +37,9 @@ CADDY
 pids+=($!)
 for _ in 1 2 3 4 5; do
 	port=$(free_port)
-	export WEB_PORT=$port
+	tls=$(free_port)
+	[ "$tls" != "$port" ] || continue
+	export WEB_PORT=$port WEB_TLS_PORT=$tls
 	"$caddy" run --config "$here/Caddyfile" --adapter caddyfile >"$t/proxy.log" 2>&1 &
 	proxy=$!
 	# bounded: a proxy that is up but never serves home.css fails the checks below instead of hanging the gate
@@ -81,7 +83,8 @@ dead=$!
 
 for _ in $(seq 50); do
 	[ -S "$t/web/demo.sock" ] && [ -S "$t/web/broken.sock" ] && [ -S "$t/web/dead.sock" ] && [ -S "$WEB_STATUS" ] && [ -S "$WEB_PROJECT" ] &&
-		curl -s -o /dev/null "http://127.0.0.1:$port/" && break
+		curl -s -o /dev/null "http://127.0.0.1:$port/" &&
+		curl -sk -o /dev/null --resolve "home.localhost:$tls:127.0.0.1" "https://home.localhost:$tls/" && break
 	sleep 0.1
 done
 kill -9 "$dead"
@@ -115,6 +118,11 @@ contains() {
 	got=$(get "$3" "$4")
 	case "$got" in *"$want"*) ;; *) fail "$name: [$want] not in [${got:0:300}]" ;; esac
 }
+
+tls=$(curl -sk --resolve "home.localhost:$tls:127.0.0.1" "https://home.localhost:$tls/status.json")
+jq -e '.services' <<<"$tls" >/dev/null 2>&1 || fail "home.localhost over https: [${tls:0:300}]"
+tls=$(curl -sk --resolve "demo.localhost:$tls:127.0.0.1" "https://demo.localhost:$tls/")
+[ "$tls" = "demo answered" ] || fail "a name over https: [${tls:0:300}]"
 
 expect "a name reaches its socket" "demo answered 200" demo.localhost
 expect "a name with no socket" " 502" nothere.localhost

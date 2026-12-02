@@ -43,6 +43,11 @@ in
 {
   options.ficciones.web = {
     enable = lib.mkEnableOption "the NAME.localhost proxy";
+    tlsPort = lib.mkOption {
+      type = lib.types.port;
+      default = 443;
+      description = "Loopback port for https, certificates from Caddy's own CA; below 1024 needs the port floor lowered.";
+    };
     port = lib.mkOption {
       type = lib.types.port;
       default = 80;
@@ -67,6 +72,7 @@ in
         Service = {
           Environment = [
             "WEB_PORT=${toString cfg.port}"
+            "WEB_TLS_PORT=${toString cfg.tlsPort}"
             "WEB_SOCKETS=%t/web"
             "WEB_PROJECTS=${config.home.homeDirectory}/projects"
             "WEB_SHOW=${show}"
