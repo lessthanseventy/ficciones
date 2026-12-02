@@ -23,8 +23,9 @@ what a bad `home:switch` breaks.
 - A first build fetches the guest's small derivations once, about a minute (64 s measured). The
   desktop's big derivations are the ones `home:switch` already built.
 - A warm start: the bar is up about 25 to 30 s after QEMU starts.
-- `mise run try:test` end to end, warm, on the E-cores: 86 s, 79 s, 52 s (2026-12-02; the first
-  run included building the guest).
+- `mise run try:test` end to end on the E-cores (2026-12-02): 86 s with the guest's build, then
+  79 s and 52 s warm; one `mise run check:try` took 89 s. The gate keeps `check:try` while it stays
+  under 90 s; past that it goes back to on demand.
 
 ## For a session
 

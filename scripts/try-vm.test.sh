@@ -101,7 +101,7 @@ wait_for "a ticket's name on arena's screen" "kitty @ --to unix:\$XDG_RUNTIME_DI
 # once, not waited for: a retry would pass as soon as a real claude happened to exit
 in_guest '! pgrep -f "(^|/)claude( |\$)"' || red "a claude is running in the guest"
 # the host's babylon writes its board while this runs, so its mtime proves nothing: the guest must hold a file of its own
-[ "$(stat -c %i "$state/share/stack/babylon.db")" != "$(stat -c %i "$host_db")" ] || red "the guest's board is the host's file, not a copy"
+[ "$(stat -Lc %i "$state/share/stack/babylon.db")" != "$(stat -Lc %i "$host_db")" ] || red "the guest's board is the host's file, not a copy"
 
 # give the bar a moment to paint its first frame before the picture
 sleep 3
