@@ -21,10 +21,7 @@ red() {
 }
 trap '"$vm" down >/dev/null' EXIT
 
-# the guest only ever reads a copy: the host's board must come out as it went in
 host_db="$HOME/.local/state/babylon/babylon.db"
-db_mark() { printf '%s %s' "$(sqlite3 -readonly "$host_db" 'PRAGMA data_version')" "$(stat -c %Y "$host_db")"; }
-before="$(db_mark)"
 
 "$vm" up --headless || red "the guest did not come up"
 started="$(cat "$state/started")"
@@ -92,8 +89,9 @@ done
 # the board: babylon on the copy writes board.json, and arena shows a ticket from it
 # shellcheck disable=SC2016 # expanded in the guest
 wait_for "the board's board.json" 'jq -e . "$XDG_RUNTIME_DIR/babylon/board.json"'
-title="$(sqlite3 -readonly "$host_db" "select substr(short, 1, 10) from ticket where status = 'doing' and kind = 'ticket' and short <> '' and instr(short, '''') = 0 order by id limit 1")"
-[ -n "$title" ] || red "the host's board has no ticket in doing with a short name to look for"
+# from the copy the guest was given: the live board moves while this runs, and a ticket that left doing is not on arena's screen
+title="$(sqlite3 -readonly "$state/share/stack/babylon.db" "select substr(short, 1, 10) from ticket where status = 'doing' and kind = 'ticket' and short <> '' and instr(short, '''') = 0 order by id limit 1")"
+[ -n "$title" ] || red "the copied board has no ticket in doing with a short name to look for"
 # shellcheck disable=SC2016 # expanded in the guest
 [ "$(in_guest 'hyprctl dispatch "hl.dsp.exec_cmd(\"kitty --class arena-try -o allow_remote_control=socket-only --listen-on unix:$XDG_RUNTIME_DIR/arena-try.sock arena\")"')" = ok ] ||
 	red "the arena dispatch was refused"
@@ -102,7 +100,8 @@ wait_for "an arena window" 'hyprctl clients -j | grep -q "\"class\": *\"arena-tr
 wait_for "a ticket's name on arena's screen" "kitty @ --to unix:\$XDG_RUNTIME_DIR/arena-try.sock get-text | grep -qF -- '$title'"
 # once, not waited for: a retry would pass as soon as a real claude happened to exit
 in_guest '! pgrep -f "(^|/)claude( |\$)"' || red "a claude is running in the guest"
-[ "$(db_mark)" = "$before" ] || red "the host's database changed: $before -> $(db_mark)"
+# the host's babylon writes its board while this runs, so its mtime proves nothing: the guest must hold a file of its own
+[ "$(stat -c %i "$state/share/stack/babylon.db")" != "$(stat -c %i "$host_db")" ] || red "the guest's board is the host's file, not a copy"
 
 # give the bar a moment to paint its first frame before the picture
 sleep 3
