@@ -31,6 +31,23 @@ test("the shell.json babylon really writes parses", { skip: !real }, () => {
   assert.deepEqual(b.needsYou.map((i) => [i.id, i.kind, i.ticket, i.repo, i.text]), raw.needs_you.map((i) => [i.id, i.kind, i.ticket, i.repo, i.text]))
 })
 
+test("the golden file still holds every field the shell reads, of the type it reads", { skip: !real }, () => {
+  const raw = JSON.parse(real)
+  const type = (v) => (Array.isArray(v) ? "array" : v === null ? "null" : typeof v)
+  const shape = {
+    tickets: "array", gating: "boolean", hold: "boolean", socket: "string", needs_you: "array",
+    "auto.on": "boolean", "auto.cap": "number", "auto.working": "number", "auto.repo_caps": "object",
+    "orchestrator.on": "boolean", "orchestrator.running": "boolean",
+  }
+  for (const [path, want] of Object.entries(shape)) {
+    const v = path.split(".").reduce((o, k) => o?.[k], raw)
+    assert.equal(type(v), want, `${path} in babylon's golden shell.json`)
+  }
+  assert.ok(raw.needs_you.length > 0 && raw.needs_you.every((i) => typeof i.id === "string" && typeof i.kind === "string" && typeof i.text === "string" && typeof i.repo === "string" && typeof i.tier === "string"))
+  const actions = raw.needs_you.flatMap((i) => i.actions)
+  assert.ok(actions.length > 0 && actions.every((a) => typeof a.key === "string" && typeof a.label === "string" && (a.argv === null || Array.isArray(a.argv))))
+})
+
 test("a board of a newer shape than this reader knows is left unread", { skip: !real }, () => {
   assert.equal(parse(JSON.stringify({ ...JSON.parse(real), v: 2 })), null)
 })
