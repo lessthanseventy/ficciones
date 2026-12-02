@@ -45,8 +45,8 @@ build() {
 stack_share() {
 	local db="$HOME/.local/state/babylon/babylon.db" rel="$HOME/.local/share/babylon/rel"
 	local arena="$HOME/.local/share/arena/bin/arena" cli="$HOME/projects/babylon/bin/babylon"
-	[ -f "$db" ] && [ -x "$rel/bin/babylon" ] && [ -x "$arena" ] && [ -x "$cli" ] || {
-		echo "try-vm: no babylon database, release, arena or CLI to copy; the guest starts without them" >&2
+	[ -f "$db" ] && [ -x "$rel/bin/babylon" ] && [ -x "$arena" ] && [ -x "$cli" ] && [ -e /usr/lib/libcrypto.so.4 ] || {
+		echo "try-vm: no babylon database, release, arena, CLI or OpenSSL 4 to copy; the guest starts without them" >&2
 		return 0
 	}
 	mkdir -p "$state/share/stack"

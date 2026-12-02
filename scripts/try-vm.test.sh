@@ -92,7 +92,7 @@ done
 # the board: babylon on the copy writes board.json, and arena shows a ticket from it
 # shellcheck disable=SC2016 # expanded in the guest
 wait_for "the board's board.json" 'jq -e . "$XDG_RUNTIME_DIR/babylon/board.json"'
-title="$(sqlite3 -readonly "$host_db" "select substr(short, 1, 10) from ticket where status = 'doing' and kind = 'ticket' and short <> '' order by id limit 1")"
+title="$(sqlite3 -readonly "$host_db" "select substr(short, 1, 10) from ticket where status = 'doing' and kind = 'ticket' and short <> '' and instr(short, '''') = 0 order by id limit 1")"
 [ -n "$title" ] || red "the host's board has no ticket in doing with a short name to look for"
 # shellcheck disable=SC2016 # expanded in the guest
 [ "$(in_guest 'hyprctl dispatch "hl.dsp.exec_cmd(\"kitty --class arena-try -o allow_remote_control=socket-only --listen-on unix:$XDG_RUNTIME_DIR/arena-try.sock arena\")"')" = ok ] ||
@@ -100,7 +100,8 @@ title="$(sqlite3 -readonly "$host_db" "select substr(short, 1, 10) from ticket w
 wait_for "an arena window" 'hyprctl clients -j | grep -q "\"class\": *\"arena-try\""'
 # shellcheck disable=SC2016 # expanded in the guest
 wait_for "a ticket's name on arena's screen" "kitty @ --to unix:\$XDG_RUNTIME_DIR/arena-try.sock get-text | grep -qF -- '$title'"
-wait_for "no claude running" '! pgrep -f "(^|/)claude( |\$)"'
+# once, not waited for: a retry would pass as soon as a real claude happened to exit
+in_guest '! pgrep -f "(^|/)claude( |\$)"' || red "a claude is running in the guest"
 [ "$(db_mark)" = "$before" ] || red "the host's database changed: $before -> $(db_mark)"
 
 # give the bar a moment to paint its first frame before the picture
