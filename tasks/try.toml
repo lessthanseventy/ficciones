@@ -27,3 +27,7 @@ run = "scripts/try-vm.sh ssh"
 ["try:test"]
 description = "try: boot the guest headless, wait for the shell's bar, check no unit failed and the terminal, lock, sound, network, plugins and theme work, copy a picture of it out, and stop it"
 run = "scripts/try-vm.test.sh"
+
+["check:try"]
+description = "try: the gate boots the guest headless (try:test); SKIPPED on a host with no /dev/kvm"
+run = "[ -w /dev/kvm ] || { echo 'SKIPPED check:try — no /dev/kvm'; [ -n \"${CHECK_ALLOW_SKIP:-}\" ]; exit; }; mise run try:test"

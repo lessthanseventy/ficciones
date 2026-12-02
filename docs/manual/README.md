@@ -14,6 +14,7 @@ is **generated from it** by `mise run manual:gen` and checked by `mise run manua
 | [surfaces.md](surfaces.md) | the surfaces and which one does what | hand |
 | [update.md](update.md) | how a change reaches the running machine | hand |
 | [bring-up.md](bring-up.md) | what a new machine needs by hand, in order | hand |
+| [try.md](try.md) | how to try a checkout in a throwaway VM, and what the VM fakes | hand |
 
 Where to look when a page here is not enough: `docs/what-it-is.md`
 (the design), `AGENTS.md` (the loop), `modules/*/AGENTS.md` (per module).

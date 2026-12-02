@@ -1,8 +1,8 @@
 # ficciones
 
 One person's computer, as a repository: the installer, the desktop, the dotfiles and the agent
-wiring, declared in one place so the machine can be rebuilt on any box or in a throwaway VM and
-come back the same. Named after Borges' *Ficciones*, a collection of stories; this is a collection
+wiring, declared in one place so the machine can be rebuilt on any box or in a throwaway VM (`mise run try`)
+and come back the same. Named after Borges' *Ficciones*, a collection of stories; this is a collection
 of modules. The programs it runs that are repos of their own, like [menard](https://github.com/lessthanseventy/menard)
 (Elixir editing for agents), are checkouts beside this one, wired in by path and not vendored:
 `mise run stack:clone` clones arena, babylon and menard, and `mise run check` fails while one is missing.

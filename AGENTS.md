@@ -33,6 +33,15 @@ fire; `--then-wait STR` returns once STR is on screen, so the next call's keys r
 Hyprland needs a host with xdg_wm_base 6, so it nests in the live compositor on its hidden
 `special:agents` window; nothing is shown or focused. Prove it with `mise run desktop:look:test`.
 
+### Try a checkout — the VM
+
+`mise run try` builds the checkout it is run in (a worktree included) into a throwaway NixOS guest and
+opens its desktop in a window; the guest and its state are gone when the window closes. It is the
+project's run command (`babylon run Ficciones`). `desktop:look` stays the quick look at the
+*installed* desktop; this boots the checkout's own. A session proves a change in the guest with
+`mise run try:test` (headless: up, checks, a picture, down, in one call) and never opens the window.
+What is real in the guest and what is stood in: `docs/manual/try.md`.
+
 ### Run once, read the log — never re-run to see more
 
 Tests, the gate and compiles of Elixir and Zig go through `menard run test|check|compile`, which
@@ -103,8 +112,9 @@ The Project's design rules: `docs/principles.md` — every design and build in t
   to compile/tests), so it's on you. (The `programs.rbw` comment that survived the rbw→agenix switch
   still describing the old design is the incident this comes from.)
 - **Nix on Arch, not NixOS.** The laptop stays a minimal Arch base with the flake (home-manager)
-  above it; there is no NixOS host. What needs root on Arch is a `machine (sudo)` task. Do not
-  propose replacing the OS.
+  above it; there is no NixOS host. The `mise run try` guest is a NixOS stand-in for that Arch base
+  and nothing installs it. What needs root on Arch is a `machine (sudo)` task. Do not propose
+  replacing the OS.
 - **Sandboxed Bash — phantom dotfiles and unreachable localhost are the sandbox, not the repo.**
   Claude Code's sandbox wraps each Bash call. Two symptoms follow, and neither is a bug to chase:
   - *Phantom untracked dotfiles.* The wrapper bind-mounts over shell-rc / `.gitconfig` / editor paths,
