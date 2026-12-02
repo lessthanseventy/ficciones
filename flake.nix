@@ -241,6 +241,45 @@
           done
         '';
       };
+
+      # The Arch laptop's home; nixosConfigurations.try runs the same in a guest.
+      personalboxArgs = {
+        inherit
+          repo
+          astalShell
+          hyprexpo
+          dbx
+          agentBrowser
+          agentDesktop
+          ;
+        # gvfs's GIO module is what resolves trash:// for Strata's Trash view
+        strata = inputs.strata.packages.${system}.strata.overrideAttrs (o: {
+          buildInputs = o.buildInputs ++ [ pkgs.gvfs ];
+        });
+        agenixPackage = agenix.packages.${system}.default;
+        expertPackages = inputs.expert.packages;
+      };
+      personalboxModules = [
+        ./modules/desktop
+        ./modules/arch
+        ./modules/tmux.nix
+        ./modules/switch-reload.nix
+        ./modules/meatcheck.nix
+        ./modules/menard-host.nix
+        ./modules/runner-vm/ssh.nix
+        # agenix: decrypt age secrets at activation with the box's ssh key (identityPaths
+        # defaults to ~/.ssh/id_ed25519 — ours). modules/agents declares the secrets.
+        agenix.homeManagerModules.default
+        ./modules/agents
+        {
+          home = {
+            username = "andrew";
+            homeDirectory = "/home/andrew";
+            stateVersion = "25.05";
+          };
+          programs.home-manager.enable = true;
+        }
+      ];
     in
     {
       # Exposed as build targets so they can be verified (`nix build .#dbx`) without touching
@@ -399,39 +438,27 @@
       # without touching the OS. Carries the Claude Code wiring.
       homeConfigurations.personalbox = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
-        extraSpecialArgs = {
-          inherit
-            repo
-            astalShell
-            hyprexpo
-            dbx
-            agentBrowser
-            agentDesktop
-            ;
-          # gvfs's GIO module is what resolves trash:// for Strata's Trash view
-          strata = inputs.strata.packages.${system}.strata.overrideAttrs (o: {
-            buildInputs = o.buildInputs ++ [ pkgs.gvfs ];
-          });
-          agenixPackage = agenix.packages.${system}.default;
-          expertPackages = inputs.expert.packages;
-        };
+        extraSpecialArgs = personalboxArgs;
+        modules = personalboxModules;
+      };
+
+      # personalbox's home in a throwaway NixOS guest (`scripts/try-vm.sh`). The NixOS half only
+      # stands in for the Arch base; the home is personalbox's, module for module.
+      nixosConfigurations.try = nixpkgs.lib.nixosSystem {
+        inherit system;
         modules = [
-          ./modules/desktop
-          ./modules/arch
-          ./modules/tmux.nix
-          ./modules/switch-reload.nix
-          ./modules/meatcheck.nix
-          ./modules/menard-host.nix
-          ./modules/runner-vm/ssh.nix
-          # agenix: decrypt age secrets at activation with the box's ssh key (identityPaths
-          # defaults to ~/.ssh/id_ed25519 — ours). modules/agents declares the secrets.
-          agenix.homeManagerModules.default
-          ./modules/agents
+          home-manager.nixosModules.home-manager
+          ./modules/try-vm
           {
-            home.username = "andrew";
-            home.homeDirectory = "/home/andrew";
-            home.stateVersion = "25.05";
-            programs.home-manager.enable = true;
+            # the same pkgs instance, so the home's derivations are the ones personalbox builds
+            nixpkgs.pkgs = pkgs;
+            home-manager = {
+              useGlobalPkgs = true;
+              # hyprland.lua, launch_hyprland.sh and fontconfig name ~/.nix-profile
+              useUserPackages = false;
+              extraSpecialArgs = personalboxArgs;
+              users.andrew.imports = personalboxModules ++ [ ./modules/try-vm/home.nix ];
+            };
           }
         ];
       };
