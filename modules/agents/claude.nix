@@ -8,7 +8,12 @@
 # All of it is merged into settings.json, which Claude Code rewrites: the hooks replace any earlier
 # copy of themselves (and the session-state and inline arena hooks they grew from) and leave every
 # other hook be.
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
 
   menardScopeBin = pkgs.writeShellScript "menard-scope" (
@@ -44,6 +49,16 @@ let
   };
 in
 {
+  imports = [
+    {
+      options.ficciones.claudeProfiles = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Names of the project profiles under ~/.claude-profiles that get this module's settings merge; set by ./claude-profiles.nix.";
+      };
+    }
+  ];
+
   home.packages = [
     (pkgs.writeShellScriptBin "session" (
       "PATH=${pkgs.jq}/bin:$PATH\n" + builtins.readFile ./session.sh
@@ -81,9 +96,7 @@ in
     $has_babylon && babylon_dir=$(snap "$babylon" babylon-plugin)
     # ~/.claude and every project's profile (./claude-profiles.nix) get the same merge
     for d in "$HOME/.claude" ${
-      lib.concatMapStringsSep " " (n: ''"$HOME/.claude-profiles/${n}"'') (
-        builtins.attrNames (import ./claude-profile-list.nix)
-      )
+      lib.concatMapStringsSep " " (n: ''"$HOME/.claude-profiles/${n}"'') config.ficciones.claudeProfiles
     }; do
     cfg="$d/settings.json"
     record="$d/.ficciones-allow.json"

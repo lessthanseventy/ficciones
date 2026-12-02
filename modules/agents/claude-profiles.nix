@@ -19,6 +19,8 @@ let
     f: lib.foldl' lib.recursiveUpdate { } (lib.mapAttrsToList (name: p: f name (dir name) p) profiles);
 in
 {
+  ficciones.claudeProfiles = builtins.attrNames profiles;
+
   home.file =
     perProfile (
       name: d: p: {
