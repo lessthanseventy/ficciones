@@ -74,8 +74,8 @@ then read 1800 lines," every time.
 
 Every agent on this machine, in any repo, works by the four rules in `modules/agents/how-to-work.md`:
 think before coding (state assumptions, ask when readings diverge), the simplest thing that works,
-surgical changes, and goal-driven execution against a check you can run. The flake installs that file
-as `~/.claude/CLAUDE.md`, so it is already in your context; this section
+surgical changes, and goal-driven execution against a check you can run. The flake installs that file,
+with `how-to-work-machine.md` after it, as `~/.claude/CLAUDE.md`, so it is already in your context; this section
 exists so a reader of the repo knows where the law comes from and edits the one source.
 
 The Project's design rules: `docs/principles.md` — every design and build in the shop is held to them.

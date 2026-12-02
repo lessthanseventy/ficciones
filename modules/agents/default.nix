@@ -130,8 +130,10 @@ in
       claude-oauth-token.file = ../../secrets/claude-oauth-token.age;
     };
 
-  # The four working rules (modules/agents/how-to-work.md), as Claude Code's global CLAUDE.md.
-  home.file.".claude/CLAUDE.md".source = ./how-to-work.md;
+  # The four working rules (modules/agents/how-to-work.md) and this computer's own part, as the
+  # machine profile's CLAUDE.md; a project's profile gets the first alone.
+  home.file.".claude/CLAUDE.md".text =
+    builtins.readFile ./how-to-work.md + builtins.readFile ./how-to-work-machine.md;
   home.file.".claude/skills/agent-desktop/SKILL.md".source = ./skills/agent-desktop/SKILL.md;
   home.file.".claude/skills/agent-browser/SKILL.md".source = ./skills/agent-browser/SKILL.md;
 

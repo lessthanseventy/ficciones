@@ -1,7 +1,8 @@
 # How to work — four rules for any agent on this machine
 
-Installed by the flake as `~/.claude/CLAUDE.md`; the source is
-`modules/agents/how-to-work.md` in ficciones. Repo law lives in each repo's `AGENTS.md`.
+Installed by the flake into every Claude profile's `CLAUDE.md`; the source is
+`modules/agents/how-to-work.md` in ficciones, and `~/.claude` (this computer's own profile) adds
+`how-to-work-machine.md`. Repo law lives in each repo's `AGENTS.md`.
 
 1. **Think before coding.** Say the assumptions you are making and the tradeoff you picked; when
    two readings of a request lead to different work, ask, don't guess silently. If you are not
@@ -117,11 +118,9 @@ merging main in. Rewriting history that is already pushed or shared is the human
   `kill-server` leaves behind once the server has died. `TMUX_TMPDIR` does not make one private
   inside a pane: `$TMUX` is set there and names the socket first, so the call lands on the server everyone is
   in. Never type `kill-server` without `-L`/`-S`.
-- **A GUI test never reaches the human's screen.** Run it headless: Xvfb, a headless compositor
-  (`mise run desktop:headless`), or a hidden special workspace. It opens no window on the screen
-  and takes no focus. A nested Hyprland starts only through `scripts/hypr-nested.sh`: started
-  bare, it imports its display into user systemd and takes the live shell down. What needs the
-  real screen goes on the try sheet, for the human to do.
+- **A GUI test never reaches the human's screen.** Run it headless (Xvfb, a headless
+  compositor): it opens no window on the screen and takes no focus. What needs the real screen
+  goes on the try sheet, for the human to do.
 - **Subagents get an explicit model** matched to the work: sonnet for specified builds, reviews and
   triage, haiku for one-liners; the top model only when the task needs it.
 - **Report long runs as they go:** one line per milestone, not silence until the end.
