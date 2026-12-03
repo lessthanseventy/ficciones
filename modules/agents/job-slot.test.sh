@@ -72,6 +72,15 @@ if [ "$(nproc --all)" -ge 4 ]; then
 		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 bash "$here/agent-work.sh" "$allowed")" "2-3"
 	is "menard's direct job-slot run is widened too" \
 		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 taskset -c 2-3 job-slot sh -c "$allowed")" "1-3"
+	# the default keep (four threads) on the i7-13700H layout: P 0-11, E 12-19
+	if [ "$(nproc --all)" -ge 20 ]; then
+		echo 0-11 >"$tmp/sys/cpu_core/cpus"
+		echo 12-19 >"$tmp/sys/cpu_atom/cpus"
+		is "a slotted run gets CPUs 4-19 by default" \
+			"$(CPU_SYSFS="$tmp/sys" bash "$here/agent-work.sh" --slot "$allowed")" "4-19"
+		is "a plain command gets CPUs 12-19" \
+			"$(CPU_SYSFS="$tmp/sys" bash "$here/agent-work.sh" "$allowed")" "12-19"
+	fi
 	rm "$tmp/sys/cpu_atom/cpus"
 	is "no E-cores: a slotted run is left as it is" \
 		"$(CPU_SYSFS="$tmp/sys" taskset -c 2 job-slot sh -c "$allowed")" "2"
