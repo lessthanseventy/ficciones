@@ -21,4 +21,5 @@ board
 ++ [
   "Edit(~/projects/*/.worktrees/**)"
   "Edit(~/.cache/babylon/work/**)"
+  "Bash(git cherry-pick:*)"
 ]
