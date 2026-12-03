@@ -86,6 +86,12 @@ is "the wait is said" "$?" "0"
 grep -q "got slot 0 after" "$tmp/err"
 is "the slot it got is said" "$?" "0"
 wait
+mkdir "$tmp/four" && mkdir "$tmp/four/cpu_core" "$tmp/four/cpu_atom" && echo 0-1 >"$tmp/four/cpu_core/cpus" && echo 2-3 >"$tmp/four/cpu_atom/cpus"
+is "a run's nix builds get its CPUs as cores" "$(
+	unset NIX_CONFIG
+	CPU_SYSFS="$tmp/four" JOB_SLOT_KEEP=0 job-slot sh -c 'echo "$NIX_CONFIG"'
+)" "cores = 4"
+is "an existing NIX_CONFIG is kept" "$(NIX_CONFIG="x = y" CPU_SYSFS="$tmp/four" JOB_SLOT_KEEP=0 job-slot sh -c 'echo "$NIX_CONFIG"' | head -1)" "x = y"
 
 job-slot sh -c 'sleep 3 & exit 0'
 is "a daemon left behind holds no slot" "$(busy)" "0"

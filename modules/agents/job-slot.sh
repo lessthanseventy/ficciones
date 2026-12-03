@@ -196,6 +196,10 @@ while :; do
 			echo "$$ $BASHPID $w" >"$runfile"
 			resplit
 			exec {lk}>&-
+			# nix-daemon builds outside this process tree, so its own `cores` (default: every CPU) is what a build
+			# gets unless told: the CPUs this run is pinned to, the same cap the run itself has.
+			nix_cores=$(nproc)
+			export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG$'\n'}cores = $nix_cores"
 			JOB_SLOT=${got[0]} exec "$@"
 		)
 		exit $?
