@@ -87,7 +87,10 @@ merging main in. Rewriting history that is already pushed or shared is the human
   - the code broke what the test means: fix the code;
   - the test holds an old design, a detail nobody relies on, or the wrong thing: rewrite it to what
     matters now, or delete it;
-  - a change of design moved both: say so.
+  - a change of design moved both: say so;
+  - the change took over something main already does, so the test can no longer reach it: reaching
+    it another way (another key, a click, leaving the screen) is not a fix but a design conflict;
+    ask the lead or the human which wins before touching the test.
 
   A changed or deleted assertion says why in the commit: what it meant, and why that no longer
   holds. Changing an expected value to whatever the code now returns, with no why, is not a fix.
