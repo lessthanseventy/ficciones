@@ -1,7 +1,7 @@
 // node --test lib/needs-core.test.mjs (mise shell:test): which notices a needs_you list raises and closes.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { plan, noticed, noticeArgv, chosen, parseRaised } from "./needs-core.ts"
+import { plan, noticed, noticeArgv, chosen, parseRaised, tryUrl } from "./needs-core.ts"
 import { items } from "./board-core.ts"
 import { itemArgs } from "./sessions-core.ts"
 
@@ -86,4 +86,10 @@ test("an action babylon marks as needing words raises no notice button, though i
   assert.deepEqual(argv.filter((_, k) => argv[k - 1] === "-A"), ["default=open", "a0=a"])
   assert.deepEqual(chosen(held, "a0"), ["babylon", "answer", "5", "1"])
   assert.equal(chosen(held, "a1"), null)
+})
+
+test("a try item's notice opens its checks page; no other kind has one", () => {
+  assert.equal(tryUrl({ ...proposal, kind: "try", ticket: 12 }), "http://localhost:4050/try/12")
+  assert.equal(tryUrl({ ...proposal, kind: "try", ticket: null }), null)
+  assert.equal(tryUrl(proposal), null)
 })

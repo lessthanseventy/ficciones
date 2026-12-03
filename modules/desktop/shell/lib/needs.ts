@@ -8,7 +8,7 @@ import { hypr } from "./hypr"
 import { logEvent } from "./log"
 import { goToArena } from "./sessions"
 import { findArena, itemArgs } from "./sessions-core"
-import { HINT, chosen, noticeArgv, noticed, parseRaised, plan } from "./needs-core"
+import { HINT, chosen, noticeArgv, noticed, parseRaised, plan, tryUrl } from "./needs-core"
 import type { Item } from "./board-core"
 
 const notifd = Notifd.get_default()
@@ -54,7 +54,11 @@ function raise(i: Item, n: number, socket: string | null) {
     if (raised.get(i.id) !== p) return
     const argv = chosen(i, out)
     if (argv) run(argv)
-    else if (out.trim() === "default") goToArena(itemArgs(i.ticket, socket))
+    else if (out.trim() === "default") {
+      const url = tryUrl(i)
+      if (url) run(["xdg-open", url])
+      else goToArena(itemArgs(i.ticket, socket))
+    }
   })
 }
 

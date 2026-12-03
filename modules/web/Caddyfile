@@ -43,7 +43,7 @@ http://home.localhost:{$WEB_PORT}, http://localhost:{$WEB_PORT}, https://home.lo
 # A name is its socket: NAME.localhost goes to $WEB_SOCKETS/NAME.sock, or to 127.0.0.1:PORT for a NAME.port (web-ports
 # writes ports.caddy from them), and a name with neither gets a 502.
 # A NAME.site directory there is served as files; a directory under $WEB_PROJECTS with no socket gets its page;
-# /show/ and /_web/ are the proxy's on every name.
+# /show/, /try/ (babylon's checks page) and /_web/ are the proxy's on every name.
 http://*.localhost:{$WEB_PORT}, https://*.localhost:{$WEB_TLS_PORT} {
 	tls internal {
 		on_demand
@@ -77,6 +77,10 @@ http://*.localhost:{$WEB_PORT}, https://*.localhost:{$WEB_TLS_PORT} {
 				}
 			}
 		}
+	}
+	# babylon's checks page for a ticket in try lives under every project's name; 4050 is babylon.port (modules/agents/babylon.nix).
+	handle /try/* {
+		reverse_proxy 127.0.0.1:{$WEB_BABYLON_PORT:4050}
 	}
 	import {$WEB_SOCKETS}/ports.caddy
 	handle {

@@ -49,6 +49,20 @@ CADDY
 "$caddy" run --config "$t/ported.caddy" --adapter caddyfile >"$t/ported.log" 2>&1 &
 pids+=($!)
 printf '%s\n' "$backend" >"$t/web/ported.port"
+try_backend=$(free_port)
+cat >"$t/try.caddy" <<CADDY
+{
+	admin off
+	auto_https off
+}
+http://:$try_backend {
+	bind 127.0.0.1
+	respond "try page {path}"
+}
+CADDY
+"$caddy" run --config "$t/try.caddy" --adapter caddyfile >"$t/try.log" 2>&1 &
+pids+=($!)
+export WEB_BABYLON_PORT=$try_backend
 printf 'not a port' >"$t/web/junk.port"
 WEB_SOCKETS=$t/web "$here/web-ports.sh"
 for _ in 1 2 3 4 5; do
@@ -144,6 +158,7 @@ expect "a name reaches its socket" "demo answered 200" demo.localhost
 expect "a name with no socket" " 502" nothere.localhost
 expect "a NAME.port reaches its loopback port" "port answered 200" ported.localhost
 expect "a NAME.port that is no port is no route" " 502" junk.localhost
+expect "a name's /try/N is babylon's page" "try page /try/7 200" nothere.localhost /try/7
 contains "a project's root is its page" '/_web/project.js' quiet.localhost
 contains "the page's rows are babylon's" '"open":2' quiet.localhost /_web/project.json
 contains "the work row names the goal's progress, a try step counted" '"done":2,"total":3' quiet.localhost /_web/project.json

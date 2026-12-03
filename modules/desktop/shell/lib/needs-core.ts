@@ -39,6 +39,9 @@ export function noticeArgv(i: Item, n: number): string[] {
   ]
 }
 
+/** A ticket in try has its checks page on babylon's own port, which answers whether or not the web proxy is on. */
+export const tryUrl = (i: Item): string | null => i.kind === "try" && i.ticket !== null ? `http://localhost:4050/try/${i.ticket}` : null
+
 /** The argv an action name printed by notify-send stands for; null for `default` (open) or none. */
 export const chosen = (i: Item, name: string): string[] | null => {
   const k = /^a(\d+)$/.exec(name.trim())
