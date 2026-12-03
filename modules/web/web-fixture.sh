@@ -18,6 +18,11 @@ free_port() {
 }
 pids=()
 trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$t"' EXIT
+# mise keeps its tools under XDG_DATA_HOME: pinned first, or it builds Erlang from source into $t on every run
+export MISE_DATA_DIR=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}
+export MISE_CONFIG_DIR=${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}
+export MISE_CACHE_DIR=${MISE_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/mise}
+export MISE_STATE_DIR=${MISE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mise}
 export XDG_DATA_HOME=$t/data XDG_CONFIG_HOME=$t/data
 export WEB_SOCKETS=$t/web WEB_PROJECTS=$t/projects WEB_THEME=$t/theme WEB_PAGES=$here/pages WEB_SHOW=$t/show
 export WEB_STATUS=$t/status.sock WEB_PROJECT=$t/project.sock WEB_BOARD=$t/board.json
