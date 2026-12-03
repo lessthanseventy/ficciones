@@ -1,4 +1,5 @@
 {
+  "disableClaudeAiConnectors": false,
   "permissions": {
     "defaultMode": "dontAsk",
     "disableBypassPermissionsMode": "disable",

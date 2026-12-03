@@ -6,6 +6,7 @@
 # permission rules the install writes, ./claude-allow.nix), $bar (the bar's command, or "" on a
 # machine without it, which gets no status line), $image (the inline-image mod's path, or ""):
 # a picture sent to the human draws in the transcript in any terminal, not only inside arena.
+# The claude.ai connectors and the account's synced plugins are off for every Claude unless the file already says otherwise (Funes's own settings turn the connectors on).
 def arena_only:
   . == $arena_live or . == $babylon_live
   or (test("-(arena|babylon)-plugin$|-(changes-pane|review-pane|transcript-rows|inline-image|next-step)$"));
@@ -14,6 +15,8 @@ def arena_only:
 | .autoCompactWindow = 433000
 | del(.env.CLAUDE_CODE_FORCE_TERMINAL_IMAGES, .env.CLAUDE_CODE_AUTO_MODE_SERVER)
 | if .enabledPlugins["cc-plugin-diff@builtin"]? == false then del(.enabledPlugins["cc-plugin-diff@builtin"]) else . end
+| if has("disableClaudeAiConnectors") then . else .disableClaudeAiConnectors = true end
+| reduce ("design", "engineering", "cowork-plugin-management", "desktop-commander", "smooth-ux") as $p (.; .enabledPlugins[$p + "@synced"] = (.enabledPlugins[$p + "@synced"] // false))
 | if $menard_off then .enabledPlugins["menard@menard"] = false else . end
 | if .permissions.allow? then .permissions.allow -= $allow else . end
 | if .permissions.allow? == [] then del(.permissions.allow) else . end

@@ -32,6 +32,7 @@ jq -e . "$settings" >/dev/null || {
 }
 
 holds "asks for nothing: dontAsk" '.permissions.defaultMode == "dontAsk"' "defaultMode is not dontAsk"
+holds "keeps the claude.ai connectors: the machine turns them off for everyone else" '.disableClaudeAiConnectors == false' "the connectors are not on"
 holds "bypass mode is off" '.permissions.disableBypassPermissionsMode == "disable"' "bypassPermissions is not disabled"
 for t in Bash Edit Write NotebookEdit 'mcp__plugin_menard_*'; do
 	holds "denies $t" '.permissions.deny | index([$t]) != null' "$t is not denied" --arg t "$t"
