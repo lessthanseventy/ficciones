@@ -233,8 +233,9 @@ in
     # Claude sessions started by hand (the `claude` function in modules/os/zshrc) and the
     # suites they run, in one cgroup. At the default weight, and no quota: the session's own UI is typed into from
     # inside this cgroup, and a low share made it wait behind every suite in the slice.
-    # The suites keep off the desktop by core instead (agent-work.sh pins them to the
-    # E-cores): no weight or quota helped, as all-core load drags every core's clock down.
+    # The suites keep off the desktop by core instead (agent-work.sh pins a session's commands to
+    # the E-cores, job-slot.sh a heavy run to those and all but two P-cores): no weight or quota
+    # helped, as all-core load drags every core's clock down.
     agents = {
       Unit.Description = "agents — Claude sessions started from a terminal";
       Unit.X-SwitchMethod = "keep-old";

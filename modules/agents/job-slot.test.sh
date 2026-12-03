@@ -60,6 +60,23 @@ is "a daemon left behind holds no slot" "$(busy)" "0"
 is "agent-work --slot runs in a slot" "$(bash "$here/agent-work.sh" --slot 'echo $JOB_SLOT')" "0"
 is "agent-work alone takes none" "$(bash "$here/agent-work.sh" 'echo ${JOB_SLOT:-none}')" "none"
 
+# fake core lists: P 0-1 (CPU 0 kept for the desktop), E 2-3; the pin needs 4 CPUs to be real
+if [ "$(nproc --all)" -ge 4 ]; then
+	mkdir -p "$tmp/sys/cpu_core" "$tmp/sys/cpu_atom"
+	echo 0-1 >"$tmp/sys/cpu_core/cpus"
+	echo 2-3 >"$tmp/sys/cpu_atom/cpus"
+	allowed='grep Cpus_allowed_list /proc/self/status | cut -f2'
+	is "a slotted run sees the E-cores and the P-cores but the kept ones" \
+		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 bash "$here/agent-work.sh" --slot "$allowed")" "1-3"
+	is "a plain command sees the E-cores only" \
+		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 bash "$here/agent-work.sh" "$allowed")" "2-3"
+	is "menard's direct job-slot run is widened too" \
+		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 taskset -c 2-3 job-slot sh -c "$allowed")" "1-3"
+	rm "$tmp/sys/cpu_atom/cpus"
+	is "no E-cores: a slotted run is left as it is" \
+		"$(CPU_SYSFS="$tmp/sys" taskset -c 2 job-slot sh -c "$allowed")" "2"
+fi
+
 export JOB_SLOTS=3
 await_busy() {
 	for _ in $(seq 50); do
