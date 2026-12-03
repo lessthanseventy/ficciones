@@ -25,7 +25,7 @@ import { board } from "../lib/board"
 import { goToArena } from "../lib/sessions"
 import { planArgs } from "../lib/sessions-core"
 import { matchAction } from "../lib/machine-core"
-import { runMachine } from "../lib/machine"
+import { MACHINE_ACTIONS, runMachine } from "../lib/machine"
 import { outside, launchApp } from "../lib/launch"
 
 type Item = { icon?: string; glyph?: string; title: string; sub?: string; run: () => void | Promise<void>; key: string; mode?: Mode }
@@ -116,7 +116,7 @@ async function search(q: string) {
         for (const r of recent(3, ["shell"]).filter((r) => r.key.startsWith(body))) { const it = recall(r); if (it) out.push(it) }
         const needle = body.toLowerCase()
         // the shell's own actions by name, then an open window by its title
-        for (const a of matchAction(body)) out.push({ glyph: "\u{f0493}", title: a.label, sub: a.does, key: `machine:${a.id}`, run: () => runMachine(a.id) })
+        for (const a of matchAction(MACHINE_ACTIONS, body)) out.push({ glyph: "\u{f0493}", title: a.label, sub: a.does, key: `machine:${a.id}`, run: () => runMachine(a.id) })
         for (const [name, argv] of ACTIONS) if (name.includes(needle)) out.push({ glyph: "\u{f0493}", title: name, sub: "shell", key: `act:${name}`, run: () => execAsync(argv).then(() => void 0) })
         for (const c of Hyprland.get_default().get_clients().filter((c) => c.mapped && c.title.toLowerCase().includes(needle)).slice(0, 4))
           out.push({ glyph: "\u{f05af}", title: c.title.slice(0, 70), sub: `window · ws ${c.workspace?.name ?? "?"}`, key: `win:${c.address}`, run: () => dispatch(L.focusWindow(windowSel(c))) })

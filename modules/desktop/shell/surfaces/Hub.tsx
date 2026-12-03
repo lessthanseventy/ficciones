@@ -20,8 +20,7 @@ import { deckVisible } from "./Deck"
 import { armClickaway, closeAny, disarmClickaway, clickawayField } from "./Clickaway"
 import { setting } from "../lib/settings"
 import { closeKeys } from "../lib/keys"
-import { MACHINE_ACTIONS } from "../lib/machine-core"
-import { runMachine, running, output } from "../lib/machine"
+import { MACHINE_ACTIONS, runMachine, running, output } from "../lib/machine"
 
 
 // The history is a virtualised list (lib/vlist): only the cards on screen exist as widgets,

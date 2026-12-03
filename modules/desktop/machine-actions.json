@@ -1,0 +1,12 @@
+[
+  { "id": "switch", "label": "home:switch", "does": "installs the checkout; restarts only the units that changed", "argv": ["mise", "run", "home:switch"] },
+  { "id": "update", "label": "machine:update", "does": "switch, then restarts the shell; every Claude keeps running", "argv": ["mise", "run", "machine:update"] },
+  { "id": "shell", "label": "restart shell", "does": "restarts the bar, rail, deck and hub", "argv": ["mise", "run", "shell:restart"] },
+  { "id": "babylon", "label": "restart babylon", "does": "restarts the ticket server; running Claudes keep going", "argv": ["systemctl", "--user", "restart", "babylon.service"] },
+  { "id": "hypr", "label": "hypr:check", "does": "loads the Hyprland config in a nested instance; touches nothing live", "argv": ["mise", "run", "hypr:check"] },
+  { "id": "gpu", "label": "gpu-hang report", "does": "shows the GPU-hang watch's last lines", "argv": ["sh", "-c", "tail -n 20 \"$HOME/.local/state/gpu-hang.log\" || echo \"no report\""] },
+  {
+    "id": "failed", "label": "failed unit's journal", "does": "shows a failed user unit's log",
+    "argv": ["sh", "-c", "u=$(systemctl --user --failed --no-legend --plain | head -n 1 | cut -d\" \" -f1); if [ -n \"$u\" ]; then journalctl --user -u \"$u\" -n 30 --no-pager; else echo \"no failed unit\"; fi"]
+  }
+]

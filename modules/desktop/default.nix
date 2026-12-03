@@ -227,6 +227,12 @@ in
       source = ./scripts/ficciones-restart-pending;
       executable = true;
     };
+    # the machine's one-click actions: one list (the Hub, the Launcher, arena) and the command that runs them
+    home.file.".local/share/ficciones/machine-actions.json".source = ./machine-actions.json;
+    home.file.".local/bin/machine-action" = {
+      source = ./scripts/machine-action;
+      executable = true;
+    };
     # a stream URL (m3u8/mpd) into mpv, referer and all — what The Stream Detector copies out of
     # a page whose own player lies to Mpris (Ctrl+Super+M plays the clipboard)
     home.file.".local/bin/mpv-stream" = {

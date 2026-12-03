@@ -5,9 +5,22 @@ import Gio from "gi://Gio?version=2.0"
 import GLib from "gi://GLib?version=2.0"
 
 import { logEvent } from "./log"
-import { MACHINE_ACTIONS, lastLines, runArgv } from "./machine-core"
+import { type MachineAction, lastLines, parseList, runArgv } from "./machine-core"
 
-const REPO = `${GLib.get_home_dir()}/projects/ficciones`
+const LIST = `${GLib.get_user_data_dir()}/ficciones/machine-actions.json`
+const COMMAND = `${GLib.get_home_dir()}/.local/bin/machine-action`
+
+const load = (): MachineAction[] => {
+  try {
+    return parseList(new TextDecoder().decode(GLib.file_get_contents(LIST)[1]))
+  } catch (e) {
+    logEvent("shell", `machine: no action list at ${LIST}: ${e}`, "warn")
+    return []
+  }
+}
+
+/** The installed list, read once: a switch that changes it restarts the shell. */
+export const MACHINE_ACTIONS = load()
 
 export const [running, setRunning] = createState<Set<string>>(new Set())
 /** the last run's output, newest lines last */
@@ -27,7 +40,7 @@ export async function runMachine(id: string) {
   const lines: string[] = []
   let ok = false
   try {
-    const p = new Gio.Subprocess({ argv: runArgv(a, REPO), flags: Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE })
+    const p = new Gio.Subprocess({ argv: runArgv(a, COMMAND), flags: Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE })
     p.init(null)
     const pipe = p.get_stdout_pipe()
     if (!pipe) throw new Error("no output pipe")

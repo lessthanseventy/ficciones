@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# machine-action list | run ID — the machine's one-click actions, one list for the Hub, the Launcher and arena.
+# `list` prints one JSON line per action (id, label, does); `run` runs it from the repo in a transient
+# user unit and streams its output. FICCIONES_MACHINE_ACTIONS names the list, FICCIONES_REPO the repo,
+# SYSTEMD_RUN the binary.
+set -euo pipefail
+
+file=${FICCIONES_MACHINE_ACTIONS:-${XDG_DATA_HOME:-$HOME/.local/share}/ficciones/machine-actions.json}
+repo=${FICCIONES_REPO:-$HOME/projects/ficciones}
+systemd_run=${SYSTEMD_RUN:-systemd-run}
+
+# The unit ends its own run with the notice: a restart of the shell takes the shell's reader away,
+# and the tee keeps logging until the action ends. warn-nopipe, not warn: a lost reader must not
+# turn tee's exit, and with pipefail the run's, into a failure.
+# shellcheck disable=SC2016 # runs in the unit's bash, not here
+wrap='trap "" PIPE; set -o pipefail; log=$(mktemp); label=$1; shift
+"$@" 2>&1 | tee --output-error=warn-nopipe "$log"; rc=$?
+if [ "$rc" -eq 0 ]; then s=ok; else s=failed; fi
+notify-send -a machine "$label: $s" "$(tail -n 4 "$log")"; rm -f "$log"; exit "$rc"'
+
+case ${1:-} in
+list)
+	jq -c '.[] | {id, label, does}' "$file"
+	;;
+run)
+	id=${2:?usage: machine-action run ID}
+	label=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .label' "$file")
+	if [ -z "$label" ]; then
+		echo "machine-action: no action '$id'; known: $(jq -r '[.[].id] | join(" ")' "$file")" >&2
+		exit 2
+	fi
+	mapfile -t argv < <(jq -r --arg id "$id" '.[] | select(.id == $id) | .argv[]' "$file")
+	exec "$systemd_run" --user --pipe --wait --collect --quiet --working-directory="$repo" bash -c "$wrap" _ "$label" "${argv[@]}"
+	;;
+*)
+	echo "usage: machine-action list | run ID" >&2
+	exit 2
+	;;
+esac
