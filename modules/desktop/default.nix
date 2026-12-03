@@ -217,6 +217,11 @@ in
       source = ./scripts/ficciones-recolor;
       executable = true;
     };
+    # a ticket number picked on a kitty screen (kitty.conf: kitty_mod+p>t) opens on arena's plan
+    home.file.".local/bin/arena-ticket" = {
+      source = ./scripts/arena-ticket;
+      executable = true;
+    };
     # moves the units a switch left on the old build (the shell, funes) when the human is away
     home.file.".local/bin/ficciones-restart-pending" = {
       source = ./scripts/ficciones-restart-pending;

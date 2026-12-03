@@ -232,6 +232,7 @@ alias srczsh="source ~/.zshrc"
 alias iex='iex --erl "-kernel shell_history enabled"'
 
 alias lg="lazygit"
+alias icat="kitten icat" # an image (a screenshot, a try sheet's evidence) drawn in the terminal, tmux too
 
 # Tmux with auto-restore for normal sessions (workspace scripts use /usr/bin/tmux directly)
 # alias tmux='tmux-auto'

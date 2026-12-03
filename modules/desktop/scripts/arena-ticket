@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Ticket N on arena's plan, in front (kitty's ticket hints run it). With no arena window, open one
+# on it: `arena plan` with none running would start arena here, in a process with no terminal.
+set -euo pipefail
+n=${1#\#}
+if hyprctl clients -j | jq -e 'any(.[]; .class == "arena")' >/dev/null; then
+	arena plan "$n"
+	exec hyprctl dispatch 'hl.dsp.focus({ window = "class:^arena$" })'
+fi
+exec kitty --title=arena --class=arena arena plan "$n"

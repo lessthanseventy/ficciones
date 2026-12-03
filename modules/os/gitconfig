@@ -7,3 +7,11 @@
 [rebase]
 	updateRefs = true
 	autoStash = true
+# `git difftool`: kitty's side-by-side diff (`git diff` itself is unchanged)
+[diff]
+	tool = kitty
+[difftool]
+	prompt = false
+	trustExitCode = true
+[difftool "kitty"]
+	cmd = kitten diff "$LOCAL" "$REMOTE"
