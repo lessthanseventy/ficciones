@@ -258,6 +258,7 @@ export default function Launcher() {
               </button>
             )}
           </For>
+          <label cssClasses={["dim", "sm"]} label="Tab ↓ / ↑ pick · Enter go · Esc closes" xalign={0} visible={createComputed(() => items().length > 0)} />
           <label cssClasses={["dim", "sm"]} label="nothing" visible={createComputed(() => { const l = items(), q = query(); return l.length === 0 && q.length > 0 })} xalign={0} />
         </box>
       </Panel>

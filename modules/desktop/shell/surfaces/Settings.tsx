@@ -4,6 +4,7 @@
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
+import Gdk from "gi://Gdk?version=4.0"
 import { moveToFocusedMonitor } from "../lib/monitors"
 import { createState, createRoot } from "ags"
 import { Panel } from "../lib/tui"
@@ -251,7 +252,19 @@ export default function Settings() {
         win = self
         self.connect("notify::visible", syncPreviewNow)
         // capture: Esc closes before the focused filter can take it
-        self.add_controller(closeKeys({ close: () => (self.visible = false), capture: true }))
+        // j/k step the sections unless the focus is a text field (the hack search takes them as letters)
+        self.add_controller(closeKeys({
+          close: () => (self.visible = false),
+          capture: true,
+          onKey: (kv, mods) => {
+            if (mods & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK)) return false
+            if (kv !== Gdk.KEY_j && kv !== Gdk.KEY_k) return false
+            if (self.get_focus() instanceof Gtk.Editable) return false
+            const i = SECTIONS.indexOf(section.peek())
+            setSection(SECTIONS[(i + (kv === Gdk.KEY_j ? 1 : SECTIONS.length - 1)) % SECTIONS.length])
+            return true
+          },
+        }))
       }}
       visible={false}
       cssClasses={["settings"]}
@@ -266,7 +279,7 @@ export default function Settings() {
       <overlay>
         <box cssClasses={["clickaway-field"]} hexpand vexpand $={(self) => clickawayField(self, () => (win!.visible = false))} />
         <box $type="overlay" halign={Gtk.Align.CENTER} valign={Gtk.Align.START} marginTop={60} marginBottom={60}>
-      <Panel title={`SETTINGS · ${PATH.replace(/^\/home\/[^/]+/, "~")}`} cssClasses={["settings-pane", "focused"]}>
+      <Panel title={`SETTINGS · ${PATH.replace(/^\/home\/[^/]+/, "~")} · j/k section · Esc close`} cssClasses={["settings-pane", "focused"]}>
         <box spacing={16}>
           <box orientation={Gtk.Orientation.VERTICAL} spacing={4} cssClasses={["set-nav"]} valign={Gtk.Align.START}>
             {SECTIONS.map((s) => <Chip label={s} on={section((c) => c === s)} onClicked={() => setSection(s)} />)}

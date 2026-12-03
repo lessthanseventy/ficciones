@@ -211,13 +211,13 @@ export default function Dashboard() {
           <box orientation={Gtk.Orientation.VERTICAL} spacing={16} vexpand>
           {/* three rows, packed to fit 1920×1080 with the rail and bar; one 16px gap between every
               pair of outer frames and from the board's edge (the card margin equals its outline
-              offset, so the box spacing IS the gap). No key hints under the cards: the even
-              gaps cost the height they took; Esc / Super+D are in the cheatsheet */}
+              offset, so the box spacing IS the gap). The key hints ride in the first
+              card's title: a line under the cards cost the even gaps their height */}
           <box spacing={16}>
           <box orientation={Gtk.Orientation.VERTICAL} spacing={16} hexpand>
           <box spacing={16}>
             <box orientation={Gtk.Orientation.VERTICAL} spacing={16}>
-              <Panel title={"\u2135  FICCIONES"} cssClasses={["card", "card-mark"]}><MarkCard /></Panel>
+              <Panel title={"\u2135  FICCIONES \u00b7 Esc q close \u00b7 Super+Shift+/ all keys"} cssClasses={["card", "card-mark"]}><MarkCard /></Panel>
               <Panel title={"\u{f0954}  NOW"} cssClasses={["card", "card-now"]}><ClockCard /></Panel>
               <Panel title={"\u{f0771}  WORKSPACES"} cssClasses={["card", "card-workspaces"]}><WorkspacesCard /></Panel>
             </box>

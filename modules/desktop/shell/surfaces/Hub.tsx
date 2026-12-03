@@ -7,7 +7,7 @@ import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
 import Hyprland from "gi://AstalHyprland"
 import { moveToFocusedMonitor } from "../lib/monitors"
-import { createRoot, createState } from "ags"
+import { createComputed, createRoot, createState } from "ags"
 import { capturing } from "../lib/capture"
 import { timeout } from "ags/time"
 import { queryAsync } from "../lib/hyprsock"
@@ -129,8 +129,30 @@ export function startHotEdge() {
   loop()
 }
 
+const [machineSel, setMachineSel] = createState(0)
+
 export default function Hub() {
-  const keys = closeKeys({ close: hideHub, q: true })
+  const keys = closeKeys({
+    close: hideHub,
+    q: true,
+    onKey: (kv) => {
+      const n = MACHINE_ACTIONS.length
+      if (n === 0) return false
+      if (kv === Gdk.KEY_j || kv === Gdk.KEY_Down) {
+        setMachineSel((s) => (s + 1) % n)
+        return true
+      }
+      if (kv === Gdk.KEY_k || kv === Gdk.KEY_Up) {
+        setMachineSel((s) => (s + n - 1) % n)
+        return true
+      }
+      if (kv === Gdk.KEY_Return || kv === Gdk.KEY_KP_Enter) {
+        void runMachine(MACHINE_ACTIONS[machineSel.peek()].id)
+        return true
+      }
+      return false
+    },
+  })
   return (
     <window
       $={(self) => {
@@ -160,9 +182,9 @@ export default function Hub() {
       <box cssClasses={["sheet", "right"]} orientation={Gtk.Orientation.VERTICAL} widthRequest={420} hexpand={false} halign={Gtk.Align.END}>
         <Panel title={"\u{f009a}  NOTIFICATIONS"} cssClasses={["card", "card-notices"]}><History /></Panel>
         <Panel title={"\u{f0493}  MACHINE"} cssClasses={["card", "card-machine"]} spacing={2}>
-          {MACHINE_ACTIONS.map((a) => (
+          {MACHINE_ACTIONS.map((a, i) => (
             <button
-              cssClasses={running((r) => ["toggle", ...(r.has(a.id) ? ["chip"] : [])])}
+              cssClasses={createComputed(() => ["toggle", ...(running().has(a.id) || machineSel() === i ? ["chip"] : [])])}
               sensitive={running((r) => !r.has(a.id))}
               tooltipText={a.does}
               onClicked={() => void runMachine(a.id)}
@@ -184,6 +206,7 @@ export default function Hub() {
           />
         </Panel>
         <box vexpand />
+        <label cssClasses={["dim", "sm"]} label="j/k pick a machine action · Enter runs · Esc closes" xalign={0} />
         {/* the quick five, pinned to the bottom; the full set is the dashboard's */}
         <Panel title={"\u{f0493}  TOGGLES"} cssClasses={["card", "card-toggles"]}><Toggles perRow={5} only={["wifi", "bt", "dnd", "awake", "night"]} /></Panel>
       </box>
