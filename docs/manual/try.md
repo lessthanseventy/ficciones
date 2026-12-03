@@ -45,7 +45,7 @@ removes the socket, and the name answers 502.
 | | |
 |---|---|
 | Real, from the checkout | every home-manager module of `personalbox`: Hyprland with its patches and plugins, `hyprland.lua`, the shell, the theme and every palette, fonts, tmux, kitty, the apps in `home.packages`, the user units, home-manager's activation; started as on Arch by `launch_hyprland.sh` |
-| Stood in by NixOS's own | ghostty, hyprlock with PAM, pipewire and wireplumber, NetworkManager, polkit, upower, the GTK and icon themes; greetd's initial session in place of ly (a `user` class session, so it can lock) |
+| Stood in by NixOS's own | kitty, hyprlock with PAM, pipewire and wireplumber, NetworkManager, polkit, upower, the GTK and icon themes; greetd's initial session in place of ly (a `user` class session, so it can lock) |
 | Faked | the monitor (one virtual 1920x1200), sound (a null sink), the network (QEMU's), the account, secrets (none: no ollama key, calendar or dbx connections), Claude (a stub that starts nothing), the board (a copy of the live database; the guest never writes the host's) |
 | As installed on the host, not from a checkout | arena and babylon: the binaries the last landing installed |
 | Absent | battery, Bluetooth, brightness, the NVIDIA card, floorp, Funes, easyeffects' device presets, keyd, the nvim config |

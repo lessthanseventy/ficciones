@@ -62,7 +62,7 @@ in
       pkgs.delta
       (pkgs.writeShellScriptBin "ficciones-theme" (builtins.readFile ./ficciones-theme))
       (pkgs.writeShellScriptBin "ficciones-recolor" (
-        builtins.readFile ../desktop/scripts/ficciones-recolor
+        builtins.readFile ./ficciones-recolor
       ))
     ];
 

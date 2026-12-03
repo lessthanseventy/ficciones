@@ -295,7 +295,7 @@
 
       # The checked-in palette outputs (the shell's scss/ts) must equal what
       # modules/desktop/theme/palette.nix renders — `mise theme:gen` rewrites them. Without this a
-      # palette edit would ship to ghostty and GTK but leave the shell behind.
+      # palette edit would ship to kitty and GTK but leave the shell behind.
       checks.${system} = {
         # a switch applies one commit: no installed file may resolve into the human's checkout
         home-links = pkgs.runCommand "home-links" { } ''

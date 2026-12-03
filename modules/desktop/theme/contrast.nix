@@ -240,8 +240,8 @@ in
   # The ANSI 16 are a contract, not roles: whichever way round a program pairs the ends of the
   # ramp, it has to be legible. zahir bound brightWhite to the `white` HUE (which on paper is
   # dark, being "max contrast on the ground") and so made black and brightWhite the same colour.
-  # Everything a program builds out of the OTHER twelve slots is caught at render time instead,
-  # by ghostty's minimum-contrast.
+  # What a program builds out of the OTHER twelve slots is not checked here, and kitty has no
+  # minimum-contrast floor to lift it.
   # Only the black<->white ends: `brightBlack` is defined by its job on the GROUND (uqbar's is a
   # dim amber, which is the point) and a program pairing it against brightWhite is joining two
   # ends that were never meant to meet — 2.73:1, and not fixable without giving up the amber.

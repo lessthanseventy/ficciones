@@ -13,7 +13,7 @@ A review of a design or a UI change checks it against them.
   cursor, and the keys are always written on screen.
 - **neovim:** modes. Moving and acting are kept apart from typing, and verbs compose.
 - **Claude:** you say what you want, and the work happens somewhere else while you watch.
-- **ghostty:** fast, native, plain text, with nothing in the way.
+- **kitty:** fast, native, plain text, with nothing in the way.
 - **Linux:** small tools that each do one thing, joined by text and commands. Anything can call
   anything.
 - **the human:** attention is what's scarce. Only decisions interrupt, everything else waits until

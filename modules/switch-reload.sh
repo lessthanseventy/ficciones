@@ -52,15 +52,15 @@ hypr_reload() {
 	[ "$ok" = 1 ]
 }
 
-ghostty_reload() {
-	pkill -USR2 -x ghostty || return 1
+kitty_reload() {
+	pkill -USR1 -x kitty || return 1
 	[ ! -x "$HOME/.local/bin/ficciones-recolor" ] || "$HOME/.local/bin/ficciones-recolor"
 }
 
 if changed .config/tmux/tmux.conf && { [ -n "$dry" ] || "${TMUX_BIN:-tmux}" has-session 2>/dev/null; }; then
 	attempt tmux "${TMUX_BIN:-tmux}" source-file "$HOME/.config/tmux/tmux.conf"
 fi
-# the theme files Hyprland and ghostty read are links into ~/.config/ficciones/theme, so a palette
+# the theme files Hyprland and kitty read are links into ~/.config/ficciones/theme, so a palette
 # change shows in the generation only under ficciones/themes
 if changed .config/hypr/hyprland.lua .config/hypr/host.lua .config/hypr/scripts .config/hypr/shaders .config/ficciones/themes; then
 	if [ -n "$dry" ]; then
@@ -74,13 +74,10 @@ if changed .config/hypr/hyprland.lua .config/hypr/host.lua .config/hypr/scripts 
 		fi
 	fi
 fi
-# SIGUSR2 is ghostty's reload_config on Linux only; open surfaces keep their colours until recoloured
-if changed .config/ghostty .config/ficciones/themes && { [ -n "$dry" ] || { [ "$(uname)" = Linux ] && pgrep -x ghostty >/dev/null; }; }; then
-	attempt ghostty ghostty_reload
-fi
-# SIGUSR1 is kitty's reload of its config, and of the theme that includes
+# SIGUSR1 is kitty's reload of its config, and of the theme that includes; windows already open
+# keep their colours until recoloured over the sockets
 if changed .config/kitty .config/ficciones/themes && { [ -n "$dry" ] || pgrep -x kitty >/dev/null; }; then
-	attempt kitty pkill -USR1 -x kitty
+	attempt kitty kitty_reload
 fi
 
 units=()

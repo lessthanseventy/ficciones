@@ -56,8 +56,6 @@ let
           -stroke "${margin}" -draw "line 240,0 240,1440" -quality 88 "$out"
       '';
   themeFiles = r: {
-    "ghostty-theme" = r.ghosttyTheme;
-    "ghostty.css" = r.ghosttyCss;
     "kitty-theme.conf" = r.kittyTheme;
     "gtk.css" = r.gtkCss;
     "qt6ct-colors.conf" = r.qt6ctColors;
@@ -201,8 +199,8 @@ in
       pkgs.noto-fonts-color-emoji
     ];
     # fontconfig, by hand rather than fonts.fontconfig.enable: home-manager re-links its conf.d
-    # files at EVERY switch, fontconfig's timestamp bumps, GTK broadcasts it, and ghostty
-    # re-initialises its bundled fontconfig and segfaults in FcPatternDestroy (16:33 on
+    # files at EVERY switch, fontconfig's timestamp bumps, GTK broadcasts it, and a terminal
+    # re-initialising fontconfig segfaulted in FcPatternDestroy (16:33 on
     # 2026-09-07, with a Claude session inside it). These two files are written only when their
     # content changes, from paths that do not change (~/.nix-profile, not the store path).
     # Every generic family resolves to THE font — mono for sans and serif too (Andrew: easier on
@@ -257,10 +255,6 @@ in
         ) renders
       ))
       {
-        # ghostty: the theme file + the config that names it (templates/ghostty.conf is the rest).
-        "ghostty/themes/ficciones" = via "ghostty-theme";
-        "ghostty/config".text = render.ghosttyConfig (tpl "ghostty.conf");
-
         # kitty: the theme file, and the config that includes it. force: the config was a
         # hand-made file here, which would otherwise stop the switch.
         "kitty/theme.conf" = via "kitty-theme.conf";

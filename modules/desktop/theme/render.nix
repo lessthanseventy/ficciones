@@ -453,8 +453,9 @@ rec {
       selection-foreground = ${hex r.selInk}
       ${pal}
     '';
+  # the Mac's terminal; the Linux desktop's is kitty
   ghosttyConfig = template: ''
-    # ${gen} (theme + font); the rest is templates/ghostty.conf in the repo.
+    # ${gen} (theme + font); the rest is templates/ghostty-mac.conf in the repo.
     theme = ficciones
     font-family = ${f.family}
     font-size = ${toString f.size}
@@ -464,35 +465,7 @@ rec {
     # than letting it render unreadable. Higher than this starts flattening third-party colour
     # toward black and white, which costs more than it buys.
     minimum-contrast = 4.5
-    # Take the window chrome (tab bar, headerbar) from OUR background/foreground rather than from
-    # GTK. GTK loads ~/.config/gtk-4.0/gtk.css once at startup, so on a live theme switch the tab
-    # bar kept the colours it booted with while the terminal body had already changed; ghostty
-    # re-reads this config on SIGUSR2, which the switch already sends.
-    window-theme = ghostty
-    # the GTK theme hard-codes the tab bar's colours; this file sits at user priority, through the
-    # theme link, and ghostty re-reads it with the config
-    gtk-custom-css = ~/.config/ficciones/theme/ghostty.css
     ${template}
-  '';
-  ghosttyCss = ''
-    /* ${gen} */
-    tabbar .box { background-color: ${hex r.panel}; color: ${hex r.body}; }
-    tabbar tab { background-color: ${hex r.panel}; color: ${hex r.body}; border-right: 1px solid ${hex r.borderInactive}; border-radius: 0; }
-    tabbar tab:hover { background-color: ${hex r.hoverGround}; color: ${hex r.body}; }
-    /* after :hover, which is as specific: the focused tab stays yellow under the pointer */
-    tabbar tab:selected { background-color: ${hex r.cursorField}; color: ${hex r.fieldInk}; }
-    /* libadwaita colours and dims a tab's title itself: background tabs' titles in the focused
-       tab's amber, at full opacity */
-    tabbar tab label { color: ${hex r.cursorField}; opacity: 1; font-weight: bold; }
-    tabbar tab:selected label { color: ${hex r.fieldInk}; }
-    /* the close button is a symbolic icon, which takes the button's colour */
-    tabbar tab button, tabbar tab button image { color: ${hex r.cursorField}; opacity: 1; }
-    tabbar tab:selected button, tabbar tab:selected button image { color: ${hex r.fieldInk}; }
-    /* a hovered close button inverts its tab: amber on a background tab, black on the focused one */
-    tabbar tab button:hover { background-color: ${hex r.cursorField}; }
-    tabbar tab button:hover image { color: ${hex r.fieldInk}; }
-    tabbar tab:selected button:hover { background-color: ${hex r.fieldInk}; }
-    tabbar tab:selected button:hover image { color: ${hex r.cursorField}; }
   '';
 
   kittyTheme =
@@ -1169,7 +1142,7 @@ rec {
     + lib.replaceStrings [ "  theme: @THEME@\n" ] [ "  theme:\n${theme}\n" ] template;
 
   # bat: `ansi` is the honest choice — it renders through the terminal's 16 colours, which
-  # ghostty already gets from this palette, so bat and the prompt agree by construction.
+  # the terminal already gets from this palette, so bat and the prompt agree by construction.
   batConfig = ''
     # ${gen}
     --theme=ansi

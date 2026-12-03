@@ -10,7 +10,7 @@ gen() {
 	put "$g/home-files/.config/tmux/tmux.conf" "set -g mouse on"
 	put "$g/home-files/.config/hypr/hyprland.lua" "-- hypr"
 	put "$g/home-files/.config/hypr/hypridle.conf" "general {}"
-	put "$g/home-files/.config/ghostty/config" "font-size = 14"
+	put "$g/home-files/.config/kitty/kitty.conf" "font_size 14"
 	put "$g/home-files/.config/ficciones/themes/uqbar/hypr-theme.lua" "-- amber"
 	put "$g/home-files/.config/systemd/user/astal-shell.service" "[Service]"
 	put "$g/home-files/.config/systemd/user/hypridle.service" "[Service]"
@@ -40,7 +40,7 @@ expect "tmux.conf" "switch: reloaded tmux"
 
 reset
 put "$t/new/home-files/.config/ficciones/themes/uqbar/hypr-theme.lua" "-- violet"
-expect "a palette" "switch: reloaded Hyprland, ghostty, kitty"
+expect "a palette" "switch: reloaded Hyprland, kitty"
 
 reset
 put "$t/new/home-files/.config/hypr/hypridle.conf" "general { lock_cmd = x }"
@@ -72,7 +72,7 @@ switch: needs a new login for session variables"
 reset
 rm -rf "$t/old"
 got=$(SWITCH_RELOAD_DRY=1 bash "$reload" "" "$t/new")
-case $got in *"reloaded tmux, Hyprland, ghostty, kitty"*"new login for session variables"*) ;; *)
+case $got in *"reloaded tmux, Hyprland, kitty"*"new login for session variables"*) ;; *)
 	printf 'FAIL first switch\n%s\n' "$got"
 	bad=1
 	;;

@@ -212,7 +212,7 @@ in
       source = ./scripts/sudo-askpass;
       executable = true;
     };
-    # recolours open ghostty surfaces to the live theme (the switch runs it; see lib/theme.ts)
+    # recolours open kitty windows to the live theme (the switch runs it; see lib/theme.ts)
     home.file.".local/bin/ficciones-recolor" = {
       source = ./scripts/ficciones-recolor;
       executable = true;

@@ -5,10 +5,10 @@ if [[ $ZDOTDIR == "$HOME/.claude/zsh" && -r $ZDOTDIR/.zshrc ]]; then
   return
 fi
 
-# Auto-attach to tmux in regular ghostty windows (disabled — conflicts with agent-deck/csq nesting)
-# if [[ -z "$TMUX" && "$TERM" == "xterm-ghostty" ]]; then
+# Auto-attach to tmux in regular kitty windows (disabled — conflicts with agent-deck/csq nesting)
+# if [[ -z "$TMUX" && "$TERM" == "xterm-kitty" ]]; then
 #   window_class=$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty')
-#   if [[ "$window_class" == "com.mitchellh.ghostty" ]]; then
+#   if [[ "$window_class" == "kitty" ]]; then
 #     exec /usr/sbin/tmux new-session -A -s main
 #   fi
 # fi

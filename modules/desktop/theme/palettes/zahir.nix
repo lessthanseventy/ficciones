@@ -149,7 +149,7 @@ rec {
   # follow the `white` HUE, which on paper means "max contrast on the ground" and so is dark —
   # binding brightWhite to it made black and brightWhite the SAME colour and any program pairing
   # them invisible. A program writing bare light-on-default is unreadable on any light theme;
-  # ghostty's minimum-contrast catches that at render time.
+  # the contrast check (checks.palette-contrast) holds that for our own pairs.
   ansi = with hue; {
     black = "1A1A1A";
     red = red;
