@@ -18,7 +18,7 @@ let
   # sonar pings through a Linux ping socket (unprivileged under net.ipv4.ping_group_range)
   # instead of needing setuid root, which a store path cannot be
   xscreensaver = pkgs.xscreensaver.overrideAttrs (o: {
-    patches = (o.patches or [ ]) ++ [ ./patches/xscreensaver-sonar-ping-socket.patch ];
+    patches = (o.patches or [ ]) ++ [ (import ../patch-hunks.nix ./patches/xscreensaver-sonar-ping-socket.patch) ];
   });
 
   # The old xscreensaver hacks as the desktop's background, unported: each runs on a rootful

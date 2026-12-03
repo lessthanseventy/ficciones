@@ -26,7 +26,7 @@ let
     # Hyprland 0.57 gives a special workspace an address and no id; unpatched, every sync
     # logs a Json-CRITICAL per special workspace and files them all under id 0.
     (hyprland.overrideAttrs (o: {
-      patches = (o.patches or [ ]) ++ [ ../patches/astal-hyprland-workspace-address.patch ];
+      patches = (o.patches or [ ]) ++ [ (import ../../patch-hunks.nix ../patches/astal-hyprland-workspace-address.patch) ];
     }))
     battery
     network

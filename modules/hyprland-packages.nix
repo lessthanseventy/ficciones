@@ -5,6 +5,7 @@
 { system, hyprexpo }:
 let
   hyprland = hyprexpo.inputs.hyprland;
+  patchHunks = import ./patch-hunks.nix;
 in
 import hyprland.inputs.nixpkgs {
   inherit system;
@@ -16,8 +17,8 @@ import hyprland.inputs.nixpkgs {
       # each patch's header says why it exists
       hyprland = prev.hyprland.overrideAttrs (o: {
         patches = (o.patches or [ ]) ++ [
-          ./os/patches/hyprland-aquamarine-honours-disable_logs.patch
-          ./os/patches/hyprland-focus-arms-border-loop.patch
+          (patchHunks ./os/patches/hyprland-aquamarine-honours-disable_logs.patch)
+          (patchHunks ./os/patches/hyprland-focus-arms-border-loop.patch)
         ];
       });
       # per-window shaders; here, the close burn (hyprland.lua). Pinned by hand: a bump is a
