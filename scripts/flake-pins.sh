@@ -23,7 +23,11 @@ echo "== pinned by release (pinned -> latest tag)"
 ad=$(sed -n 's/^ *version = "\(1\.[0-9.]*\)";/\1/p' flake.nix | head -1)
 dbx=$(sed -n 's/^ *dbxVersion = "\(.*\)";/\1/p' flake.nix)
 printf '%-34s %s  latest %s  (flake.nix)\n' vercel-labs/agent-desktop "$ad" "$(latest_tag https://github.com/vercel-labs/agent-desktop)"
-printf '%-34s %s  latest %s  (flake.nix; the npm cli is versioned apart: dbxCli)\n' t8y2/dbx "$dbx" "$(latest_tag https://github.com/t8y2/dbx)"
+printf '%-34s %s  latest %s  (flake.nix)\n' t8y2/dbx "$dbx" "$(latest_tag https://github.com/t8y2/dbx)"
+dbxcli=$(awk '/dbxCli = /{f=1} f && /version = "/{gsub(/[";]/, "", $3); print $3; exit}' flake.nix)
+cli=@dbx-app/cli-linux-x64-gnu
+printf '%-34s %s  latest %s  (flake.nix, dbxCli)\n' "$cli" "$dbxcli" \
+	"$(curl -fsS "https://registry.npmjs.org/$cli/latest" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' | head -1)"
 pv=$(sed -n 's|.*piper-voices/resolve/\(v[0-9.]*\)".*|\1|p' modules/desktop/default.nix)
 printf '%-34s %s  latest %s  (modules/desktop/default.nix)\n' rhasspy/piper-voices "$pv" "$(latest_tag https://huggingface.co/rhasspy/piper-voices)"
 
