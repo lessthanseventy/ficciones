@@ -21,6 +21,7 @@ check() { [ "$2" = "$3" ] || {
 
 check "list keeps every id, in order" "$(jq -r '.[].id' "$list")" "$("$s" list | jq -r .id)"
 check "list says id, label, does only" '["does","id","label"]' "$("$s" list | head -n 1 | jq -c 'keys')"
+check "every action in the list has a unique id and an argv to run" "true" "$(jq '(map(.id) | length == (unique | length)) and all(.[]; (.argv | type) == "array" and (.argv | length) > 0 and all(.argv[]; type == "string"))' "$list")"
 
 # a list of one action that prints, to run for real
 echo '[{"id":"say","label":"say hi","does":"x","argv":["echo","hi there"]},{"id":"bad","label":"fails","does":"x","argv":["false"]}]' >"$t/one.json"

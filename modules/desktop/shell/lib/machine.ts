@@ -19,7 +19,8 @@ const load = (): MachineAction[] => {
   }
 }
 
-/** The installed list, read once: a switch that changes it restarts the shell. */
+/** The installed list, read once at start: a switch that changes it shows here when the shell next restarts
+ * (nothing triggers that restart); until then an id the list dropped fails in `machine-action run` with a word. */
 export const MACHINE_ACTIONS = load()
 
 export const [running, setRunning] = createState<Set<string>>(new Set())
