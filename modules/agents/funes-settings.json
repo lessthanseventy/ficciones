@@ -7,6 +7,7 @@
     "allow": [
       "WebSearch",
       "WebFetch",
+      "Bash(funes-telegram *)",
       "Read(~/.local/share/funes/**)",
       "mcp__claude_ai_Gmail__*",
       "mcp__claude_ai_Google_Calendar__*",
@@ -17,6 +18,7 @@
       "mcp__claude_ai_TickTick__*",
       "mcp__plugin_babylon_babylon__file_idea",
       "mcp__plugin_babylon_babylon__ask_human",
+      "mcp__plugin_babylon_babylon__answer_ask",
       "mcp__plugin_babylon_babylon__journal",
       "mcp__plugin_babylon_babylon__inbox",
       "mcp__plugin_babylon_babylon__list_tickets",
@@ -24,7 +26,6 @@
       "mcp__plugin_babylon_babylon__digest"
     ],
     "deny": [
-      "Bash",
       "PowerShell",
       "Monitor",
       "Workflow",

@@ -8,6 +8,18 @@
 }:
 let
   tmux = config.programs.tmux.package;
+  funesTelegram = pkgs.writeShellApplication {
+    name = "funes-telegram";
+    runtimeInputs = [
+      pkgs.curl
+      pkgs.jq
+      pkgs.coreutils
+      pkgs.gnugrep
+      pkgs.gawk
+      pkgs.gnused
+    ];
+    text = builtins.readFile ./funes-telegram.sh;
+  };
   # Its own tmux server (-L funes) with its own config: ~/.config/tmux/tmux.conf would bring
   # resurrect and continuum, whose saves and restores belong to the human's server.
   tmuxConf = pkgs.writeText "funes-tmux.conf" ''
@@ -39,8 +51,11 @@ let
   '';
 in
 {
-  home.file.".claude/funes/settings.json".source = ./funes-settings.json;
-  home.file.".claude/funes/prompt.md".source = ./funes.md;
+  home = {
+    packages = [ funesTelegram ];
+    file.".claude/funes/settings.json".source = ./funes-settings.json;
+    file.".claude/funes/prompt.md".source = ./funes.md;
+  };
 
   # Up from login and kept up: tmux forks its server and the session ends with claude, so a
   # clean exit is a companion gone too, and comes back after the backoff like a crash does.
@@ -53,6 +68,7 @@ in
       X-Restart-Triggers = [
         "${./funes-settings.json}"
         "${./funes.md}"
+        "${funesTelegram}"
       ];
     };
     Service = {

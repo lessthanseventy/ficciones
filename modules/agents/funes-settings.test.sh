@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# The rail companion's wall (funes-settings.json): nothing that changes the machine is allowed, the
-# tools that would are denied, and the only babylon tools allowed are its few: dontAsk refuses the
-# rest, new ones included, so no babylon tool is named in the deny list (a deny would beat an allow).
+# The rail companion's wall (funes-settings.json): nothing that changes the machine is allowed (its one
+# command is the Telegram relay, which touches only its own state), the tools that would are denied,
+# and the only babylon tools allowed are its few: dontAsk refuses the rest, new ones included, so no
+# babylon tool is named in the deny list (a deny would beat an allow).
 # Args: [settings file] (default: the one beside this script). BABYLON_SERVER: babylon's MCP server source (default: under BABYLON_CHECKOUT, else ~/projects/babylon).
 # shellcheck disable=SC2016 # the $names in single quotes are jq's
 settings="${1:-$(cd "$(dirname "$0")" && pwd)/funes-settings.json}"
 server="${BABYLON_SERVER:-${BABYLON_CHECKOUT:-$HOME/projects/babylon}/lib/babylon/mcp/server.ex}"
 babylon=mcp__plugin_babylon_babylon__
-own='["file_idea","ask_human","journal","inbox","list_tickets","get_ticket","digest"]'
+own='["file_idea","ask_human","answer_ask","journal","inbox","list_tickets","get_ticket","digest"]'
 fail=0
 # says $1 when the jq filter $2 is true of the settings, $3 otherwise
 holds() {
@@ -34,11 +35,12 @@ jq -e . "$settings" >/dev/null || {
 holds "asks for nothing: dontAsk" '.permissions.defaultMode == "dontAsk"' "defaultMode is not dontAsk"
 holds "keeps the claude.ai connectors: the machine turns them off for everyone else" '.disableClaudeAiConnectors == false' "the connectors are not on"
 holds "bypass mode is off" '.permissions.disableBypassPermissionsMode == "disable"' "bypassPermissions is not disabled"
-for t in Bash Edit Write NotebookEdit 'mcp__plugin_menard_*'; do
+for t in Edit Write NotebookEdit 'mcp__plugin_menard_*'; do
 	holds "denies $t" '.permissions.deny | index([$t]) != null' "$t is not denied" --arg t "$t"
 done
-none "allows nothing that runs a command or writes a file" '.permissions.allow[]
-  | select(test("^(Bash|Edit|Write|NotebookEdit|PowerShell|Monitor|REPL|Workflow)(\\(|$)") or startswith("mcp__plugin_menard")
+holds "runs one command only: the Telegram relay, and bare Bash is not allowed" '[.permissions.allow[] | select(startswith("Bash"))] == ["Bash(funes-telegram *)"]' "Bash is allowed beyond funes-telegram"
+none "allows nothing else that runs a command or writes a file" '.permissions.allow[]
+  | select(test("^(Edit|Write|NotebookEdit|PowerShell|Monitor|REPL|Workflow)(\\(|$)") or startswith("mcp__plugin_menard")
       or startswith("mcp__plugin_desktop-commander") or . == "Read" or startswith("mcp__*")
       or (startswith("mcp__plugin_babylon") and (startswith($b) | not)))' "allowed" --arg b "$babylon"
 none "allows only its own babylon tools" '.permissions.allow[] | select(startswith($b)) | ltrimstr($b) | select(. as $t | $own | index([$t]) | not)' \

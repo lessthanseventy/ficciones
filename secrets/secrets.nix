@@ -12,7 +12,7 @@ in
   # ollama.com API key — read non-interactively by dbx, so it lives here rather
   # than rbw (needs interactive unlock). Rotate with `agenix -e secrets/ollama-api-key.age`.
   "ollama-api-key.age".publicKeys = all;
-  # Read by nothing and not wired at switch; can be deleted.
+  # The first bot's token: Funes sends and reads his Telegram through it (modules/agents/funes-telegram.sh).
   "telegram-bot-token.age".publicKeys = all;
   # Asterion's own Telegram bot (a second bot @BotFather made, named Asterion), seeded into the app's
   # user://.

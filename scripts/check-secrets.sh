@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 optional="dbx-connections"
-unread="telegram-bot-token zoho-mail-password"
+unread="zoho-mail-password"
 
 names() { sed -E 's/\.age$//' | sort -u; }
 has() { [[ " $2 " == *" $1 "* ]]; }

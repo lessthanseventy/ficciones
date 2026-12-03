@@ -109,6 +109,9 @@ in
     lib.optionalAttrs (builtins.pathExists ../../secrets/ollama-api-key.age) {
       ollama-api-key.file = ../../secrets/ollama-api-key.age;
     }
+    // lib.optionalAttrs (builtins.pathExists ../../secrets/telegram-bot-token.age) {
+      telegram-bot-token.file = ../../secrets/telegram-bot-token.age;
+    }
     // lib.optionalAttrs (builtins.pathExists ../../secrets/asterion-telegram-token.age) {
       asterion-telegram-token.file = ../../secrets/asterion-telegram-token.age;
     }
