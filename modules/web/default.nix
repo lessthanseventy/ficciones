@@ -153,6 +153,7 @@ in
             Environment = [
               "WEB_SOCKETS=%t/web"
               "WEB_PROJECTS=${config.home.homeDirectory}/projects"
+              "WEB_BOARD=%t/babylon/board.json"
             ];
             ExecStart = "${web-status}/bin/web-status";
             StandardInput = "socket";

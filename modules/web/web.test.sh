@@ -19,7 +19,8 @@ free_port() {
 pids=()
 trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$t"' EXIT
 export XDG_DATA_HOME=$t/data XDG_CONFIG_HOME=$t/data
-export WEB_SOCKETS=$t/web WEB_PROJECTS=$t/projects WEB_THEME=$t/theme WEB_PAGES=$here/pages WEB_SHOW=$t/show
+printf '{"projects": [{"repos": ["quiet", "demo", "ghost"]}]}' >"$t/board.json"
+export WEB_BOARD=$t/board.json WEB_SOCKETS=$t/web WEB_PROJECTS=$t/projects WEB_THEME=$t/theme WEB_PAGES=$here/pages WEB_SHOW=$t/show
 export WEB_STATUS=$t/status.sock WEB_PROJECT=$t/project.sock WEB_BOARD=$t/board.json
 
 cat >"$t/demo.caddy" <<CADDY
@@ -166,7 +167,7 @@ contains "the front page's script is served" 'status.json' home.localhost /_web/
 expect "a NAME.site directory is served as files" "docs index 200" docs.localhost
 status=$(curl -s --resolve "home.localhost:$port:127.0.0.1" "http://home.localhost:$port/status.json")
 states=$(jq -cS '[.services[] | {(.name): .state}] | add' <<<"$status" 2>/dev/null)
-[ "$states" = '{"broken":"erroring","dead":"silent","demo":"answering","docs":"site","ported":"answering","quiet":"project","shown":"project"}' ] ||
+[ "$states" = '{"broken":"erroring","dead":"silent","demo":"answering","docs":"site","ported":"answering","quiet":"project"}' ] ||
 	fail "status names each socket's state: [$states] from [${status:0:600}]"
 mkdir "$t/none"
 none=$(printf 'GET / HTTP/1.0\r\n\r\n' | WEB_SOCKETS=$t/none WEB_PROJECTS=$t/none "$here/web-status.sh" | tail -1)
