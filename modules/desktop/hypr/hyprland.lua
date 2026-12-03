@@ -529,6 +529,7 @@ bind(M .. " + SHIFT + P", exec("astal-shell theme"))
 bind(M .. " + SHIFT + T", exec("astal-shell glass"))
 bind(M .. " + SHIFT + W", exec("astal-shell toggle weather"))
 bind(M .. " + D", exec("astal-shell toggle dashboard"))
+bind(M .. " + Y", exec("astal-shell pop card next")) -- the bar and rail popovers, one after another
 bind(M .. " + comma", exec("astal-shell toggle settings"))
 
 -- Edit configs

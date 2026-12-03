@@ -50,6 +50,8 @@ function History() {
   )
 }
 
+const [machineSel, setMachineSel] = createState(0)
+
 let hubWin: Astal.Window | null = null
 /** True while the hub is up — the toast window hides itself so the two never overlap. */
 export const [hubOpen, setHubOpen] = createState(false)
@@ -59,6 +61,7 @@ export function showHub(on?: Gdk.Monitor) {
   if (!hubWin) return
   // one panel at a time: the clickaway holds a single closer
   closeAny()
+  setMachineSel(0)
   moveToFocusedMonitor(hubWin, on)
   hubWin.keymode = Astal.Keymode.EXCLUSIVE
   hubWin.visible = true
@@ -129,8 +132,6 @@ export function startHotEdge() {
   loop()
 }
 
-const [machineSel, setMachineSel] = createState(0)
-
 export default function Hub() {
   const keys = closeKeys({
     close: hideHub,
@@ -184,7 +185,7 @@ export default function Hub() {
         <Panel title={"\u{f0493}  MACHINE"} cssClasses={["card", "card-machine"]} spacing={2}>
           {MACHINE_ACTIONS.map((a, i) => (
             <button
-              cssClasses={createComputed(() => ["toggle", ...(running().has(a.id) || machineSel() === i ? ["chip"] : [])])}
+              cssClasses={createComputed(() => ["toggle", ...(running().has(a.id) ? ["chip"] : []), ...(machineSel() === i ? ["sel"] : [])])}
               sensitive={running((r) => !r.has(a.id))}
               tooltipText={a.does}
               onClicked={() => void runMachine(a.id)}

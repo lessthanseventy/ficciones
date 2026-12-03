@@ -2,10 +2,10 @@ import { L, dispatch } from "../lib/hyprlua"
 import Gtk from "gi://Gtk?version=4.0"
 import type Hyprland from "gi://AstalHyprland"
 import Pango from "gi://Pango?version=1.0"
-import { For, createBinding, createComputed } from "ags"
+import { For, createBinding, createComputed, onCleanup } from "ags"
 import { hypr, focusedClient, focusedWorkspace, addr } from "../lib/hypr"
 import { toggleSidecar, sidecarAddrs } from "../lib/sidecar"
-import { hoverPopover } from "../lib/hover"
+import { hoverPopover, cards } from "../lib/hover"
 import { Panel, LazyPopover, RuleH } from "../lib/tui"
 import { iconFor } from "../lib/icons"
 import { query } from "../lib/hyprsock"
@@ -57,11 +57,18 @@ export function Windows({ connector }: { connector: string }) {
               direction={Gtk.ArrowType.DOWN}
               // a background window: the click just focuses it. The focused one: the click opens
               // its menu, never focuswindow, which would still scroll the layout to it
-              $={(self) => hoverPopover(self, "bar", () => {
-                if (hypr.focusedClient?.address === c.address) return true
-                dispatch(L.focusWindow(w))
-                return false
-              })}
+              $={(self) => {
+                const pop = hoverPopover(self, "bar", () => {
+                  if (hypr.focusedClient?.address === c.address) return true
+                  dispatch(L.focusWindow(w))
+                  return false
+                })
+                // `window` is the focused window's card
+                const claim = () => { if (focused.peek()) cards.set("window", pop) }
+                claim()
+                focused.subscribe(claim)
+                onCleanup(() => { if (cards.get("window") === pop) cards.delete("window") })
+              }}
             >
               <box spacing={8}>
                 <image iconName={iconFor(c)} pixelSize={18} />

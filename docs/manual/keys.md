@@ -1,7 +1,7 @@
 # Keys
 
 Generated from `modules/desktop/hypr/hyprland.lua` by `mise run manual:gen` — edit THAT, never this file.
-133 binds. `SUPER` is the main modifier. The shell draws the live sheet too (`astal-shell toggle cheatsheet`, bound under launch).
+134 binds. `SUPER` is the main modifier. The shell draws the live sheet too (`astal-shell toggle cheatsheet`, bound under launch).
 
 ## launch
 
@@ -46,6 +46,7 @@ Generated from `modules/desktop/hypr/hyprland.lua` by `mise run manual:gen` — 
 | `SUPER+SHIFT+T` | glass |
 | `SUPER+SHIFT+W` | weather |
 | `SUPER+D` | dashboard |
+| `SUPER+Y` | the bar and rail popovers, one after another |
 | `SUPER+comma` | settings |
 | `CTRL+SUPER+R` | restart the shell |
 

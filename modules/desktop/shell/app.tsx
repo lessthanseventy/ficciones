@@ -145,6 +145,15 @@ app.start({
       return res("ok")
     }
     if (verb === "pop" && what === "card") {
+      if (tab === "next") {
+        // one key walks every card: closes the open one, opens the one after it; past the last, all are closed
+        const names = [...cards.keys()]
+        const i = names.findIndex((n) => cards.get(n)?.open())
+        if (i >= 0) cards.get(names[i])?.close()
+        const n = names[i + 1]
+        if (n) cards.get(n)?.toggle()
+        return res(n ?? "closed")
+      }
       const c = cards.get(tab)
       if (!c) return res(`no card ${tab}: ${[...cards.keys()].join(" ")}`)
       c.toggle()
@@ -184,7 +193,7 @@ app.start({
     }
     if (verb === "get") return res(getCli(what))
     if (verb === "set") return res(setCli(what, argv.slice(2).join(" ")))
-    res("usage: astal-shell get [KEY] | set KEY VALUE | capture … | toggle drawer|hub|deck|dashboard|settings [backdrop|look|notifications|feel]|launcher|orchestrator|tell [house]|funes|clipboard|cheatsheet|weather | wrong | crt [off|full] | backdrop [cycle|toggle|zen|photo|random|lorenz|babel|life|boids|rule30|pipes|bonsai|maze|stars|flow|ant|rain] | glass [on|off] | display send | theme [NAME|toggle] | sidecar [toggle|pin|unpin] | colresize narrower|wider | focus l|r | show drawer [calendar] | pop ws N | pop card NAME | quake | super down|up")
+    res("usage: astal-shell get [KEY] | set KEY VALUE | capture … | toggle drawer|hub|deck|dashboard|settings [backdrop|look|notifications|feel]|launcher|orchestrator|tell [house]|funes|clipboard|cheatsheet|weather | wrong | crt [off|full] | backdrop [cycle|toggle|zen|photo|random|lorenz|babel|life|boids|rule30|pipes|bonsai|maze|stars|flow|ant|rain] | glass [on|off] | display send | theme [NAME|toggle] | sidecar [toggle|pin|unpin] | colresize narrower|wider | focus l|r | show drawer [calendar] | pop ws N | pop card NAME|next | quake | super down|up")
   },
   main() {
     // ags's `app` is typed against its own copy of GObject, not gnim's (ags 3.1 under TS 5.9;

@@ -20,7 +20,8 @@ import { WeatherCard } from "../panes/Weather"
 import { METRICS, CoreGrid, Procs, type Metric } from "../panes/Perf"
 import { DiskCard } from "../panes/Disk"
 import { NetCard } from "../panes/Net"
-import { LogPane } from "./Deck"
+import { LogPane, stepLog } from "./Deck"
+import Gdk from "gi://Gdk?version=4.0"
 import { WorkspacesCard } from "../panes/Workspaces"
 import { RuleV } from "../lib/tui"
 import { closeKeys } from "../lib/keys"
@@ -182,7 +183,15 @@ export default function Dashboard() {
     <window
       $={(self) => {
         win = self
-        self.add_controller(closeKeys({ close: hideDashboard, q: true }))
+        self.add_controller(closeKeys({
+          close: hideDashboard,
+          q: true,
+          onKey: (kv) => {
+            if (kv === Gdk.KEY_j || kv === Gdk.KEY_Down) { stepLog(1); return true }
+            if (kv === Gdk.KEY_k || kv === Gdk.KEY_Up) { stepLog(-1); return true }
+            return false
+          },
+        }))
         self.connect("notify::visible", () => setShown(self.visible))
       }}
       cssClasses={["dashboard"]}
@@ -211,13 +220,13 @@ export default function Dashboard() {
           <box orientation={Gtk.Orientation.VERTICAL} spacing={16} vexpand>
           {/* three rows, packed to fit 1920×1080 with the rail and bar; one 16px gap between every
               pair of outer frames and from the board's edge (the card margin equals its outline
-              offset, so the box spacing IS the gap). The key hints ride in the first
+              offset, so the box spacing IS the gap). The key hints ride in the log
               card's title: a line under the cards cost the even gaps their height */}
           <box spacing={16}>
           <box orientation={Gtk.Orientation.VERTICAL} spacing={16} hexpand>
           <box spacing={16}>
             <box orientation={Gtk.Orientation.VERTICAL} spacing={16}>
-              <Panel title={"\u2135  FICCIONES \u00b7 Esc q close \u00b7 Super+Shift+/ all keys"} cssClasses={["card", "card-mark"]}><MarkCard /></Panel>
+              <Panel title={"\u2135  FICCIONES"} cssClasses={["card", "card-mark"]}><MarkCard /></Panel>
               <Panel title={"\u{f0954}  NOW"} cssClasses={["card", "card-now"]}><ClockCard /></Panel>
               <Panel title={"\u{f0771}  WORKSPACES"} cssClasses={["card", "card-workspaces"]}><WorkspacesCard /></Panel>
             </box>
@@ -239,7 +248,7 @@ export default function Dashboard() {
           </box>
           <box spacing={16} vexpand>
             {/* the deck's log, filters and all — not the journal alone */}
-            <Panel title={"\u{f0a0d}  LOG"} cssClasses={["card", "card-log"]} hexpand vexpand><LogPane /></Panel>
+            <Panel title={"\u{f0a0d}  LOG \u00b7 j/k move \u00b7 Esc q close \u00b7 Super+Shift+/ all keys"} cssClasses={["card", "card-log"]} hexpand vexpand><LogPane /></Panel>
             <Panel title={"\u{f0493}  TOGGLES"} cssClasses={["card", "card-toggles"]}><Toggles perRow={5} omit={["profile"]} /></Panel>
             <Panel title={"\u{f0425}  POWER"} cssClasses={["card", "card-power"]}><Power /></Panel>
             <Panel title={"\u2135  SHELL"} cssClasses={["card", "card-shell"]}><Shell /></Panel>

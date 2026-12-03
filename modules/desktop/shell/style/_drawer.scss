@@ -70,6 +70,8 @@ window.hub, window.clickaway { background: transparent; }
   * { color: $meta; }
   &.chip { background: none; border-color: $body; * { color: $body; } }
   &:hover { background: none; border-color: $key; * { color: $key; } }
+  // the keyboard's pick: the accent edge under the button, never the running look (.chip)
+  &.sel { box-shadow: inset 0 -3px 0 $body; }
   .icon { font-size: $size-lg; }
 }
 

@@ -171,6 +171,11 @@
  },
  {
   "group": "shell",
+  "keys": "SUPER+Y",
+  "does": "the bar and rail popovers, one after another"
+ },
+ {
+  "group": "shell",
   "keys": "SUPER+comma",
   "does": "settings"
  },

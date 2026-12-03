@@ -23,7 +23,7 @@ import { fullscreenMonitors } from "../lib/hypr"
 import { NowPlaying } from "../panes/NowPlaying"
 
 import { armClickaway, disarmClickaway, closeOnPress, closeAny, clickawayField } from "./Clickaway"
-import { focus, focused, cursor, cursorOf, cycleFocus, move, jump } from "../lib/nav"
+import { focus, setFocus, focused, cursor, cursorOf, cycleFocus, move, jump } from "../lib/nav"
 import { hoverPopover } from "../lib/hover"
 
 const TAIL = 2 // the activity segment: the last couple of events; the drawer has the rest
@@ -144,6 +144,11 @@ export const deckMonitor = () => deckWin?.gdkmonitor?.connector
 const [logSel, setLogSel] = createState<Src | null>(null)
 const logShown = createComputed(() => { const o = logSel(); return [...log()].reverse().filter((e) => o === null || e.src === o) })
 const pickSrc = (src: Src | null) => setLogSel(src)
+/** the dashboard's j/k: the log's cursor, whichever pane the drawer last left focused */
+export function stepLog(delta: number) {
+  setFocus("LOG")
+  move(delta, logShown.peek().length)
+}
 export function LogPane() {
   const sel = logSel, shown = logShown
   // tracked reads for the chip producers: the FILTERS pane has focus and its cursor is on chip i
