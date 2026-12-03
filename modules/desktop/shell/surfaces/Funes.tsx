@@ -1,6 +1,6 @@
 // Funes, the rail companion (Super+M, or its rail cell): a terminal on the right edge attached to its
 // tmux session (`tmux -L funes`, kept up by the funes unit). Closing the pane detaches the client;
-// the session runs on. A gjs without VTE for GTK4 gets a ghostty attached to the session instead.
+// the session runs on. A gjs without VTE for GTK4 gets a kitty attached to the session instead.
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
@@ -34,7 +34,7 @@ let vte: Vte | null | undefined
 
 async function loadVte(): Promise<Vte | null> {
   if (vte === undefined) {
-    try { vte = (await import(VTE)).default as Vte } catch (e) { console.error("funes: no VTE, falling back to ghostty:", String(e)); vte = null }
+    try { vte = (await import(VTE)).default as Vte } catch (e) { console.error("funes: no VTE, falling back to kitty:", String(e)); vte = null }
   }
   return vte
 }
@@ -71,7 +71,7 @@ function hide() {
 
 async function show() {
   const v = await loadVte()
-  if (!v) return void outside(["ghostty", "--class=ficciones.funes", "-e", ...ATTACH]).catch((e) => console.error("funes:", String(e)))
+  if (!v) return void outside(["kitty", "--class=ficciones.funes", ...ATTACH]).catch((e) => console.error("funes:", String(e)))
   if (!win) createRoot(() => Funes(v))
   if (!win || !term) return
   closeAny()

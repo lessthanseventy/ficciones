@@ -3,7 +3,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { load, score, remembered, topMemories, FORGET_MS } from "./funes-core.ts"
 
-const m = { key: "ghostty", mode: "apps", title: "Ghostty", count: 3, last: 1 }
+const m = { key: "kitty", mode: "apps", title: "Kitty", count: 3, last: 1 }
 
 test("text that is no JSON object holds no memories", () => {
   for (const text of ["null", "[]", "3", '"x"', "", "{"]) assert.deepEqual(load(text), {})
@@ -12,10 +12,10 @@ test("text that is no JSON object holds no memories", () => {
 const DAY = 86_400_000
 
 test("a memory's score halves every four days, and one never made scores 0", () => {
-  const mem = { "apps:ghostty": { ...m, count: 8, last: 0 } }
-  assert.equal(score(mem, "apps", "ghostty", 0), 8)
-  assert.equal(score(mem, "apps", "ghostty", 4 * DAY), 4)
-  assert.equal(score(mem, "apps", "ghostty", 8 * DAY), 2)
+  const mem = { "apps:kitty": { ...m, count: 8, last: 0 } }
+  assert.equal(score(mem, "apps", "kitty", 0), 8)
+  assert.equal(score(mem, "apps", "kitty", 4 * DAY), 4)
+  assert.equal(score(mem, "apps", "kitty", 8 * DAY), 2)
   assert.equal(score(mem, "apps", "nope", 0), 0)
 })
 
@@ -46,5 +46,5 @@ test("the most-reached-for come first by score, in the modes asked for", () => {
 })
 
 test("an entry that is not a memory is dropped, the rest kept", () => {
-  assert.deepEqual(load(JSON.stringify({ "apps:ghostty": m, a: null, b: { ...m, last: "1" }, c: 4 })), { "apps:ghostty": m })
+  assert.deepEqual(load(JSON.stringify({ "apps:kitty": m, a: null, b: { ...m, last: "1" }, c: 4 })), { "apps:kitty": m })
 })

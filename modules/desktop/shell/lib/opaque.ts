@@ -13,7 +13,7 @@ import { playing, type Client } from "./opaque-core"
 
 const opaque = new Set<string>()
 // a terminal is glass whenever glass is on, whatever the global opacity: its own value, absolute
-const TERMINAL = /^com\.mitchellh\.ghostty$/
+const TERMINAL = /^kitty$/
 const termGlass = new Map<string, string>() // address → the opacity last set, "off" without glass
 
 // Which processes are making sound: PipeWire's running output streams (lib/sound) — Mpris

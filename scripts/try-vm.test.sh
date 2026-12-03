@@ -65,8 +65,8 @@ failed="$(
 )"
 [ -z "$(printf %s "$failed" | tr -d '[:space:]')" ] || red "failed units: $failed"
 
-[ "$(in_guest "hyprctl dispatch 'hl.dsp.exec_cmd(\"ghostty\")'")" = ok ] || red "the ghostty dispatch was refused"
-wait_for "a ghostty window" 'hyprctl clients -j | grep -q com.mitchellh.ghostty'
+[ "$(in_guest "hyprctl dispatch 'hl.dsp.exec_cmd(\"kitty\")'")" = ok ] || red "the kitty dispatch was refused"
+wait_for "a kitty window" 'hyprctl clients -j | grep -q "\"class\": \"kitty\""'
 
 "$vm" ssh sudo loginctl lock-sessions
 # hyprlock is a session lock, not a layer; logind's unlock does not end it, its SIGUSR1 does

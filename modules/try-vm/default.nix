@@ -80,7 +80,7 @@
     "/share/icons"
   ];
   environment.systemPackages = [
-    pkgs.ghostty
+    pkgs.kitty
     pkgs.hyprlock
     pkgs.wireplumber
     # nixpkgs names the theme without the AUR build's "+default" that theme/default.nix asks for

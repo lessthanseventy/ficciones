@@ -85,7 +85,7 @@ test("arena's window is found by the class it was started with, or by its title 
   assert.equal(findArena([term, { class: "firefox", title: "arena" }, arena]), arena)
   const own = { class: "arena", title: "✳ a Claude's title", address: "0x3" }
   assert.equal(findArena([own]), own)
-  assert.equal(findArena([term, { class: "com.mitchellh.ghostty", title: "arena" }]), undefined)
+  assert.equal(findArena([term, { class: "ficciones.quake", title: "arena" }]), undefined)
 })
 
 test("launchArgs drops the verbs that only tell a running arena", async () => {

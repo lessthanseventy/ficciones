@@ -6,6 +6,6 @@ import { isCaptureWindow } from "./capture-core.ts"
 test("flameshot's overlay and satty are capture windows; a terminal, or no window, is not", () => {
   assert.equal(isCaptureWindow({ class: "", title: "flameshot" }), true)
   assert.equal(isCaptureWindow({ class: "com.gabm.satty", title: "satty" }), true)
-  assert.equal(isCaptureWindow({ class: "com.ghostty.quake", title: "zsh" }), false)
+  assert.equal(isCaptureWindow({ class: "ficciones.quake", title: "zsh" }), false)
   assert.equal(isCaptureWindow(null), false)
 })

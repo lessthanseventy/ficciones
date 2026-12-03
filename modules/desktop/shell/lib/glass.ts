@@ -1,4 +1,4 @@
-// Glass: window transparency. With it on, terminals (ghostty) are always glass; every other window
+// Glass: window transparency. With it on, terminals (kitty) are always glass; every other window
 // is glass too until a video plays anywhere (lib/opaque.ts says so), then they all go opaque until
 // it stops. Off, everything is opaque. On/off and the opacity are settings (look.glass,
 // look.glassOpacity).

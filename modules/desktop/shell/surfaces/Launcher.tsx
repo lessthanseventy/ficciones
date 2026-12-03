@@ -46,9 +46,9 @@ function verbs(): Promise<Verb[]> {
   }
   return verbsRead.tasks
 }
-/** A verb runs in its own ghostty window from the repo, and the window stays until you dismiss it. */
+/** A verb runs in its own kitty window from the repo, and the window stays until you dismiss it. */
 const runVerb = (name: string) =>
-  execAsync(["ghostty", `--title=mise ${name}`, "-e", "sh", "-c", `mise --cd "$1" run "$2"; printf '\n[done — enter to close] '; read _`, "_", REPO, name]).then(() => void 0)
+  execAsync(["kitty", `--title=mise ${name}`, "sh", "-c", `mise --cd "$1" run "$2"; printf '\n[done — enter to close] '; read _`, "_", REPO, name]).then(() => void 0)
 
 /** What the pointer reaches on the rail, the bar and the dashboard, by name. The two that end the
  * session stay on the dashboard, where they ask twice. */
@@ -140,7 +140,7 @@ async function search(q: string) {
       for (const r of recent(8, ["shell"]).filter((r) => r.key !== body && r.key.startsWith(body))) { const it = recall(r); if (it) out.push(it) }
     } else if (m === "verbs") {
       // `>` — the machine's verbs (omarchy-menu's shape, steals doc O3): every mise task in the
-      // repo, run in its own ghostty so its output is a window, not a lost stdout
+      // repo, run in its own kitty so its output is a window, not a lost stdout
       const tasks = await verbs()
       const needle = body.toLowerCase()
       out = tasks

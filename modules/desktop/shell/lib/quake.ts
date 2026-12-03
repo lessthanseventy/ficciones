@@ -1,4 +1,4 @@
-// The quake dropdown terminal (F12): a ghostty (class com.ghostty.quake) parked on special:quake
+// The quake dropdown terminal (F12): a kitty (class ficciones.quake) parked on special:quake
 // while hidden. Shown, it moves to the focused monitor's active workspace, PINNED — Hyprland draws
 // pinned windows above the rest, the sidecar among them — as a band at the top of the work area:
 // from the rail (and a sidecar, the monitor's reserved left) to the notifications column, which it
@@ -14,7 +14,7 @@ import { sidecarVerb } from "./sidecar"
 import { glass, glassOpacity } from "./glass"
 import { isCaptureWindow } from "./capture-core"
 
-export const CLASS = "com.ghostty.quake"
+export const CLASS = "ficciones.quake"
 const HEIGHT = 0.55 // of the monitor
 const GAP = 12 // general:gaps_out
 const NOTES_W = 428 // the notifications column: 420 wide + 8 margin (surfaces/Notifications.tsx)
@@ -38,7 +38,7 @@ export async function toggleQuake() {
   try {
     let c = term()
     if (!c) {
-      dispatchNow(`hl.dsp.exec_cmd(${JSON.stringify(`[workspace special:quake silent] ghostty --class=${CLASS}`)})`)
+      dispatchNow(`hl.dsp.exec_cmd(${JSON.stringify(`[workspace special:quake silent] kitty --class=${CLASS}`)})`)
       for (let i = 0; i < 30 && !(c = term()); i++) await sleep(100)
       if (!c) return
     }

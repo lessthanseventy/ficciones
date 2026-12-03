@@ -912,14 +912,14 @@ export const register: Register = on => {
                 label={label}
                 onPress={async () => {
                   if (hotkey === 'l') {
-                    const cwd = `--working-directory=${repo || await $.session.cwd()}`
+                    const dir = repo || await $.session.cwd()
                     // setsid -f returns at once and leaves a window that outlives this session; the
                     // window must not hold this call's pipes, or the call waits on it
-                    const started = await $.process.run(['sh', '-c', 'setsid -f ghostty "$@" >/dev/null 2>&1 </dev/null', 'sh', cwd, '-e', 'lazygit']).catch(() => null)
+                    const started = await $.process.run(['sh', '-c', 'setsid -f kitty --directory "$1" lazygit >/dev/null 2>&1 </dev/null', 'sh', dir]).catch(() => null)
                     if (started?.exitCode !== 0) {
-                      // macOS has neither setsid nor ghostty on PATH, and the window open starts may lack Homebrew's PATH.
+                      // macOS has neither setsid nor kitty on PATH (its terminal is Ghostty), and the window open starts may lack Homebrew's PATH.
                       const lazygit = (await $.process.run(['which', 'lazygit'])).stdout.trim() || 'lazygit'
-                      await $.process.run(['open', '-na', 'Ghostty.app', '--args', cwd, '-e', lazygit])
+                      await $.process.run(['open', '-na', 'Ghostty.app', '--args', `--working-directory=${dir}`, '-e', lazygit])
                     }
                     return
                   }

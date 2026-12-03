@@ -27,10 +27,9 @@ hl.env("XDG_MENU_PREFIX", "plasma-")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 
-hl.env("TERMINAL", "ghostty")
+hl.env("TERMINAL", "kitty")
 hl.env("BROWSER", home .. "/.nix-profile/bin/floorp")
 hl.env("ZDOTDIR", home)
-hl.env("GHOSTTY_ZSH_ZDOTDIR", home)
 
 -- the nix profile first: the flake owns the GUI apps, and without it the launcher (GIO app
 -- info, via the shell's env) saw only /usr/share — no LibreOffice, no nix app at all
@@ -155,9 +154,9 @@ hl.config({
         -- launch_hyprland.sh starts Hyprland without start-hyprland on purpose (see its comment)
         disable_watchdog_warning = true,
         -- a GUI app started from a terminal takes its place until it closes; not the quake
-        -- terminal (com.ghostty.quake), which the shell slides itself
+        -- terminal (ficciones.quake), which the shell slides itself
         enable_swallow = true,
-        swallow_regex = "^com\\.mitchellh\\.ghostty$",
+        swallow_regex = "^kitty$",
         animate_mouse_windowdragging = true,
         animate_manual_resizes = true,
         key_press_enables_dpms = true,
@@ -340,10 +339,10 @@ hl.window_rule({ name = "satty-annotate", match = { class = "^(com\\.gabm\\.satt
 -- fzf-picker
 hl.window_rule({ name = "fzf-picker", match = { class = "^(fzf-picker)$" }, float = true, size = { 800, 600 } })
 
--- Quake dropdown terminal: ghostty (class com.ghostty.quake) on the special:quake workspace,
+-- Quake dropdown terminal: kitty (class ficciones.quake) on the special:quake workspace,
 -- toggled globally by F12. The shell (shell/lib/quake.ts) sizes, places and slides it, so only
 -- float here; no_anim because the slide is the shell's, no_wobble because a wobble fights it.
-hl.window_rule({ name = "quake-term", match = { class = "^(com\\.ghostty\\.quake)$" }, float = true, no_anim = true, no_wobble = true })
+hl.window_rule({ name = "quake-term", match = { class = "^(ficciones\\.quake)$" }, float = true, no_anim = true, no_wobble = true })
 
 -- A nested Hyprland (scripts/hypr-nested.sh) is a test: its window opens on the hidden
 -- special:agents workspace and never takes focus.
@@ -489,7 +488,7 @@ local function resize(x, y) return hl.dsp.window.resize({ x = x, y = y, relative
 local shell = hyprdir .. "/scripts"
 
 -- ----- App launchers -----
-bind(M .. " + Return", exec("ghostty"))
+bind(M .. " + Return", exec("kitty"))
 
 bind(M .. " + CTRL + Return", exec("kitty --title=arena --class=arena arena")) -- tmux sessions as a strip; kitty draws sized text
 bind(M .. " + SHIFT + Return", exec(shell .. "/arena-needs-you.sh")) -- arena forward, on what needs you
@@ -497,7 +496,7 @@ bind(M .. " + E", exec("strata"))
 bind(M .. " + W", exec(home .. "/.nix-profile/bin/floorp"))
 bind(M .. " + X", exec("kate"))
 bind("CTRL + " .. M .. " + V", exec("pavucontrol"))
-bind("CTRL + SHIFT + Escape", exec("ghostty -e btop"))
+bind("CTRL + SHIFT + Escape", exec("kitty btop"))
 bind("F12", exec(shell .. "/shell-req.sh quake"))
 
 bind(M .. " + Space", exec("astal-shell toggle launcher"))
