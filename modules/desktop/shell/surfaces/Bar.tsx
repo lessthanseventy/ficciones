@@ -140,10 +140,20 @@ const orchPops = new Map<string, { pop: HoverPop; entry: () => Gtk.Entry | null 
 
 /** Super+U: the focused monitor's card, its tell line focused. */
 export function toggleOrchestratorCard() {
+  card(false)
+}
+
+/** A needs-you notice's click: the card open on the focused monitor's bar; false when no bar has one. */
+export function showOrchestratorCard(): boolean {
+  return card(true)
+}
+
+function card(only: boolean): boolean {
   const o = orchPops.get(hypr.focusedMonitor?.name ?? "") ?? [...orchPops.values()][0]
-  if (!o) return
-  o.pop.toggle()
+  if (!o) return false
+  if (!(only && o.pop.open())) o.pop.toggle()
   if (o.pop.open()) GLib.idle_add(GLib.PRIORITY_DEFAULT, () => { o.entry()?.grab_focus(); return GLib.SOURCE_REMOVE })
+  return true
 }
 
 /** What waits on you and what the orchestrator is doing, in one cell; working/cap, held and paused repos beside them; a click opens its card. */

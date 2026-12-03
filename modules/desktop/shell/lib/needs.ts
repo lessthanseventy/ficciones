@@ -7,6 +7,7 @@ import { board } from "./board"
 import { hypr } from "./hypr"
 import { logEvent } from "./log"
 import { outside } from "./launch"
+import { showOrchestratorCard } from "../surfaces/Bar"
 import { goToArena } from "./sessions"
 import { findArena, itemArgs } from "./sessions-core"
 import { HINT, chosen, noticeArgv, noticed, parseRaised, plan, tryUrl } from "./needs-core"
@@ -58,7 +59,7 @@ function raise(i: Item, n: number, socket: string | null) {
     else if (out.trim() === "default") {
       const url = tryUrl(i)
       if (url) outside(["xdg-open", url]).catch((e) => logEvent("agent", `xdg-open ${url}: ${String(e)}`, "warn"))
-      else goToArena(itemArgs(i.ticket, socket))
+      else if (!showOrchestratorCard()) goToArena(itemArgs(i.ticket, socket))
     }
   })
 }
