@@ -6,6 +6,7 @@ import Notifd from "gi://AstalNotifd"
 import { board } from "./board"
 import { hypr } from "./hypr"
 import { logEvent } from "./log"
+import { outside } from "./launch"
 import { goToArena } from "./sessions"
 import { findArena, itemArgs } from "./sessions-core"
 import { HINT, chosen, noticeArgv, noticed, parseRaised, plan, tryUrl } from "./needs-core"
@@ -56,7 +57,7 @@ function raise(i: Item, n: number, socket: string | null) {
     if (argv) run(argv)
     else if (out.trim() === "default") {
       const url = tryUrl(i)
-      if (url) run(["xdg-open", url])
+      if (url) outside(["xdg-open", url]).catch((e) => logEvent("agent", `xdg-open ${url}: ${String(e)}`, "warn"))
       else goToArena(itemArgs(i.ticket, socket))
     }
   })
