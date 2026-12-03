@@ -179,7 +179,7 @@ function Days({ wide = false }: { wide?: boolean } = {}) {
             <label cssClasses={["span"]} label={part(i, 1)} />
             <label cssClasses={["track"]} label={part(i, 2)} />
           </box>
-          <label cssClasses={["amber"]} label={days((d) => (d[i] ? `${Math.round(d[i].high)}°` : ""))} widthChars={4} xalign={0} />
+          <label cssClasses={["prose"]} label={days((d) => (d[i] ? `${Math.round(d[i].high)}°` : ""))} widthChars={4} xalign={0} />
           {wide && (
             <box cssClasses={["skies"]} homogeneous>
               {/* eight equal cells: the glyphs ink at different widths, so a joined string wandered the columns after it */}

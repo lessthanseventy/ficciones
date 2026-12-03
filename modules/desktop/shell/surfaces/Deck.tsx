@@ -176,7 +176,7 @@ function TimerPane() {
       <box spacing={8} visible={timer((t) => !!t)}>
         <label cssClasses={["big", "cyan"]} label={left((s) => duration(s))} />
         <box orientation={Gtk.Orientation.VERTICAL} hexpand>
-          <label cssClasses={["amber"]} label={timer((t) => (t ? (t.kind === "pomodoro" ? `${t.phase} · round ${t.round}` : t.kind) : ""))} xalign={0} />
+          <label cssClasses={["prose"]} label={timer((t) => (t ? (t.kind === "pomodoro" ? `${t.phase} · round ${t.round}` : t.kind) : ""))} xalign={0} />
           <label cssClasses={["dim", "sm"]} label={timer((t) => t?.label ?? "")} xalign={0} />
         </box>
         <button cssClasses={["act", "red"]} onClicked={() => stopTimer()}><label label="stop" /></button>

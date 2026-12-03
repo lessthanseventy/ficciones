@@ -59,7 +59,7 @@ function BatteryCell() {
   const CAP = chargeLimit()
   const pctA = createBinding(bat, "percentage")((p) => Math.min(1, p / CAP))
   const chg = createBinding(bat, "charging")
-  // Same traffic light as the perf cells: green from 50, amber to 20, red below; charging
+  // Same traffic light as the perf cells: green from 50, warn to 20, red below; charging
   // always reads green.
   const cls = createComputed(() => { const p = pctA(), c = chg(); return [c || p >= 0.5 ? "idle" : p >= 0.2 ? "busy" : "hot"] })
   const toEmpty = createBinding(bat, "timeToEmpty"), toFull = createBinding(bat, "timeToFull"), energyRate = createBinding(bat, "energyRate")

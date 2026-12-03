@@ -17,7 +17,7 @@ export type Metric = {
   detail: Accessor<string>
   fmt: (x: number) => string   // how a history value reads (percent, or a rate)
   toSpark?: (x: number) => number  // a history value onto the spark's 0..1, when that is not the value itself
-  breaks?: readonly [number, number]  // where this metric turns amber, then red
+  breaks?: readonly [number, number]  // where this metric turns busy, then red
   ok?: Accessor<boolean>
 }
 
@@ -28,7 +28,7 @@ export const METRICS: Metric[] = [
   { key: "NET", frac: perf((p) => Math.min(1, p.netHist.at(-1) ?? 0)), num: perf((p) => rate(p.rx + p.tx)), hist: perf((p) => p.netHist), detail: perf((p) => `↓ ${rate(p.rx)}/s   ↑ ${rate(p.tx)}/s`), fmt: (x) => rate(x * NET_HOT) + "/s" },
   { key: "DISK", frac: perf((p) => Math.min(1, p.diskHist.at(-1) ?? 0)), num: perf((p) => rate(p.disk)), hist: perf((p) => p.diskHist), detail: perf(() => "read + write on the root disk"), fmt: (x) => rate(x * DISK_HOT) + "/s" },
   // the colour bands for a 13th-gen mobile part (Tjmax 100°, boosts into the 90s by design):
-  // green under 75°, amber to 95°, red from 95° — 65..105 maps to 0..1 through BREAKS.temp
+  // green under 75°, busy to 95°, red from 95° — 65..105 maps to 0..1 through BREAKS.temp
   { key: "TEMP", frac: perf((p) => tempFrac(p.temp)), num: perf((p) => `${Math.round(p.temp)}°`), hist: perf((p) => p.tempHist), detail: perf(() => "cpu package · green <75° · red ≥95° (Tjmax 100°)"), fmt: (x) => `${Math.round(x * 100)}°`, toSpark: (x) => tempFrac(x * 100), breaks: BREAKS.temp, ok: perf((p) => p.temp > 0) },
 ]
 
@@ -49,7 +49,7 @@ export function Top({ list, col }: { list: Accessor<Proc[]>; col: "cpu" | "mem" 
         <box spacing={8} visible={list((l) => i < l.length)}>
           <label cssClasses={["sm"]} label={list((l) => l[i]?.comm ?? "")} widthChars={22} xalign={0} ellipsize={3} />
           <label cssClasses={["dim", "sm"]} label={list((l) => (l[i] ? String(l[i].pid) : ""))} widthChars={7} xalign={1} />
-          <label cssClasses={["amber", "sm"]} label={list((l) => (l[i] ? `${l[i][col].toFixed(1)}%` : ""))} widthChars={6} xalign={1} />
+          <label cssClasses={["prose", "sm"]} label={list((l) => (l[i] ? `${l[i][col].toFixed(1)}%` : ""))} widthChars={6} xalign={1} />
         </box>
       ))}
     </box>
@@ -88,8 +88,8 @@ export function Procs() {
           <box spacing={8} cssClasses={["proc"]} visible={p((x) => !!x)}>
             <label cssClasses={["sm"]} label={p((x) => x?.comm ?? "")} widthChars={17} xalign={0} ellipsize={3} hexpand />
             <label cssClasses={["dim", "sm"]} label={p((x) => (x ? String(x.pid) : ""))} widthChars={7} xalign={1} />
-            <label cssClasses={by((b) => [b === "cpu" ? "amber" : "dim", "sm"])} label={p((x) => (x ? `${x.cpu.toFixed(1)}%` : ""))} widthChars={6} xalign={1} />
-            <label cssClasses={by((b) => [b === "mem" ? "amber" : "dim", "sm"])} label={p((x) => (x ? `${x.mem.toFixed(1)}%` : ""))} widthChars={6} xalign={1} />
+            <label cssClasses={by((b) => [b === "cpu" ? "prose" : "dim", "sm"])} label={p((x) => (x ? `${x.cpu.toFixed(1)}%` : ""))} widthChars={6} xalign={1} />
+            <label cssClasses={by((b) => [b === "mem" ? "prose" : "dim", "sm"])} label={p((x) => (x ? `${x.mem.toFixed(1)}%` : ""))} widthChars={6} xalign={1} />
             <button
               cssClasses={createComputed(() => { const a = armed(), x = p(); return ["kill", ...(x && a === x.pid ? ["armed"] : [])] })}
               onClicked={() => { const x = p.peek(); if (x) arm(x.pid) }}
@@ -165,7 +165,7 @@ export function MetricDetail({ m }: { m: Metric }) {
       {m.key === "CPU" && (
         <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
           <box spacing={16}>
-            <KV k="load 1/5/15" v={perf((p) => `${p.load1.toFixed(2)}  ${p.load5.toFixed(2)}  ${p.load15.toFixed(2)}`)} cls={["amber"]} />
+            <KV k="load 1/5/15" v={perf((p) => `${p.load1.toFixed(2)}  ${p.load5.toFixed(2)}  ${p.load15.toFixed(2)}`)} cls={["prose"]} />
           </box>
           <Cores />
           <Top list={topCpu} col="cpu" />
@@ -174,7 +174,7 @@ export function MetricDetail({ m }: { m: Metric }) {
       {m.key === "RAM" && (
         <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
           <box spacing={16}>
-            <KV k="used" v={perf((p) => `${p.memUsedGb.toFixed(1)} GB`)} cls={["amber"]} />
+            <KV k="used" v={perf((p) => `${p.memUsedGb.toFixed(1)} GB`)} cls={["prose"]} />
             <KV k="cached" v={perf((p) => `${p.cached.toFixed(1)} GB`)} />
             <KV k="free" v={perf((p) => `${(p.memTotalGb - p.memUsedGb).toFixed(1)} GB`)} cls={["green"]} />
             <KV k="swap" v={perf((p) => (p.swapTotal > 0 ? `${p.swapUsed.toFixed(1)} / ${p.swapTotal.toFixed(0)} GB` : "none"))} />
@@ -184,7 +184,7 @@ export function MetricDetail({ m }: { m: Metric }) {
       )}
       {m.key === "GPU" && (
         <box spacing={16}>
-          <KV k="temp" v={gpu((g) => `${g.temp}°C`)} cls={["amber"]} />
+          <KV k="temp" v={gpu((g) => `${g.temp}°C`)} cls={["prose"]} />
           <KV k="draw" v={gpu((g) => `${g.watts.toFixed(0)} W`)} />
           <KV k="vram" v={gpu((g) => `${(g.memUsed / 1024).toFixed(1)} / ${(g.memTotal / 1024).toFixed(0)} GB`)} />
           <KV k="clock" v={gpu((g) => (g.clock ? `${g.clock} MHz` : "—"))} />

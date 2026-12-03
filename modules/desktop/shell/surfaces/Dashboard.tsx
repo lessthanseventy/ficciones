@@ -139,7 +139,7 @@ function ClockCard() {
   return (
     <box orientation={Gtk.Orientation.VERTICAL} spacing={2} valign={Gtk.Align.CENTER}>
       <label cssClasses={["bigtime"]} label={now((k) => k.split("|")[0])} xalign={0} />
-      <label cssClasses={["amber", "lg"]} label={now((k) => k.split("|")[1] ?? "")} xalign={0} />
+      <label cssClasses={["prose", "lg"]} label={now((k) => k.split("|")[1] ?? "")} xalign={0} />
       <label cssClasses={["dim"]} label={now((k) => k.split("|")[2] ?? "")} xalign={0} />
       <label cssClasses={["dim", "sm"]} label={up} xalign={0} />
     </box>

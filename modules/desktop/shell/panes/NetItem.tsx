@@ -53,7 +53,7 @@ export function NetItem() {
                         }
                       >
                         <box spacing={8}>
-                          {/* signal in tiers (green strong / amber fair / red weak), the band as a cyan tag */}
+                          {/* signal in tiers (green strong / warn fair / red weak), the band as a cyan tag */}
                           <label cssClasses={["sig", ap.strength >= 60 ? "strong" : ap.strength >= 35 ? "fair" : "weak"]} label={meter(ap.strength / 100)} />
                           <label label={ap.ssid!} hexpand xalign={0} />
                           <label cssClasses={["k", "sm"]} label={ap.frequency > 5000 ? "5G" : "2.4"} />

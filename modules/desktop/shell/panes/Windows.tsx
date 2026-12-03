@@ -70,7 +70,7 @@ export function Windows({ connector }: { connector: string }) {
               </box>
               <LazyPopover cssClasses={["pop", "pop-window"]}>
                 {() => <Panel title={`\u{f05af}  ${(c.class || "window").toUpperCase()}`} cssClasses={["card", "card-window"]} spacing={4}>
-                  <label cssClasses={["amber"]} label={title} xalign={0} wrap maxWidthChars={44} />
+                  <label cssClasses={["prose"]} label={title} xalign={0} wrap maxWidthChars={44} />
                   <box cssClasses={["kv"]} spacing={16}>
                     <label cssClasses={["dim", "sm"]} label={`pid ${c.pid}`} />
                     <label cssClasses={["dim", "sm"]} label={createBinding(c, "workspace")((w) => `ws ${w?.id ?? "?"}`)} />

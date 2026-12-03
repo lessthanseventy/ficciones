@@ -38,7 +38,7 @@ window.drawer { background: transparent; }
 .spark { color: $body; }
 .spark.wide { font-size: $size-lg; letter-spacing: 0; }
 .metric.idle { .huge, .spark { color: $live; } }
-.metric.busy { .huge, .spark { color: $body; } }
+.metric.busy { .huge, .spark { color: $key; } }
 .metric.hot  { .huge, .spark { color: $alarm; } }
 .act.play label { font-size: $size-lg; }
 // the month arrows carry a glyph, not a word: give it the room to read
@@ -108,8 +108,8 @@ window.dashboard { background: transparent; }
   .hours .sky { font-size: 15px; } .action .icon { font-size: 16px; }
 }
 // the popover look on the board too: an outer frame outside each card's hued border — "card on
-// a panel" — in a palette partner of the inner hue (cyan↔violet,
-// lilac↔cyan, green↔pink, pink↔cyan, violet↔green, red↔violet), not one colour for all. GTK
+// a panel" — in a palette partner of the inner hue (lilac↔violet,
+// cyan↔violet, green↔pink, pink↔cyan, violet↔green, red↔violet), not one colour for all. GTK
 // paints an outline AFTER the children, so it sits 10px out to clear the title tag's 8px
 // overhang; the margin is exactly that, so the outer frame sits on the card's allocation and
 // every gap between frames is the box spacing alone — one $sp-4 everywhere.
@@ -123,25 +123,25 @@ window.dashboard { background: transparent; }
 // meta). A quiet gauge is GREEN — "fine" is green's job everywhere else on the machine. The
 // green-on-green he did not like
 @mixin hue($c, $outer: $structure) { border-color: $c; .panel-title { color: $c; } .board & { outline-color: $outer; } }
-.card-now      { @include hue($body, $assistant); }
-.card-weather  { @include hue($key, $body); }
-.card-calendar { @include hue($key, $body); }
+.card-now      { @include hue($meta, $assistant); }
+.card-weather  { @include hue($key, $assistant); }
+.card-calendar { @include hue($key, $assistant); }
 .card-perf     { @include hue($live, $attention); }
 .card-media    { @include hue($arch-assistant, $live); }
-.card-toggles  { @include hue($body, $assistant); }
-.card-power    { @include hue($alarm, $body); }
-.card-shell    { @include hue($body, $assistant); }
+.card-toggles  { @include hue($meta, $assistant); }
+.card-power    { @include hue($alarm, $assistant); }
+.card-shell    { @include hue($meta, $assistant); }
 .card-today    { @include hue($attention, $key); }
-.card-disk     { @include hue($body, $assistant); }
-.card-net      { @include hue($key, $body); }
-.card-log      { @include hue($body, $assistant); }
+.card-disk     { @include hue($meta, $assistant); }
+.card-net      { @include hue($key, $assistant); }
+.card-log      { @include hue($meta, $assistant); }
 .card-workspaces { @include hue($arch-assistant, $live); }
 .card-today { min-width: 380px; }
 .card-disk, .card-net { min-width: 380px; }
 .mount {
   .bar { letter-spacing: 0; }
   &.idle { .bar, .num { color: $live; } }
-  &.busy { .bar, .num { color: $body; } }
+  &.busy { .bar, .num { color: $key; } }
   &.hot  { .bar, .num { color: $alarm; } }
 }
 .today-row { min-height: 24px; padding: 0 $sp-1; &:disabled { opacity: 1; } }
@@ -169,7 +169,7 @@ window.dashboard { background: transparent; }
   .bar { font-size: $size-sm; letter-spacing: 0; }
   .spark { letter-spacing: 0; }
   &.idle { .num, .bar, .spark { color: $live; } }
-  &.busy { .num, .bar, .spark { color: $body; } }
+  &.busy { .num, .bar, .spark { color: $key; } }
   &.hot  { .num, .bar, .spark { color: $alarm; } }
 }
 // POWER and SHELL are toggle tiles (the design language: a tile is a thing you press); the red
@@ -192,7 +192,7 @@ window.dashboard { background: transparent; }
 .core {
   .spark { letter-spacing: 0; }
   &.idle { .spark, .num { color: $live; } }
-  &.busy { .spark, .num { color: $body; } }
+  &.busy { .spark, .num { color: $key; } }
   &.hot  { .spark, .num { color: $alarm; } }
 }
 .procs .sort { padding: 0 $sp-1; min-width: 34px; label { color: $meta; } &.chip label { color: $field-ink; } }

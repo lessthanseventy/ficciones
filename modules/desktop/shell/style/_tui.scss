@@ -85,10 +85,10 @@ button {
 }
 
 // ── text roles ─────────────────────────────────────────────────────────────
-.amber { color: $prose; }   // plain text; amber is only what waits on the human (principle 14)
+.prose { color: $prose; }   // plain text; amber is only what waits on the human (principle 14)
 .warn  { color: $warn; }
 .green { color: $live; }
-.dim   { color: $meta; }   // secondary text reads lilac, not dimmer amber
+.dim   { color: $meta; }   // secondary text reads lilac
 .faint { color: $inactive; }    // truly de-emphasised (empty cells, hints)
 .k     { color: $key; }
 .red   { color: $alarm; }

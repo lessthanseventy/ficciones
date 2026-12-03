@@ -37,7 +37,7 @@ export function ClipItem() {
               {(c, i) => (
                 <button cssClasses={i((n) => ["row", "clip-row", ...(n === 0 ? ["top"] : [])])} onClicked={() => { copyClip(c); pop?.close() }} tooltipText={c.kind === "text" ? c.text.slice(0, 400) : c.meta}>
                   <box spacing={8}>
-                    <label cssClasses={["clip-kind", c.kind === "image" ? "green" : "amber"]} label={c.kind === "image" ? "\u{f02e9}" : "\u{f09a8}"} widthChars={2} />
+                    <label cssClasses={["clip-kind", c.kind === "image" ? "green" : "prose"]} label={c.kind === "image" ? "\u{f02e9}" : "\u{f09a8}"} widthChars={2} />
                     {c.kind === "image"
                       ? <box hexpand spacing={0}><Gtk.Picture cssClasses={["clip-thumb"]} paintable={thumb(c.file!)} halign={Gtk.Align.START} valign={Gtk.Align.CENTER} canShrink={false} /><box hexpand /></box>
                       : <label label={c.text} xalign={0} hexpand ellipsize={3} maxWidthChars={40} />}
