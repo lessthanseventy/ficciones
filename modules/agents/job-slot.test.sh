@@ -105,20 +105,38 @@ if [ "$(nproc --all)" -ge 4 ]; then
 		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 bash "$here/agent-work.sh" "$allowed")" "2-3"
 	is "menard's direct job-slot run is widened too" \
 		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 taskset -c 2-3 job-slot sh -c "$allowed")" "1-3"
-	# a slot's share: CPUs 1-3 (P 0-1 with 0 kept, E 2-3) over three slots is one CPU each
-	is "slot 0 of three runs on its one CPU" \
-		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=3 job-slot sh -c "$allowed")" "1"
-	is "two runs at once sit on different CPUs" \
-		"$( (
-			CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=3 job-slot sh -c "sleep 1; $allowed" &
-			sleep 0.3
-			CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=3 job-slot sh -c "$allowed"
-			wait
-		) | sort | tr '\n' ' ')" "1 2 "
-	is "a weight of 2 gets two slices" \
-		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=3 JOB_SLOT_WEIGHT=2 job-slot sh -c "$allowed")" "1-2"
-	is "the last slot takes the remainder" \
-		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=2 JOB_SLOT_WEIGHT=2 job-slot sh -c "$allowed")" "1-3"
+	# the heavy set here is CPUs 1-3 (P 0-1 with 0 kept, E 2-3)
+	fake() { CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=3 "$@"; }
+	is "a lone run gets the whole heavy set" "$(fake job-slot sh -c "$allowed")" "1-3"
+	is "a lone run of weight 2 gets it too" "$(fake env JOB_SLOT_WEIGHT=2 job-slot sh -c "$allowed")" "1-3"
+	# A starts alone and has a child; B joins (A is re-pinned before B runs), B ends (A gets its CPUs back)
+	pair() {
+		local d
+		d=$(mktemp -d -p "$tmp")
+		fake env JOB_SLOT_WEIGHT="$1" job-slot sh -c "
+			sleep 30 & gc=\$!
+			$allowed >$d/a1
+			touch $d/a-ready
+			until [ -e $d/b-up ]; do sleep 0.1; done
+			$allowed >$d/a2
+			grep Cpus_allowed_list /proc/\$gc/status | cut -f2 >$d/gc2
+			touch $d/a-saw2
+			for _ in \$(seq 10); do
+				$allowed >$d/a3
+				[ \"\$(cat $d/a3)\" = 1-3 ] && break
+				sleep 0.1
+			done
+			kill \$gc" &
+		until [ -e "$d/a-ready" ]; do sleep 0.1; done
+		fake env JOB_SLOT_WEIGHT="$2" job-slot sh -c "
+			$allowed >$d/b1
+			touch $d/b-up
+			until [ -e $d/a-saw2 ]; do sleep 0.1; done"
+		wait
+		echo "$(cat "$d/a1") $(cat "$d/a2") $(cat "$d/gc2") $(cat "$d/b1") $(cat "$d/a3")"
+	}
+	is "a second run halves it, re-pins the first's children, and gives it back when it ends" "$(pair 1 1)" "1-3 1 1 2-3 1-3"
+	is "the split follows the weights" "$(pair 2 1)" "1-3 1-2 1-2 3 1-3"
 	# the default keep (four threads) on the i7-13700H layout: P 0-11, E 12-19
 	if [ "$(nproc --all)" -ge 20 ]; then
 		echo 0-11 >"$tmp/sys/cpu_core/cpus"

@@ -7,9 +7,8 @@
 # hot (>=95°C), when MemAvailable is under JOB_SLOT_MEM_FLOOR_KB (8 GB; one slot under half of
 # it), and when the load is above those CPUs.
 # Slots are flock'd files; a lock dies with its holder, so a killed run never strands one.
-# A run in a slot is pinned to its share of heavy_cpus (below): slot i owns the i-th of the pool's full-size equal
-# slices, so two runs never ask for more CPUs than the machine has. A run holding several slots gets
-# their slices together. nice and io class are the caller's.
+# The runs running split heavy_cpus (below) by weight, and every start and end of a run re-pins
+# them all live (a lone run gets the whole set, two get halves). nice and io class are the caller's.
 # JOB_SLOT_WEIGHT=N makes a run hold N slots (capped at the open slot count) for its whole length.
 dir=${JOB_SLOT_DIR:-${XDG_RUNTIME_DIR:-/tmp}/job-slots}
 mkdir -p "$dir"
@@ -35,26 +34,44 @@ heavy_cpus() {
 	)
 }
 
-# The CPUs of the slots in $@: each slot's equal share of heavy_cpus, the last one taking the
-# remainder. Empty where heavy_cpus is.
-slot_cpus() {
-	local all=() per i s out=() c
+# $1 and its descendants, each pinned to CPU list $2 before its children are listed: a fork after
+# the pin inherits it, one before is listed.
+pin_tree() {
+	local p
+	taskset -a -p -c "$2" "$1" >/dev/null 2>&1
+	for p in $(pgrep -P "$1"); do pin_tree "$p" "$2"; done
+}
+
+# Re-splits heavy_cpus among the live runs (files run-<start>-<job-slot pid> holding
+# "job-slot-pid command-pid weight"), oldest first, by weight, and pins each one's process tree.
+# A run left no CPU (more runs than CPUs) shares the whole set. Call with the lock held.
+resplit() {
+	local all=() c f jpid cpid w total=0 cum=0 lo hi cpus=() pids=() ws=() i
 	for c in $(heavy_cpus | tr , ' '); do
 		if [[ $c == *-* ]]; then mapfile -t -O "${#all[@]}" all < <(seq "${c%-*}" "${c#*-}"); else all+=("$c"); fi
 	done
 	[ "${#all[@]}" -gt 0 ] || return 0
-	per=$((${#all[@]} / max))
-	[ "$per" -ge 1 ] || per=1
-	for s in "$@"; do
-		if [ "$s" -eq $((max - 1)) ]; then out+=("${all[@]:$((s * per))}"); else out+=("${all[@]:$((s * per)):per}"); fi
+	for f in "$dir"/run-*; do
+		[ -e "$f" ] || continue
+		read -r jpid cpid w <"$f"
+		if kill -0 "$jpid" 2>/dev/null; then
+			pids+=("$cpid")
+			ws+=("$w")
+			total=$((total + w))
+		else
+			rm -f "$f"
+		fi
 	done
-	# More slots than CPUs (a JOB_SLOTS override) leaves a high slot no slice: it shares the whole
-	# set rather than run unpinned.
-	[ "${#out[@]}" -gt 0 ] || out=("${all[@]}")
-	(
-		IFS=,
-		echo "${out[*]}"
-	)
+	for i in "${!pids[@]}"; do
+		lo=$((${#all[@]} * cum / total))
+		cum=$((cum + ws[i]))
+		hi=$((${#all[@]} * cum / total))
+		if [ "$hi" -gt "$lo" ]; then cpus=("${all[@]:lo:hi-lo}"); else cpus=("${all[@]}"); fi
+		pin_tree "${pids[i]}" "$(
+			IFS=,
+			echo "${cpus[*]}"
+		)"
+	done
 }
 
 temp() { [ -r "$temp_file" ] && echo $(($(cat "$temp_file") / 1000)) || echo 0; }
@@ -135,7 +152,17 @@ fi
 # A run inside a slot already (a gate's own suite) must not wait on the pool it is holding.
 [ -n "$JOB_SLOT" ] && exec "$@"
 
-trap 'rm -f "$dir/wait-$$"' EXIT
+runfile=$dir/run-$(date +%s%N)-$$
+# A run's end gives its CPUs to the runs left.
+release() {
+	rm -f "$dir/wait-$$"
+	[ -e "$runfile" ] || return 0
+	exec {lk}>"$dir/lock"
+	flock "$lk"
+	rm -f "$runfile"
+	resplit
+}
+trap release EXIT
 want=${JOB_SLOT_WEIGHT:-1}
 case $want in '' | *[!0-9]* | 0) want=1 ;; esac
 start=$SECONDS
@@ -163,9 +190,12 @@ while :; do
 		(
 			for fd in "${fds[@]}"; do exec {fd}>&-; done
 			# A session's plain commands stay on the E-cores; a run in a slot gets the fast ones too,
-			# but only its own slice of them.
-			pin=$(slot_cpus "${got[@]}")
-			[ -z "$pin" ] || set -- taskset -c "$pin" "$@"
+			# its share of them. It joins the split before exec, so the command starts pinned.
+			exec {lk}>"$dir/lock"
+			flock "$lk"
+			echo "$$ $BASHPID $w" >"$runfile"
+			resplit
+			exec {lk}>&-
 			JOB_SLOT=${got[0]} exec "$@"
 		)
 		exit $?

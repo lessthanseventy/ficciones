@@ -234,7 +234,7 @@ in
     # suites they run, in one cgroup. At the default weight, and no quota: the session's own UI is typed into from
     # inside this cgroup, and a low share made it wait behind every suite in the slice.
     # The suites keep off the desktop by core instead (agent-work.sh pins a session's commands to
-    # the E-cores, job-slot.sh a heavy run to its slot's slice of those and all but two P-cores): no weight or quota
+    # the E-cores, job-slot.sh a heavy run to its share of those and all but two P-cores, split among the heavy runs running): no weight or quota
     # helped, as all-core load drags every core's clock down.
     agents = {
       Unit.Description = "agents — Claude sessions started from a terminal";
