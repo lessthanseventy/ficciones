@@ -25,7 +25,8 @@ cfg="$tmp/home/.claude-profiles/bounty_research/settings.json"
 switch
 is "the env that waits on no human" "$(jq -r '.env | [.GIT_EDITOR, .PAGER, .GIT_TERMINAL_PROMPT] | join(" ")' "$cfg")" "true cat 0"
 is "the menard-scope hook" "$(jq -r '[.hooks.PreToolUse[].hooks[].command | select(test("menard-scope"))] | length' "$cfg")" "1"
-is "the machine profile's plugins enabled" "$(jq -c .enabledPlugins "$cfg")" '{"menard@menard":true,"worktrunk@worktrunk":true}'
+is "the machine profile's plugins enabled, the account's synced ones off" "$(jq -c .enabledPlugins "$cfg")" '{"menard@menard":true,"worktrunk@worktrunk":true,"design@synced":false,"engineering@synced":false,"cowork-plugin-management@synced":false,"desktop-commander@synced":false,"smooth-ux@synced":false}'
+is "the connectors are off" "$(jq -c .disableClaudeAiConnectors "$cfg")" true
 is "the stock keys" "$(jq -r '[.env.ZDOTDIR, .autoCompactWindow] | join(" ")' "$cfg")" "$tmp/home/.claude/zsh 433000"
 is "the allow rules stay arena's" "$(jq -c '.permissions.allow // []' "$cfg")" "[]"
 is "the plugin installs are the machine profile's" "$(readlink "$tmp/home/.claude-profiles/bounty_research/plugins")" "$tmp/home/.claude/plugins"
