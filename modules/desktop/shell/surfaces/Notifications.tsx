@@ -70,7 +70,7 @@ export function NoticeCard({ g }: { g: Group | Accessor<Group> }) {
   const n = first.head // summary/body/app are the group's key, so the first head's are final
   const urgency = urgencyOf(n)
   const body = stripMarkup(n.body)
-  const title = (x: Group) => `${x.head.appName || "notice"} · ${hhmm(x.head.time * 1000)}${x.count > 1 ? `  ×${x.count}` : ""}`
+  const title = (x: Group) => `${x.head.appName || "notice"} · ${hhmm(x.head.time * 1000)}${x.count > 1 ? `  ×${x.count}` : ""}${urgency === "normal" ? "" : `  · ${urgency}`}`
   const dismiss = () => dismissGroup(live ? live.peek() : first)
   // freedesktop's "default" action is the click on the notice itself, and a label-less action
   // (Claude Code sends one) has no button to be — the empty outlined box

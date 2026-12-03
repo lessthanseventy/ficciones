@@ -162,7 +162,7 @@ function Weather({ connector }: { connector: string }) {
     <menubutton cssClasses={cls} direction={Gtk.ArrowType.RIGHT} $={(self) => weatherPops.set(connector, hoverPopover(self, "rail"))}>
       <box orientation={Gtk.Orientation.VERTICAL}>
         <label cssClasses={["g"]} label={g} />
-        <label cssClasses={["t"]} label={t} />
+        <label cssClasses={["t"]} label={t} widthChars={4} />
       </box>
       <LazyPopover cssClasses={["pop", "pop-weather"]}>
         {() => <Panel title={"\u{f0590}  WEATHER"} cssClasses={["card", "card-weather"]}><box widthRequest={460}><WeatherCard /></box></Panel>}

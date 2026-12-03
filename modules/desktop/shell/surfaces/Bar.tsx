@@ -130,7 +130,7 @@ function RecCell() {
     <box cssClasses={["cell", "rec"]} spacing={6} visible={capture((c) => c.count > 0)} tooltipText={capture((c) => (c.who ? `the screen is being captured by ${c.who}` : "the screen is being captured"))}>
       <label cssClasses={["rec-dot"]} label="●" />
       <label cssClasses={["rec-text"]} label={capture((c) => (c.count > 1 ? `REC ×${c.count}` : "REC"))} />
-      <label cssClasses={["rec-text"]} label={elapsed} />
+      <label cssClasses={["rec-text"]} label={elapsed} widthChars={5} xalign={0} />
       <label cssClasses={["rec-who"]} label={capture((c) => c.who)} visible={capture((c) => !!c.who)} ellipsize={3} maxWidthChars={18} />
     </box>
   )
@@ -173,7 +173,7 @@ function OrchestratorCell({ connector, win }: { connector: string; win: () => As
       }}
     >
       <box>
-        <label label={orchestratorCell((c) => c.text)} />
+        <label label={orchestratorCell((c) => c.text)} widthChars={42} xalign={0} />
         <label cssClasses={["held"]} label={orchestratorCell((c) => c.held)} visible={orchestratorCell((c) => c.held !== "")} />
         <label label={orchestratorCell((c) => c.paused)} visible={orchestratorCell((c) => c.paused !== "")} />
       </box>
@@ -194,7 +194,7 @@ function NextUpCell() {
   return (
     <box cssClasses={cls} spacing={6} visible={nextUp((n) => !!n)} tooltipText={nextUp((n) => (n ? hhmm(n.at) : ""))}>
       <label cssClasses={["nextup-glyph"]} label={"\u{f00ed}"} />
-      <label cssClasses={["nextup-text"]} label={text} ellipsize={3} maxWidthChars={40} />
+      <label cssClasses={["nextup-text"]} label={text} ellipsize={3} widthChars={40} maxWidthChars={40} xalign={0} />
     </box>
   )
 }

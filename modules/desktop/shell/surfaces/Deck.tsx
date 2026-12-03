@@ -40,6 +40,7 @@ function Line({ e, wide = false }: { e: Entry; wide?: boolean }) {
   const full = `${hhmm(e.t)}  ${e.src}  ${e.text}${e.count > 1 ? `  ×${e.count}` : ""}`
   return (
     <box spacing={6} cssClasses={["logline", e.level]} tooltipText={full} hasTooltip>
+      <label cssClasses={["lvl"]} label={e.level === "crit" ? "!" : e.level === "dim" ? "·" : ""} widthChars={1} />
       <label cssClasses={["dim", "sm"]} label={hhmm(e.t)} />
       <label cssClasses={["src", `src-${e.src}`]} label={e.src} widthChars={wide ? 7 : 0} xalign={0} />
       <label cssClasses={["text"]} label={e.text} ellipsize={3} maxWidthChars={wide ? 120 : 56} xalign={0} hexpand={wide} />
@@ -174,7 +175,7 @@ function TimerPane() {
   return (
     <box orientation={Gtk.Orientation.VERTICAL} spacing={6}>
       <box spacing={8} visible={timer((t) => !!t)}>
-        <label cssClasses={["big", "cyan"]} label={left((s) => duration(s))} />
+        <label cssClasses={["big", "cyan"]} label={left((s) => duration(s))} widthChars={7} xalign={0} />
         <box orientation={Gtk.Orientation.VERTICAL} hexpand>
           <label cssClasses={["prose"]} label={timer((t) => (t ? (t.kind === "pomodoro" ? `${t.phase} · round ${t.round}` : t.kind) : ""))} xalign={0} />
           <label cssClasses={["dim", "sm"]} label={timer((t) => t?.label ?? "")} xalign={0} />
