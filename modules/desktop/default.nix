@@ -504,6 +504,7 @@ in
       "hypr/scripts/shot-region.sh" = linkTo "scripts/shot-region.sh";
       "hypr/scripts/shell-req.sh" = linkTo "scripts/shell-req.sh";
       "hypr/scripts/palette-pick.sh" = linkTo "scripts/palette-pick.sh";
+      "hypr/scripts/arena-needs-you.sh" = linkTo "scripts/arena-needs-you.sh";
 
       # CRT screen shaders, switched by path (hyprctl keyword decoration:screen_shader …).
       "hypr/shaders/crt-full.glsl" = linkTo "shaders/crt-full.glsl";
