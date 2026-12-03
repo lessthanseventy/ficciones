@@ -91,7 +91,7 @@ is "a run's nix builds get its CPUs as cores" "$(
 	unset NIX_CONFIG
 	CPU_SYSFS="$tmp/four" JOB_SLOT_KEEP=0 job-slot sh -c 'echo "$NIX_CONFIG"'
 )" "cores = 4"
-is "an existing NIX_CONFIG is kept" "$(NIX_CONFIG="x = y" CPU_SYSFS="$tmp/four" JOB_SLOT_KEEP=0 job-slot sh -c 'echo "$NIX_CONFIG"' | head -1)" "x = y"
+is "an existing NIX_CONFIG is kept, cores after it" "$(NIX_CONFIG="x = y" CPU_SYSFS="$tmp/four" JOB_SLOT_KEEP=0 job-slot sh -c 'echo "$NIX_CONFIG"' | tr '\n' '|')" "x = y|cores = 4|"
 
 job-slot sh -c 'sleep 3 & exit 0'
 is "a daemon left behind holds no slot" "$(busy)" "0"
