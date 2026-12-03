@@ -1,5 +1,6 @@
 {
   "disableClaudeAiConnectors": false,
+  "remoteControlAtStartup": true,
   "permissions": {
     "defaultMode": "dontAsk",
     "disableBypassPermissionsMode": "disable",
