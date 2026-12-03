@@ -117,11 +117,11 @@ kill %1 2>/dev/null
 wait
 wait
 mkdir "$tmp/four" && mkdir "$tmp/four/cpu_core" "$tmp/four/cpu_atom" && echo 0-1 >"$tmp/four/cpu_core/cpus" && echo 2-3 >"$tmp/four/cpu_atom/cpus"
-is "a run's nix builds get its CPUs as cores" "$(
+is "a run's nix gets its CPUs as cores and no shared eval cache" "$(
 	unset NIX_CONFIG
 	CPU_SYSFS="$tmp/four" JOB_SLOT_KEEP=0 job-slot sh -c 'echo "$NIX_CONFIG"'
-)" "cores = 4"
-is "an existing NIX_CONFIG is kept, cores after it" "$(NIX_CONFIG="x = y" CPU_SYSFS="$tmp/four" JOB_SLOT_KEEP=0 job-slot sh -c 'echo "$NIX_CONFIG"' | tr '\n' '|')" "x = y|cores = 4|"
+)" "$(printf "cores = 4\neval-cache = false")"
+is "an existing NIX_CONFIG is kept, cores and no eval-cache after it" "$(NIX_CONFIG="x = y" CPU_SYSFS="$tmp/four" JOB_SLOT_KEEP=0 job-slot sh -c 'echo "$NIX_CONFIG"' | tr '\n' '|')" "x = y|cores = 4|eval-cache = false|"
 
 job-slot sh -c 'sleep 3 & exit 0'
 is "a daemon left behind holds no slot" "$(busy)" "0"

@@ -222,7 +222,8 @@ while :; do
 			# nix-daemon builds outside this process tree, so its own `cores` (default: every CPU) is what a build
 			# gets unless told: the CPUs this run is pinned to, the same cap the run itself has.
 			nix_cores=$(nproc)
-			export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG$'\n'}cores = $nix_cores"
+			# Runs evaluate at once; the shared eval-cache SQLite loses to "is busy" and prints into a check's output.
+			export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG$'\n'}cores = $nix_cores"$'\n'"eval-cache = false"
 			JOB_SLOT=${got[0]} exec "$@"
 		)
 		exit $?
