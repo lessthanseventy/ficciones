@@ -1,7 +1,7 @@
 # UQBAR: the dark palette — the country that exists in a single copy of the encyclopedia, found
 # by lamplight. The one palette + the one font, as data. Every themed surface on the machine — the astal
 # shell, kitty, GTK, Qt, btop, floorp, hyprland, hyprlock, lazygit, bat, fzf,
-# cava, tmux — is GENERATED from this file (render.nix); the fzf fallback in os/zshrc and the Kvantum SVG's black shadows are the only hex outside.
+# cava, tmux — is GENERATED from this file (render.nix); the fzf fallback in modules/os/zshrc and the Kvantum SVG's black shadows are the only hex outside.
 # Plan doc §5b. Rule: body text amber on black; cyan for keys/labels,
 # lilac for secondary text; green/pink/red are semantic highlights; the active thing is
 # inverse video — amber field, black ink; the SELECTED thing is inverse video too, but violet

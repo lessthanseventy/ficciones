@@ -55,8 +55,8 @@ cell; [`docs/manual/keys.md`](docs/manual/keys.md) lists every bind.
 
 Four palettes, one theme: every surface (terminal, prompt, TUIs, shell, browser chrome, GTK and
 Qt, Neovim, Claude Code and the lock screen) is generated from
-`modules/desktop/theme/palettes/<name>.nix` by `render.nix`, and nothing else on the machine
-carries a hex value. `mise run theme:contrast` holds each against the WCAG floors: 7:1 for text,
+`modules/desktop/theme/palettes/<name>.nix` by `render.nix`; the only hex outside is the fzf
+fallback in `modules/os/zshrc` and the Kvantum SVG's black shadows. `mise run theme:contrast` holds each against the WCAG floors: 7:1 for text,
 3:1 for bands, in every palette.
 
 The law is short. Body text is amber on black (uqbar) or its light twin. An amber field is the
