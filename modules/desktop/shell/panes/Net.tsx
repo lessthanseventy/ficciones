@@ -19,7 +19,7 @@ export function NetCard() {
       <box spacing={10}>
         <label cssClasses={["amber", "lg"]} label={ssid} xalign={0} hexpand ellipsize={3} maxWidthChars={22} />
         <label cssClasses={["dim", "sm"]} label={wired((w) => (w ? "wired primary" : ""))} />
-        <label cssClasses={strength((s) => [s > 0.6 ? "green" : s > 0.3 ? "amber" : "red"])} label={strength((s) => meter(s, 8))} />
+        <label cssClasses={strength((s) => [s > 0.6 ? "green" : s > 0.3 ? "warn" : "red"])} label={strength((s) => meter(s, 8))} />
         <label cssClasses={["dim", "sm"]} label={strength((s) => `${Math.round(s * 100)}%`)} widthChars={4} xalign={1} />
       </box>
       <label cssClasses={["spark", "green"]} label={wifiHist((h) => spark(h, 30))} xalign={0} />

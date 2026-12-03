@@ -28,7 +28,7 @@ window.deck { background: $ground; }
   &.crit .text { color: $alarm; }
 }
 // sources wear their hue, on the row and on the drawer's filter chips
-.src-shell   { color: $cat-amber; }
+.src-shell   { color: $cat-violet; }
 .src-notice  { color: $cat-green; }
 .src-agent   { color: $cat-pink; }
 .src-hypr    { color: $cat-cyan; }
@@ -47,7 +47,7 @@ window.deck-drawer { background: transparent; }
     padding: 0 $sp-2; min-height: 0; border: $rule solid $structure; border-radius: 0; background: none;
     &.off label { color: $inactive; }
     &.chip label { color: $field-ink; }
-    &.chip.src-shell   { background: $cat-amber; }
+    &.chip.src-shell   { background: $cat-violet; }
     &.chip.src-notice  { background: $cat-green; }
     &.chip.src-agent   { background: $cat-pink; }
     &.chip.src-hypr    { background: $cat-cyan; }
@@ -63,8 +63,8 @@ window.deck-drawer { background: transparent; }
 .seg .seg-x { opacity: 0.7; margin-left: $sp-1; }
 .src-sys { color: $cat-lilac; }
 .deck-filters .filter.chip.src-sys { background: $cat-lilac; }
-.src-all { color: $cat-amber; }
-.deck-filters .filter.chip.src-all { background: $cat-amber; }
+.src-all { color: $prose; }
+.deck-filters .filter.chip.src-all { background: $prose; }
 .deck-filters .filter.off { border-color: $structure; label { color: $meta; } }
 .deck-media .tp { padding: 0 $sp-1; min-height: 0; min-width: 0; label { color: $key; } &:hover label { color: $max-contrast; } }
 .deck-title > button { background: none; border: none; box-shadow: none; padding: 0; min-height: 0; min-width: 0; border-radius: 0; }

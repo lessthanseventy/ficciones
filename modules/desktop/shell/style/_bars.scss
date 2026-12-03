@@ -224,7 +224,7 @@ popover.pop {
   }
   .title.empty { color: $meta; padding: 0 $sp-3; }
 }
-// load tiers read as a traffic light: idle green, busy amber, hot red — icon, number, spark
+// load tiers read as a traffic light: idle green, busy cyan, hot red — icon, number, spark
 .perf {
   // a scooch smaller than the body, and tighter: these are gauges, not text to read
   padding: 0 6px 0 2px;   // measured: rule→icon and spark→rule both ~6px with the icon centred in its slot
@@ -233,7 +233,7 @@ popover.pop {
   .k { color: $key; }
   .spark { letter-spacing: 0; }
   &.idle { .icon, .num, .spark, .v { color: $live; } }
-  &.busy { .icon, .num, .spark, .v { color: $body; } }
+  &.busy { .icon, .num, .spark, .v { color: $key; } }
   &.hot  { .icon, .num, .spark, .v { color: $alarm; } }
 }
 
@@ -257,13 +257,13 @@ popover.pop {
 // partner of that hue — the board's card-on-a-panel look (Andrew, 2026-09-07: "same but
 // different, colourful but not Lisa Frank"). One map, so a card and its frame never disagree.
 $card-hues: (
-  net: ($cat-cyan, $cat-amber), bt: ($cat-lilac, $cat-green), audio: ($cat-green, $cat-pink), tray: ($cat-lilac, $cat-amber),
-  clip: ($cat-amber, $cat-violet), capture: ($cat-green, $cat-pink), vpn: ($cat-green, $cat-pink), window: ($cat-amber, $cat-violet),
-  perf: ($cat-green, $cat-pink), power: ($cat-red, $cat-amber), workspaces: ($cat-violet, $cat-green), calendar: ($cat-cyan, $cat-amber),
-  weather: ($cat-cyan, $cat-amber), media: ($cat-violet, $cat-green), timer: ($cat-cyan, $cat-amber), agents: ($cat-pink, $cat-cyan), log: ($cat-amber, $cat-violet),
+  net: ($cat-cyan, $cat-violet), bt: ($cat-lilac, $cat-green), audio: ($cat-green, $cat-pink), tray: ($cat-lilac, $cat-cyan),
+  clip: ($cat-cyan, $cat-violet), capture: ($cat-green, $cat-pink), vpn: ($cat-green, $cat-pink), window: ($cat-lilac, $cat-violet),
+  perf: ($cat-green, $cat-pink), power: ($cat-red, $cat-violet), workspaces: ($cat-violet, $cat-green), calendar: ($cat-cyan, $cat-violet),
+  weather: ($cat-cyan, $cat-violet), media: ($cat-violet, $cat-green), timer: ($cat-cyan, $cat-violet), agents: ($cat-pink, $cat-cyan), log: ($cat-cyan, $cat-violet),
 );
 // wifi: the signal meter in tiers
-.card-net .sig { &.strong { color: $live; } &.fair { color: $body; } &.weak { color: $alarm; } }
+.card-net .sig { &.strong { color: $live; } &.fair { color: $warn; } &.weak { color: $alarm; } }
 @each $name, $pair in $card-hues {
   .card-#{$name} { border-color: list.nth($pair, 1); .panel-title { color: list.nth($pair, 1); } }
   popover.pop-#{$name} > contents { border-color: list.nth($pair, 2); }

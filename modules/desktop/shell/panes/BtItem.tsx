@@ -58,7 +58,7 @@ export function BtItem() {
                 <box spacing={8}>
                   <label label={createBinding(d, "alias")} hexpand xalign={0} />
                   <label cssClasses={["pink", "sm"]} label={createBinding(d, "connecting")((c) => (c ? "connecting…" : ""))} />
-                  <label cssClasses={createBinding(d, "batteryPercentage")((b) => ["sm", b <= 0 ? "dim" : b < 0.2 ? "red" : b < 0.5 ? "amber" : "green"])} label={createBinding(d, "batteryPercentage")((b) => (b > 0 ? `\u{f0079} ${Math.round(b * 100)}%` : ""))} />
+                  <label cssClasses={createBinding(d, "batteryPercentage")((b) => ["sm", b <= 0 ? "dim" : b < 0.2 ? "red" : b < 0.5 ? "warn" : "green"])} label={createBinding(d, "batteryPercentage")((b) => (b > 0 ? `\u{f0079} ${Math.round(b * 100)}%` : ""))} />
                 </box>
               </button>
             )}
@@ -72,7 +72,7 @@ export function BtItem() {
                 <button cssClasses={["row"]} onClicked={() => pair(d)}>
                   <box spacing={8}>
                     <label label={createBinding(d, "alias")((a) => a || d.name || d.address)} hexpand xalign={0} />
-                    <label cssClasses={createBinding(d, "rssi")((r) => ["sm", !r ? "dim" : r > -60 ? "green" : r > -75 ? "amber" : "red"])} label={createBinding(d, "rssi")((r) => (r ? `${r} dBm` : ""))} />
+                    <label cssClasses={createBinding(d, "rssi")((r) => ["sm", !r ? "dim" : r > -60 ? "green" : r > -75 ? "warn" : "red"])} label={createBinding(d, "rssi")((r) => (r ? `${r} dBm` : ""))} />
                   </box>
                 </button>
               )}
