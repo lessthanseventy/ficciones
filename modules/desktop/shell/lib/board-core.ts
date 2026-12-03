@@ -28,7 +28,9 @@ export type Plan = { driving: number | null; goals: Goal[] }
 /** a role's context marks in tokens, as babylon's `context` has them */
 export type ContextMark = { window: number; stop: number; checkpoints: number[] }
 export type Session = { pane: string; started_at: string }
-export type Board = { tickets: Card[]; auto: { on: boolean; cap: number; working: number; repo_caps?: Record<string, number>; idle?: Idle }; hold: boolean; gating: boolean; socket: string | null; needsYou: Item[]; orchestrator: { on: boolean; running: boolean } | null; suggestions: Item[]; plan: Plan | null; context: Record<string, ContextMark>; sessions: Session[] }
+export type Found = { id: number; title: string; status: string; repo: string }
+/** `find` is every ticket, slim, for the launcher's `#`; empty from a babylon that does not write it */
+export type Board = { tickets: Card[]; find: Found[]; auto: { on: boolean; cap: number; working: number; repo_caps?: Record<string, number>; idle?: Idle }; hold: boolean; gating: boolean; socket: string | null; needsYou: Item[]; orchestrator: { on: boolean; running: boolean } | null; suggestions: Item[]; plan: Plan | null; context: Record<string, ContextMark>; sessions: Session[] }
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v)
 
@@ -59,6 +61,9 @@ export function sessions(raw: unknown): Session[] {
   return Array.isArray(raw) ? raw.filter((s) => typeof s?.pane === "string" && typeof s?.started_at === "string").map((s) => ({ pane: s.pane, started_at: s.started_at })) : []
 }
 
+const found = (raw: unknown): Found[] =>
+  Array.isArray(raw) ? raw.filter((t) => typeof t?.id === "number" && typeof t?.title === "string").map((t) => ({ id: t.id, title: t.title, status: String(t.status), repo: String(t.repo ?? "") })) : []
+
 /** the shape's major version this reader knows; a newer file is left unread, so the last good board stays */
 const VERSION = 1
 
@@ -73,7 +78,7 @@ export function parse(text: string): Board | null {
     const b = JSON.parse(text)
     if (b?.v > VERSION) return null
     return Array.isArray(b?.tickets) && typeof b?.auto?.on === "boolean"
-      ? { tickets: b.tickets, auto: withIdle(b.auto), hold: b.hold === true, gating: b.gating === true, socket: typeof b.socket === "string" ? b.socket : null, needsYou: items(b.needs_you), orchestrator: typeof b.orchestrator?.running === "boolean" ? { on: b.orchestrator.on !== false, running: b.orchestrator.running } : null, suggestions: items(b.suggestions), plan: plan(b.plan), context: context(b.context), sessions: sessions(b.sessions) }
+      ? { tickets: b.tickets, find: found(b.find), auto: withIdle(b.auto), hold: b.hold === true, gating: b.gating === true, socket: typeof b.socket === "string" ? b.socket : null, needsYou: items(b.needs_you), orchestrator: typeof b.orchestrator?.running === "boolean" ? { on: b.orchestrator.on !== false, running: b.orchestrator.running } : null, suggestions: items(b.suggestions), plan: plan(b.plan), context: context(b.context), sessions: sessions(b.sessions) }
       : null
   } catch { return null }
 }

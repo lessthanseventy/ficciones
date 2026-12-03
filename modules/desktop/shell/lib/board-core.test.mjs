@@ -5,7 +5,7 @@ import { parse, asking } from "./board-core.ts"
 import { golden } from "./golden.mjs"
 
 const card = (id, status, extra = {}) => ({ id, status, title: `ticket ${id}`, repo: "ficciones", claimed_by: null, ask: null, ...extra })
-const board = (tickets, extra = {}) => ({ tickets, auto: { on: true, cap: 2, working: 1 }, hold: false, gating: false, socket: null, needsYou: [], orchestrator: { on: true, running: true }, suggestions: [], plan: null, context: {}, sessions: [], ...extra })
+const board = (tickets, extra = {}) => ({ tickets, find: [], auto: { on: true, cap: 2, working: 1 }, hold: false, gating: false, socket: null, needsYou: [], orchestrator: { on: true, running: true }, suggestions: [], plan: null, context: {}, sessions: [], ...extra })
 const ask ={ id: 4, question: "which way out?", options: ["vendor", "remove"] }
 
 test("a board parses, and anything else is dropped", () => {
@@ -15,6 +15,12 @@ test("a board parses, and anything else is dropped", () => {
   assert.equal(parse(JSON.stringify({ ...b, gating: true })).gating, true)
   assert.equal(parse("{half"), null)
   assert.equal(parse(JSON.stringify({ tickets: [] })), null)
+})
+
+test("find keeps the slim rows a ticket search needs, and is empty when babylon does not write it", () => {
+  const raw = { tickets: [], auto: { on: true }, find: [{ id: 7, title: "x", status: "todo", repo: "ficciones", body: "big" }, { title: "no id" }] }
+  assert.deepEqual(parse(JSON.stringify(raw)).find, [{ id: 7, title: "x", status: "todo", repo: "ficciones" }])
+  assert.deepEqual(parse(JSON.stringify({ ...raw, find: undefined })).find, [])
 })
 
 const real = golden("babylon", "test/fixtures/shell.golden.json")

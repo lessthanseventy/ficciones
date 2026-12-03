@@ -152,7 +152,7 @@ async function search(q: string) {
         .slice(0, 14)
         .map((t) => ({ glyph: ">", title: t.name, sub: (t.description ?? "").slice(0, 80), key: t.name, mode: "verbs" as Mode, run: () => runVerb(t.name) }))
     } else if (m === "tickets") {
-      out = tickets(body, board.peek()?.tickets ?? []).map((t) => ({
+      out = tickets(body, board.peek()?.find ?? []).map((t) => ({
         glyph: "#", title: `#${t.id} ${t.title}`, sub: `${t.status} · ${t.repo}`, key: String(t.id),
         run: () => goToArena(planArgs(t.id, board.peek()?.socket ?? null)),
       }))
