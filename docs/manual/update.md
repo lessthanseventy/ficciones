@@ -23,4 +23,6 @@ What each step touches:
   logind FD, so a restart drops and re-takes it).
 
 Live-editable without any of that: nvim-config (`~/.config/nvim` is the repo), the shell from
-source (`mise run shell:dev`).
+source (`mise run shell:dev`). nvim-config is the one link into a live checkout, kept on purpose:
+lazy.nvim writes `lazy-lock.json` into the config dir, and that file belongs in the repo. The
+flake's `home-links` check names it and fails on any other link into a checkout under `~/projects`.

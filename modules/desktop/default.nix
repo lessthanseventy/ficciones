@@ -517,7 +517,8 @@ in
 
       # Neovim = nvim-config, a SIBLING repo (master plan 2026-09-17 §3): the whole config dir as one
       # out-of-store link, so an edit there is live and lazy.nvim owns plugins (lazy-lock.json in
-      # that repo). Nix owns only nvim's system deps (below) and the rendered palette file.
+      # that repo). Nix owns only nvim's system deps (below) and the rendered palette file. The one
+      # link into a live checkout, named in the home-links check (flake.nix).
       "nvim" = {
         source = config.lib.file.mkOutOfStoreSymlink "${builtins.dirOf repo}/nvim-config";
       };

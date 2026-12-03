@@ -297,14 +297,16 @@
       # modules/desktop/theme/palette.nix renders — `mise theme:gen` rewrites them. Without this a
       # palette edit would ship to kitty and GTK but leave the shell behind.
       checks.${system} = {
-        # a switch applies one commit: no installed file may resolve into the human's checkout
+        # a switch applies one commit: no installed file may resolve into a checkout under
+        # ~/projects, except ~/.config/nvim → nvim-config (lazy.nvim writes lazy-lock.json there)
         home-links = pkgs.runCommand "home-links" { } ''
           bad=0
           while IFS= read -r l; do
             t=$(readlink "$l")
             case $t in /nix/store/*) [ -L "$t" ] && t=$(readlink "$t") ;; esac
             case $t in
-              ${repo} | ${repo}/*)
+              ${builtins.dirOf repo}/nvim-config) ;;
+              ${builtins.dirOf repo}/*)
                 echo "home-links: ~/''${l#*/home-files/} links into the checkout: $t" >&2
                 bad=1
                 ;;
