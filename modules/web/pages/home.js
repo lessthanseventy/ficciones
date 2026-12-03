@@ -83,6 +83,7 @@ function render() {
     return showDetail(null);
   }
   const ordered = order(services);
+  const hadFocus = !view.firstChild || view.contains(document.activeElement);
   view.replaceChildren(listing()
     ? el("div", { className: "box" }, el("table", {},
         el("tr", {}, ...["", "name", "what", "kind", "up"].map((t) => el("th", { textContent: t }))),
@@ -90,12 +91,12 @@ function render() {
     : el("div", { className: "city" }, el("span", { className: "moon" }), ...ordered.map(building)));
   const names = ordered.map((s) => s.name);
   if (!names.includes(current)) current = names[0];
-  focus(current);
+  focus(current, hadFocus);
 }
 
-function focus(name) {
+function focus(name, take = true) {
   current = name;
-  view.querySelector(`a[data-name="${CSS.escape(name)}"]`)?.focus();
+  if (take) view.querySelector(`a[data-name="${CSS.escape(name)}"]`)?.focus();
   showDetail(services.find((s) => s.name === name));
 }
 
