@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code's CLAUDE_CODE_SHELL_PREFIX: runs the command string it is handed on the E-cores,
 # so a session's suites never queue the desktop behind them. No E-cores: runs it as is.
-# --slot: a heavy run, which job-slot then moves to its slot's slice of the E- and fast cores.
+# --slot: a heavy run, which job-slot then moves to its share of the E- and fast cores, split among the heavy runs running.
 # AGENT_WORK marks what it runs: hyprland.lua keeps a marked process's windows off the screen.
 export AGENT_WORK=1
 # nice ranks only inside a cgroup: this puts a session's commands below its own UI, and below
@@ -15,7 +15,7 @@ if [ "$1" = --slot ]; then
 	shift
 fi
 run+=("$SHELL" -c "$1")
-# A --slot run is re-pinned to its slice by job-slot once it holds its slot.
+# A --slot run is re-pinned to its share by job-slot once it holds its slot, and again as runs start and end.
 ecores=$(cat "${CPU_SYSFS:-/sys/devices}/cpu_atom/cpus" 2>/dev/null)
 [ -n "$ecores" ] || exec "${run[@]}"
 exec taskset -c "$ecores" "${run[@]}"
