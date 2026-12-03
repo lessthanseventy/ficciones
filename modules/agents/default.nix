@@ -233,18 +233,17 @@ in
   home.file.".config/mise/config.toml".source = ../os/mise.toml;
 
   systemd.user.slices = {
-    # Claude sessions started by hand (the `claude` function in modules/os/zshrc) and the
-    # suites they run, in one cgroup. At the default weight, and no quota: the session's own UI is typed into from
-    # inside this cgroup, and a low share made it wait behind every suite in the slice.
-    # The suites keep off the desktop by core instead (agent-work.sh pins a session's commands to
-    # the E-cores, job-slot.sh a heavy run to its share of those and all but two P-cores, split among the heavy runs running): no weight or quota
-    # helped, as all-core load drags every core's clock down.
+    # All machine work in one cgroup: Claude sessions started by hand (the `claude` function in
+    # modules/os/zshrc), the suites they run, babylon.service (its gates) and funes. A low weight
+    # so the desktop, at 100, always wins what it asks for. agent-tier.sh ranks the sessions inside.
+    # Core pinning (agent-work.sh, job-slot.sh) still keeps suites off the P-cores: all-core load
+    # drags every core's clock down, which a weight does not stop.
     agents = {
       Unit.Description = "agents — Claude sessions started from a terminal";
       Unit.X-SwitchMethod = "keep-old";
       Slice = {
-        CPUWeight = 100;
-        IOWeight = 100;
+        CPUWeight = 20;
+        IOWeight = 20;
       };
     };
   };
