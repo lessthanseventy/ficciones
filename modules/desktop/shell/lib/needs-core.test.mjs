@@ -89,7 +89,11 @@ test("an action babylon marks as needing words raises no notice button, though i
 })
 
 test("a try item's notice opens its checks page; no other kind has one", () => {
-  assert.equal(tryUrl({ ...proposal, kind: "try", ticket: 12 }), "http://localhost:4050/try/12")
-  assert.equal(tryUrl({ ...proposal, kind: "try", ticket: null }), null)
-  assert.equal(tryUrl(proposal), null)
+  const a = { ...proposal, kind: "try", ticket: 12, repo: "quiet" }
+  const b = { ...a, ticket: 13 }
+  assert.equal(tryUrl(a, [a, b], false), "http://localhost:4050/try/12")
+  assert.equal(tryUrl(a, [a, b], true), "https://quiet.localhost/try")
+  assert.equal(tryUrl(a, [a, { ...b, repo: "other" }], true), "https://quiet.localhost/try/12")
+  assert.equal(tryUrl({ ...a, ticket: null }, [], true), null)
+  assert.equal(tryUrl(proposal, [], true), null)
 })

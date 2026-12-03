@@ -57,7 +57,7 @@ function raise(i: Item, n: number, socket: string | null) {
     const argv = chosen(i, out)
     if (argv) run(argv)
     else if (out.trim() === "default") {
-      const url = tryUrl(i)
+      const url = tryUrl(i, board.peek()?.needsYou ?? [], GLib.file_test(`${GLib.get_user_runtime_dir()}/web`, GLib.FileTest.IS_DIR))
       if (url) outside(["xdg-open", url]).catch((e) => logEvent("agent", `xdg-open ${url}: ${String(e)}`, "warn"))
       else if (!showOrchestratorCard()) goToArena(itemArgs(i.ticket, socket))
     }

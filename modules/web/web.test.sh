@@ -165,6 +165,7 @@ expect "a name with no socket" " 502" nothere.localhost
 expect "a NAME.port reaches its loopback port" "port answered 200" ported.localhost
 expect "a NAME.port that is no port is no route" " 502" junk.localhost
 expect "a name's /try/N is babylon's page" "try page /try/7 200" nothere.localhost /try/7
+expect "a name's bare /try is babylon's page" "try page /try 200" nothere.localhost /try
 contains "a project's root is its page" '/_web/project.js' quiet.localhost
 contains "the page's rows are babylon's" '"open":2' quiet.localhost /_web/project.json
 contains "the work row names the goal's progress, a try step counted" '"done":2,"total":3' quiet.localhost /_web/project.json
