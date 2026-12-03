@@ -120,7 +120,7 @@ recv)
 	last=$(jq -r '[.result[].update_id] | max // empty' <<<"$updates")
 	[ -z "$last" ] || echo "$((last + 1))" >"$state/offset"
 	jq -r --arg id "$id" '.result[].message | select(. != null and .chat.id == ($id | tonumber) and .text != null)
-		| ((.reply_to_message.text // "") | capture("^\\[(?<k>[^\\]]+)\\]").k // "?") + "\t" + (.text | gsub("\n"; " "))' <<<"$updates"
+		| ((.reply_to_message.text // "") | capture("^\\[(?<k>[^\\]]+)\\]").k // "?") + "\t" + (.text | gsub("[\n\t]"; " "))' <<<"$updates"
 	;;
 *)
 	die "away|pair|send|flush|recv"
