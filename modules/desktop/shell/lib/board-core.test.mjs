@@ -58,6 +58,11 @@ test("a board of a newer shape than this reader knows is left unread", { skip: !
   assert.equal(parse(JSON.stringify({ ...JSON.parse(real), v: 3 })), null)
 })
 
+test("a board of version 1 or 2 is read, the shell reading neither one's load nor memory", () => {
+  const b = board([card(1, "doing")])
+  for (const v of [1, 2]) assert.deepEqual(parse(JSON.stringify({ ...b, v })), b, `v${v}`)
+})
+
 test("the asking cards are those with a question open, whatever their column", () => {
   const b = board([card(1, "doing"), card(2, "done", { ask }), card(3, "todo", { ask })])
   assert.deepEqual(asking(b).map((t) => t.id), [2, 3])
