@@ -1,5 +1,5 @@
 import Gtk from "gi://Gtk?version=4.0"
-import { hoverPopover } from "../lib/hover"
+import { hoverPopover, useCard } from "../lib/hover"
 import { METRICS, MetricDetail } from "./Perf"
 import { Panel, LazyPopover, RuleV } from "../lib/tui"
 import { spark } from "../lib/format"
@@ -9,9 +9,10 @@ import { tier } from "../lib/perf"
 // hover drops the metric's detail pane straight off the cell.
 const SPARK_CELLS = 10
 function PerfCell({ m, icon }: { m: (typeof METRICS)[number]; icon: string }) {
+  const card = useCard(`perf-${m.key.toLowerCase()}`)
   const cls = m.frac((f) => ["cell", "perf", tier(f, m.breaks)])
   return (
-    <menubutton cssClasses={cls} direction={Gtk.ArrowType.DOWN} visible={m.ok ?? true} $={(self) => hoverPopover(self, "bar")}>
+    <menubutton cssClasses={cls} direction={Gtk.ArrowType.DOWN} visible={m.ok ?? true} $={(self) => card(hoverPopover(self, "bar"))}>
       {/* icon + spark only; the number is the tooltip and the popover */}
       <box spacing={3} tooltipText={m.num((n) => `${m.key.toLowerCase()} ${n.trim()}`)}>
         <label cssClasses={["icon"]} label={icon} xalign={0.5} />

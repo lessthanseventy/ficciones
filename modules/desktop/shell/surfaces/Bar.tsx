@@ -1,5 +1,5 @@
 import { capture, hypr } from "../lib/hypr"
-import { hoverPopover, cards, type HoverPop } from "../lib/hover"
+import { hoverPopover, cards, useCard, type HoverPop } from "../lib/hover"
 import { OrchestratorCard } from "../panes/OrchestratorCard"
 import { nextUp, untilText } from "../lib/nextup"
 import { kbd, layoutShort } from "../lib/kbd"
@@ -52,6 +52,7 @@ function chargeLimit(): number {
 }
 
 function BatteryCell() {
+  const card = useCard("battery")
   const bat = Battery.get_default()
   if (!bat.isPresent) return <box />
   const profiles = PowerProfiles.get_default()
@@ -76,7 +77,7 @@ function BatteryCell() {
   const scroll = new Gtk.EventControllerScroll({ flags: Gtk.EventControllerScrollFlags.VERTICAL })
   scroll.connect("scroll", (_, __, dy) => { stepBrightness(dy > 0 ? -0.05 : 0.05); return true })
   return (
-    <menubutton cssClasses={cls((c) => ["cell", "clickable", "perf", ...c])} direction={Gtk.ArrowType.DOWN} $={(self) => self.add_controller(scroll)}>
+    <menubutton cssClasses={cls((c) => ["cell", "clickable", "perf", ...c])} direction={Gtk.ArrowType.DOWN} $={(self) => { card(hoverPopover(self, "bar")); self.add_controller(scroll) }}>
       <box spacing={4}>
         <label
           cssClasses={["icon"]}

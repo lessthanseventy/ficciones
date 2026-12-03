@@ -3,13 +3,14 @@ import Bluetooth from "gi://AstalBluetooth"
 import Gio from "gi://Gio?version=2.0"
 import { For, createBinding, createComputed } from "ags"
 import { Panel, RuleH } from "../lib/tui"
-import { hoverPopover } from "../lib/hover"
+import { hoverPopover, useCard } from "../lib/hover"
 
 // Vala async methods reach GJS as callback-style; promisify once so they can be awaited.
 Gio._promisify(Bluetooth.Device.prototype, "connect_device", "connect_device_finish")
 Gio._promisify(Bluetooth.Device.prototype, "disconnect_device", "disconnect_device_finish")
 
 export function BtItem() {
+  const card = useCard("bt")
   const bt = Bluetooth.get_default()
   const powered = createBinding(bt, "isPowered")
   const connected = createBinding(bt, "isConnected")
@@ -35,7 +36,7 @@ export function BtItem() {
   }
 
   return (
-    <menubutton cssClasses={cls} direction={Gtk.ArrowType.RIGHT} $={(self) => hoverPopover(self, "rail")}>
+    <menubutton cssClasses={cls} direction={Gtk.ArrowType.RIGHT} $={(self) => card(hoverPopover(self, "rail"))}>
       <box orientation={Gtk.Orientation.VERTICAL}>
         <label cssClasses={["icon"]} label={"\u{f00af}"} />
         <label cssClasses={["sm"]} label={label} />

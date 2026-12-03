@@ -4,9 +4,10 @@ import { For, With, createBinding, createComputed } from "ags"
 import { execAsync } from "ags/process"
 import { meter } from "../lib/format"
 import { Panel, RuleH } from "../lib/tui"
-import { hoverPopover } from "../lib/hover"
+import { hoverPopover, useCard } from "../lib/hover"
 
 export function NetItem() {
+  const card = useCard("net")
   const net = Network.get_default()
   const wifi = createBinding(net, "wifi")
   const primary = createBinding(net, "primary")
@@ -27,7 +28,7 @@ export function NetItem() {
   }
 
   return (
-    <menubutton cssClasses={cls} direction={Gtk.ArrowType.RIGHT} $={(self) => hoverPopover(self, "rail")}>
+    <menubutton cssClasses={cls} direction={Gtk.ArrowType.RIGHT} $={(self) => card(hoverPopover(self, "rail"))}>
       <box orientation={Gtk.Orientation.VERTICAL}>
         <label cssClasses={["icon"]} label={icon} />
         <label cssClasses={["sm"]} label={label} />

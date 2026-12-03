@@ -4,6 +4,7 @@
 // the surface starts a grace timer that closes. `hover: true` keeps the old dwell-to-open —
 // the rail's workspace strips only.
 import Gtk from "gi://Gtk?version=4.0"
+import { onCleanup } from "ags"
 import { timeout, type Timer } from "ags/time"
 import { setting } from "./settings"
 
@@ -96,3 +97,10 @@ export type HoverPop = ReturnType<typeof hoverPopover>
 
 /** Cards by name, for `astal-shell pop card <name>` (a driven pass screenshots a card it cannot hover). */
 export const cards = new Map<string, HoverPop>()
+
+/** Call in a component's body: the returned function names its popover a card, and the name goes when the component does. */
+export function useCard(name: string): (pop: HoverPop) => HoverPop {
+  let mine: HoverPop | null = null
+  onCleanup(() => { if (cards.get(name) === mine) cards.delete(name) })
+  return (pop) => { mine = pop; cards.set(name, pop); return pop }
+}

@@ -1,6 +1,6 @@
 import Gtk from "gi://Gtk?version=4.0"
 import { Panel, RuleH } from "../lib/tui"
-import { hoverPopover, type HoverPop } from "../lib/hover"
+import { hoverPopover, useCard, type HoverPop } from "../lib/hover"
 import { vpn, mullvad, mullvadToggle, wgConfigs, wgToggle } from "../lib/vpn"
 
 /**
@@ -9,10 +9,11 @@ import { vpn, mullvad, mullvadToggle, wgConfigs, wgToggle } from "../lib/vpn"
  */
 export function VpnItem() {
   let pop: HoverPop | null = null
+  const card = useCard("vpn")
   const cls = vpn((v) => ["item", "vpn", ...(v.length ? ["live"] : ["dim"])])
   const configs = wgConfigs()
   return (
-    <menubutton cssClasses={cls} direction={Gtk.ArrowType.RIGHT} tooltipText={vpn((v) => (v.length ? `vpn up: ${v.join(", ")}` : "no tunnel up"))} $={(self) => { pop = hoverPopover(self, "rail") }}>
+    <menubutton cssClasses={cls} direction={Gtk.ArrowType.RIGHT} tooltipText={vpn((v) => (v.length ? `vpn up: ${v.join(", ")}` : "no tunnel up"))} $={(self) => { pop = card(hoverPopover(self, "rail")) }}>
       <box orientation={Gtk.Orientation.VERTICAL} halign={Gtk.Align.CENTER}>
         <label cssClasses={["icon"]} label={"\u{f0582}"} />
         <label cssClasses={["sm"]} label={vpn((v) => (v.length ? "on" : "off"))} />
