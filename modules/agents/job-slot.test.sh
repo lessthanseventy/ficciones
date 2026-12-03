@@ -14,7 +14,7 @@ hot() { echo 97000 >"$tmp/temp"; }
 idle() { echo "0.50 0.50 0.50 1/100 1" >"$tmp/loadavg"; }
 loaded() { echo "17.00 0 0 1/100 1" >"$tmp/loadavg"; }
 busy() { job-slot --status | sed 's/.*busy=\([0-9]*\).*/\1/'; }
-# sizing runs against a fake i7-13700H layout (P 0-11, E 12-19, four kept: 16 CPUs, 4 slots)
+# sizing runs against a fake i7-13700H layout (P 0-11, E 12-19, four kept: 16 CPUs, 16 slots)
 mkdir -p "$tmp/size/cpu_core" "$tmp/size/cpu_atom"
 echo 0-11 >"$tmp/size/cpu_core/cpus"
 echo 12-19 >"$tmp/size/cpu_atom/cpus"
@@ -45,8 +45,8 @@ is "heat takes no slot" "$(slots)" "16"
 is "the status line carries the temperature" "$(status | sed 's/.*temp=\([0-9]*\).*/\1/')" "97"
 cool
 mem 6
-is "one fewer under the memory floor" "$(slots)" "15"
-is "memory is named" "$(status | cut -d' ' -f1-4)" "slots=15 of 16: memory"
+is "the pool is halved under the memory floor" "$(slots)" "8"
+is "memory is named" "$(status | cut -d' ' -f1-4)" "slots=8 of 16: memory"
 mem 3
 is "one slot under half the floor" "$(slots)" "1"
 mem 32
@@ -57,7 +57,7 @@ is "JOB_SLOT_LOAD_TARGET sets the target" "$(JOB_SLOT_LOAD_TARGET=12 status | se
 hot
 mem 6
 loaded
-is "heat, memory and load together: memory alone cuts" "$(status | cut -d' ' -f1-4)" "slots=15 of 16: memory"
+is "heat, memory and load together: memory alone cuts" "$(status | cut -d' ' -f1-4)" "slots=8 of 16: memory"
 cool
 mem 32
 idle
@@ -103,6 +103,18 @@ grep -q "all 1 slots busy, waiting" "$tmp/err"
 is "the wait is said" "$?" "0"
 grep -q "got slot 0 after" "$tmp/err"
 is "the slot it got is said" "$?" "0"
+# a run that finds no slot leaves no admission stamp, so it costs the others no stagger
+job-slot sleep 6 &
+for _ in $(seq 50); do
+	[ "$(busy)" = 1 ] && break
+	sleep 0.1
+done
+stamp=$(cat "$tmp/slots/admitted")
+sleep 2.2
+JOB_SLOT_STAGGER=2 timeout 1.5 job-slot echo never 2>/dev/null
+is "a run that got no slot stamps no admission" "$(cat "$tmp/slots/admitted")" "$stamp"
+kill %1 2>/dev/null
+wait
 wait
 mkdir "$tmp/four" && mkdir "$tmp/four/cpu_core" "$tmp/four/cpu_atom" && echo 0-1 >"$tmp/four/cpu_core/cpus" && echo 2-3 >"$tmp/four/cpu_atom/cpus"
 is "a run's nix builds get its CPUs as cores" "$(
