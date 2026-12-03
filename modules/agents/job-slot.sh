@@ -13,7 +13,8 @@
 # The runs running split heavy_cpus (below) by weight, and every start and end of a run re-pins
 # them all live (a lone run gets the whole set, two get halves). nice and io class are the caller's.
 # JOB_SLOT_WEIGHT=N makes a run hold N slots (capped at the open slot count) for its whole length.
-# A run's NIX_CONFIG gets `cores = <its CPUs at start>`, so nix-daemon's builds for it stay that wide.
+# A run's NIX_CONFIG gets `cores = <its CPUs at start>`, so nix-daemon's builds for it stay that wide,
+# and `eval-cache = false`, so runs evaluating at once never meet on the shared eval-cache SQLite.
 dir=${JOB_SLOT_DIR:-${XDG_RUNTIME_DIR:-/tmp}/job-slots}
 mkdir -p "$dir"
 
