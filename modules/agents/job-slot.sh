@@ -48,6 +48,9 @@ slot_cpus() {
 	for s in "$@"; do
 		if [ "$s" -eq $((max - 1)) ]; then out+=("${all[@]:$((s * per))}"); else out+=("${all[@]:$((s * per)):per}"); fi
 	done
+	# More slots than CPUs (a JOB_SLOTS override) leaves a high slot no slice: it shares the whole
+	# set rather than run unpinned.
+	[ "${#out[@]}" -gt 0 ] || out=("${all[@]}")
 	(
 		IFS=,
 		echo "${out[*]}"
