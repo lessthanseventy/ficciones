@@ -15,7 +15,7 @@
   ...
 }:
 let
-
+  projects = "${config.home.homeDirectory}/projects";
   menardScopeBin = pkgs.writeShellScript "menard-scope" (
     "PATH=${pkgs.jq}/bin:${pkgs.coreutils}/bin:$PATH\n" + builtins.readFile ./menard-scope.sh
   );
@@ -82,10 +82,10 @@ in
     allow='${builtins.toJSON allowRules}'
     env='${builtins.toJSON sessionEnv}'
     dead='["Write(~/projects/*/.worktrees/**)","Write(~/.cache/babylon/work/**)","mcp__plugin_menard_menard__edit","mcp__plugin_menard_menard__write","mcp__tlon"]'
-    arena="$HOME/projects/arena"
+    arena="${projects}/arena"
     has_arena=false
     [ -f "$arena/hooks/hooks.json" ] && has_arena=true
-    babylon="$HOME/projects/babylon"
+    babylon="${projects}/babylon"
     has_babylon=false
     [ -f "$babylon/hooks/hooks.json" ] && has_babylon=true
     $has_arena || echo "claude: no arena plugin at $arena, sessions start without it; mise run stack:clone" >&2

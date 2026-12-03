@@ -11,10 +11,10 @@
 }:
 let
   home = config.home.homeDirectory;
-  arenaRepo = "${home}/projects/arena";
-  babylonBin = "${home}/projects/babylon/bin/babylon";
-  # Repos whose landings wait on their local main for `babylon push`; every other repo pushes on landing.
-  offerRepos = "arena:babylon:ficciones:menard:excessibility:asterion:tlon";
+  projects = "${home}/projects";
+  arenaRepo = "${projects}/arena";
+  babylonRepo = "${projects}/babylon";
+  babylonBin = "${babylonRepo}/bin/babylon";
   # repo=unit: the systemd user unit that runs each repo's build, so the board can say when one
   # has been up since before its repo's last install. The shell is built from this repo.
   repoUnits = "babylon=babylon.service:ficciones=astal-shell.service";
@@ -99,7 +99,7 @@ in
     ''}
     ${webName}
     if [ -x ${babylonBin} ]; then
-      if out=$(BABYLON_OFFER=${offerRepos} BABYLON_UNITS=${repoUnits} \
+      if out=$(BABYLON_UNITS=${repoUnits} \
         PATH=${config.home.profileDirectory}/bin:${lib.makeBinPath [ pkgs.coreutils ]}:$PATH \
         run ${babylonBin} install 2>&1); then
         printf '%s\n' "$out"
@@ -107,7 +107,7 @@ in
         printf 'babylon: install failed: %s\n' "$(printf '%s\n' "$out" | tail -n 1)" >&2
       fi
     else
-      echo "babylon: no checkout at ${home}/projects/babylon, service not installed; mise run stack:clone" >&2
+      echo "babylon: no checkout at ${babylonRepo}, service not installed; mise run stack:clone" >&2
     fi
   '';
 }

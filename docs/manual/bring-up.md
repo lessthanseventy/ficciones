@@ -17,5 +17,3 @@ starts itself when they are missing.
 4. `babylon restore ~/.local/share/babylon/backup/babylon.sql` brings the tickets, journal and asks
    back.
 
-`BABYLON_OFFER` (`modules/agents/babylon.nix`) names the repos whose landings wait on their local
-`main` for `babylon push`: arena, babylon, ficciones, menard, excessibility, asterion and tlon. Every other repo pushes to origin on landing.
