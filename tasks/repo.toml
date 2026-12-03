@@ -142,6 +142,10 @@ run = "modules/agents/session.test.sh"
 description = "NAME.localhost reaches the service on NAME.sock through the proxy, a project with no socket gets its page: work, sessions and last gate from babylon's board above what was shown, home.localhost names every service with its state, on loopback only"
 run = 'CADDY="$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#caddy)/bin/caddy" SOCAT="$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#socat)/bin/socat" modules/web/web.test.sh'
 
+["check:web-a11y"]
+description = "home.localhost and a project page, loaded in a browser through the proxy in each palette's web.css, pass axe-core at 1280 and 390 wide (excessibility)"
+run = 'CADDY="$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#caddy)/bin/caddy" SOCAT="$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#socat)/bin/socat" modules/web/a11y.test.sh'
+
 ["check:shader-host"]
 description = "the backdrop's shaders compile, draw and keep to their frame cap on a headless Sway with no Xwayland, on the GPU"
 run = "modules/desktop/shader-host/headless-test.sh"
@@ -157,7 +161,7 @@ run = "command -v ags >/dev/null || { echo 'SKIPPED check:shell — no ags on PA
 
 ["check"]
 description = "Everything green: the names gate, arena's shared-names list, the cap hook, the session hook and command, the mods' tests, the desktop shell's gate, the manual's drift check, and the flake"
-depends = ["check:names", "check:arena-contracts", "check:secrets", "check:stack", "check:stack-script", "check:try-script", "check:try", "check:sandbox", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:stock-settings", "check:claude-profile", "check:claude-profiles", "check:funes-settings", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:web", "check:switch-reload", "check:restart-pending", "check:arena-ticket", "check:sandbox-sweep", "check:tmux-done", "check:session-sweep", "check:hypr-dpms", "check:hypr-nested", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shader-host", "check:shell", "manual:check", "flake:check"]
+depends = ["check:names", "check:arena-contracts", "check:secrets", "check:stack", "check:stack-script", "check:try-script", "check:try", "check:sandbox", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:stock-settings", "check:claude-profile", "check:claude-profiles", "check:funes-settings", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:web", "check:web-a11y", "check:switch-reload", "check:restart-pending", "check:arena-ticket", "check:sandbox-sweep", "check:tmux-done", "check:session-sweep", "check:hypr-dpms", "check:hypr-nested", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shader-host", "check:shell", "manual:check", "flake:check"]
 
 ["stack:clone"]
 description = "clone arena, babylon and menard beside this checkout (BABYLON_PROJECTS, default ~/projects; remotes from STACK_REMOTE) and run each one's install; one already there is left alone"
