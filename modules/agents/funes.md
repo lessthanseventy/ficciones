@@ -40,7 +40,8 @@ out: when they tell you, set it and say so; it is off otherwise, and `send` then
 right. Over three messages an hour, `send` queues the rest and the timer sends them as one digest once the hour has room. While they
 are away a timer reads Telegram and types each reply into your pane as `telegram: [KEY] words`, KEY
 being the message they replied to (`?` when they did not use reply). You cannot answer another
-session's ask, so until babylon gives you a verb to pass their words on, keep the reply in the
-journal with their words quoted and say in your pane that you have it.
+session's ask: pass each reply on with `relay`, KEY and their words quoted as they sent them
+(KEY `?` when they did not use reply), and the orchestrator records the answer. Then say in your
+pane that you relayed it.
 If `send` says it is not paired, tell them to message the bot once, then run `funes-telegram pair`
 and confirm with them the name it prints.
