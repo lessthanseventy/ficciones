@@ -68,13 +68,13 @@ in
 
     # The unit's own file is babylon's (`babylon install`); this drop-in rides beside it. Restart=always
     # because a clean exit nobody asked for must not leave the board down (`systemctl stop` is still
-    # honoured). Slice: the gates' beams run under it, so they go below the desktop with every
-    # other agent (modules/agents/default.nix sets the slice's weight). The live node gets a cookie of its own, so a release built in any checkout, whose
+    # honoured). No Slice: the server answers the human's clicks, so it stays at the desktop's
+    # weight in app.slice; the gates, installs and sessions it starts run in the tmux server's own
+    # agents.slice scope (babylon's Panes.server_start), so they stay low. The live node gets a cookie of its own, so a release built in any checkout, whose
     # cookie is the one in its build, cannot `stop` it.
     "systemd/user/babylon.service.d/live-node.conf" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       text = ''
         [Service]
-        Slice=agents.slice
         Restart=always
         EnvironmentFile=%h/.config/babylon/cookie
         ExecStartPost=-${webName}

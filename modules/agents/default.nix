@@ -234,7 +234,7 @@ in
 
   systemd.user.slices = {
     # All machine work in one cgroup: Claude sessions started by hand (the `claude` function in
-    # modules/os/zshrc), the suites they run, babylon.service (its gates) and funes. A low weight
+    # modules/os/zshrc), the suites they run, babylon's gates (in its tmux scope) and funes. A low weight
     # so the desktop, at 100, always wins what it asks for. agent-tier.sh ranks the sessions inside.
     # Core pinning (agent-work.sh, job-slot.sh) still keeps suites off the P-cores: all-core load
     # drags every core's clock down, which a weight does not stop.
