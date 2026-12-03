@@ -55,7 +55,7 @@ test("the golden file still holds every field the shell reads, of the type it re
 })
 
 test("a board of a newer shape than this reader knows is left unread", { skip: !real }, () => {
-  assert.equal(parse(JSON.stringify({ ...JSON.parse(real), v: 2 })), null)
+  assert.equal(parse(JSON.stringify({ ...JSON.parse(real), v: 3 })), null)
 })
 
 test("the asking cards are those with a question open, whatever their column", () => {

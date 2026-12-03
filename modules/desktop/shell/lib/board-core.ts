@@ -65,7 +65,7 @@ const found = (raw: unknown): Found[] =>
   Array.isArray(raw) ? raw.filter((t) => typeof t?.id === "number" && typeof t?.title === "string").map((t) => ({ id: t.id, title: t.title, status: String(t.status), repo: String(t.repo ?? "") })) : []
 
 /** the shape's major version this reader knows; a newer file is left unread, so the last good board stays */
-const VERSION = 1
+const VERSION = 2
 
 function withIdle(auto: Board["auto"] & { idle?: unknown }): Board["auto"] {
   const { idle: raw, ...rest } = auto
