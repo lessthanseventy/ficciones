@@ -39,7 +39,6 @@ window.deck { background: $ground; }
 // ── the drawer ─────────────────────────────────────────────────────────────
 window.deck-drawer { background: transparent; }
 .sheet.bottom { border-right: none; border-top: $rule solid $structure; padding: 0 $sp-3 $sp-3; }
-.card-log   .panel-title { color: $body; }
 .card-timer .big { font-size: 26px; }
 .deck-filters {
   min-height: $cell-h;
