@@ -17,7 +17,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .answering .tower i.on { background: var(--live); }
 .erroring .tower i.on { background: var(--alarm); }
 .erroring .tower { border-color: var(--alarm); }
-.site .tower i { background: var(--body); }
+.site .tower i, .project .tower i { background: var(--body); }
 .roof { width: 4px; height: 28px; background: var(--border-inactive); }
 .answering .roof::after { content: ""; display: block; width: 18px; height: 10px; margin-left: 4px; background: var(--live); }
 .copy .tower { background: transparent; border: 2px dashed var(--structure); background-image: linear-gradient(45deg, transparent 47%, var(--structure) 47% 53%, transparent 53%); background-size: 40px 40px; }
@@ -32,7 +32,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .chip { padding: 0 10px; color: var(--field-ink); }
 .chip.answering { background: var(--live-field); }
 .chip.erroring { background: var(--alarm-field); }
-.chip.site { background: var(--accent-field); }
+.chip.site, .chip.project { background: var(--accent-field); }
 .chip.silent { background: var(--panel); color: var(--inactive); outline: 1px solid var(--border-inactive); }
 .of { color: var(--meta); }
 
@@ -42,7 +42,7 @@ th { text-align: left; font-size: 18px; padding: 8px 18px; border-bottom: 1px so
 td { padding: 9px 18px; border-bottom: 1px solid var(--edge); }
 td.what { color: var(--prose); }
 td a { text-decoration: none; }
-.dot.answering { color: var(--live); } .dot.silent { color: var(--inactive); } .dot.erroring { color: var(--alarm); } .dot.site { color: var(--key); }
+.dot.answering { color: var(--live); } .dot.silent { color: var(--inactive); } .dot.erroring { color: var(--alarm); } .dot.site, .dot.project { color: var(--key); }
 tr:focus-within td, tr:focus-within td *, tr:focus-within .dot { background: var(--cursor-field); color: var(--field-ink); }
 
 footer { padding: 10px 32px; font-size: 16px; border-top: 1px solid var(--edge); }

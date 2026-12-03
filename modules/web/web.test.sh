@@ -35,6 +35,22 @@ CADDY
 
 "$caddy" run --config "$t/demo.caddy" --adapter caddyfile >"$t/demo.log" 2>&1 &
 pids+=($!)
+backend=$(free_port)
+cat >"$t/ported.caddy" <<CADDY
+{
+	admin off
+	auto_https off
+}
+http://:$backend {
+	bind 127.0.0.1
+	respond "port answered"
+}
+CADDY
+"$caddy" run --config "$t/ported.caddy" --adapter caddyfile >"$t/ported.log" 2>&1 &
+pids+=($!)
+printf '%s\n' "$backend" >"$t/web/ported.port"
+printf 'not a port' >"$t/web/junk.port"
+WEB_SOCKETS=$t/web "$here/web-ports.sh"
 for _ in 1 2 3 4 5; do
 	port=$(free_port)
 	tls=$(free_port)
@@ -126,6 +142,8 @@ tlsgot=$(curl -sk --resolve "demo.localhost:$tls:127.0.0.1" "https://demo.localh
 
 expect "a name reaches its socket" "demo answered 200" demo.localhost
 expect "a name with no socket" " 502" nothere.localhost
+expect "a NAME.port reaches its loopback port" "port answered 200" ported.localhost
+expect "a NAME.port that is no port is no route" " 502" junk.localhost
 contains "a project's root is its page" '/_web/project.js' quiet.localhost
 contains "the page's rows are babylon's" '"open":2' quiet.localhost /_web/project.json
 contains "the work row names the goal's progress, a try step counted" '"done":2,"total":3' quiet.localhost /_web/project.json
@@ -148,10 +166,10 @@ contains "the front page's script is served" 'status.json' home.localhost /_web/
 expect "a NAME.site directory is served as files" "docs index 200" docs.localhost
 status=$(curl -s --resolve "home.localhost:$port:127.0.0.1" "http://home.localhost:$port/status.json")
 states=$(jq -cS '[.services[] | {(.name): .state}] | add' <<<"$status" 2>/dev/null)
-[ "$states" = '{"broken":"erroring","dead":"silent","demo":"answering","docs":"site"}' ] ||
+[ "$states" = '{"broken":"erroring","dead":"silent","demo":"answering","docs":"site","ported":"answering","quiet":"project","shown":"project"}' ] ||
 	fail "status names each socket's state: [$states] from [${status:0:600}]"
 mkdir "$t/none"
-none=$(printf 'GET / HTTP/1.0\r\n\r\n' | WEB_SOCKETS=$t/none "$here/web-status.sh" | tail -1)
+none=$(printf 'GET / HTTP/1.0\r\n\r\n' | WEB_SOCKETS=$t/none WEB_PROJECTS=$t/none "$here/web-status.sh" | tail -1)
 jq -e '.services == []' <<<"$none" >/dev/null 2>&1 || fail "status with no names: [$none]"
 jq -e '.services[] | select(.name == "demo") | .title == "the demo" and .repo == "~/projects/demo" and (.since | type) == "number"' \
 	<<<"$status" >/dev/null 2>&1 || fail "status carries the manifest and since: [${status:0:600}]"

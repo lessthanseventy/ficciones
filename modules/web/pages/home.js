@@ -22,7 +22,7 @@ const age = (since) => {
   return `${m}m`;
 };
 
-const what = (s) => s.title || (s.copy_of ? "" : "no manifest");
+const what = (s) => s.title || (s.copy_of ? "" : s.state === "project" ? "a project" : "no manifest");
 
 // A copy stands right after the service it copies.
 const place = (s) => (s.copy_of ? `${s.copy_of}\u0001${s.name}` : s.name);
@@ -48,12 +48,12 @@ function building(s) {
 }
 
 function row(s) {
-  const marks = { answering: "●", silent: "○", erroring: "✕", site: "◆" };
+  const marks = { answering: "●", silent: "○", erroring: "✕", site: "◆", project: "▫" };
   const tr = el("tr", {},
     el("td", { className: `dot ${s.state}`, textContent: marks[s.state] }),
     el("td", {}, el("a", { href: link(s.name), textContent: s.name })),
     el("td", { className: "what" }, what(s), ...(s.copy_of ? [el("span", { className: "of", textContent: ` copy of ${s.copy_of}` })] : [])),
-    el("td", { textContent: s.kind || (s.state === "site" ? "site" : "app") }),
+    el("td", { textContent: s.kind || (s.state === "site" || s.state === "project" ? s.state : "app") }),
     el("td", { textContent: s.state === "answering" || s.state === "erroring" ? age(s.since) : "—" }));
   tr.querySelector("a").dataset.name = s.name;
   return tr;
@@ -67,7 +67,7 @@ function showDetail(s) {
     el("div", {}, el("h2", { textContent: s.name }), el("a", { href: link(s.name), textContent: `${s.name}.localhost` })),
     field("what", what(s)),
     field("state", el("span", { className: `chip ${s.state}`, textContent: s.state }),
-      s.state === "silent" ? "" : ` ${s.state === "site" ? "built" : "up"} ${age(s.since)}${s.state === "site" ? " ago" : ""}`),
+      s.state === "silent" || s.state === "project" ? "" : ` ${s.state === "site" ? "built" : "up"} ${age(s.since)}${s.state === "site" ? " ago" : ""}`),
     field(s.copy_of ? "a copy of" : "repo · copies",
       s.copy_of || [s.repo, copies.join(", ")].filter(Boolean).join(" · ") || "—"));
   // #detail is a live region: replacing it with the same text would be read out on every refresh.
@@ -79,7 +79,7 @@ function render() {
   const answering = services.filter((s) => s.state === "answering").length;
   document.getElementById("count").textContent = services.length ? `${answering} of ${services.length} answering` : "";
   if (!services.length) {
-    view.replaceChildren(el("p", { className: "empty", textContent: "Nothing named yet: a socket at $XDG_RUNTIME_DIR/web/NAME.sock is NAME.localhost." }));
+    view.replaceChildren(el("p", { className: "empty", textContent: "Nothing named yet: a socket at $XDG_RUNTIME_DIR/web/NAME.sock, or a port in NAME.port, is NAME.localhost." }));
     return showDetail(null);
   }
   const ordered = order(services);

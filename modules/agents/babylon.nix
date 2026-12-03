@@ -18,6 +18,13 @@ let
   # repo=unit: the systemd user unit that runs each repo's build, so the board can say when one
   # has been up since before its repo's last install. The shell is built from this repo.
   repoUnits = "babylon=babylon.service:ficciones=astal-shell.service";
+  # babylon.localhost: the web proxy reads NAME.port and NAME.json from the runtime dir, which is empty at every boot.
+  webName = pkgs.writeShellScript "babylon-web-name" ''
+    d=''${XDG_RUNTIME_DIR:-}/web
+    [ -d "$d" ] || exit 0
+    printf '4050\n' >"$d/babylon.port"
+    printf '%s\n' '{"title": "the tickets board", "repo": "~/projects/babylon"}' >"$d/babylon.json"
+  '';
 in
 {
   home.packages = [
@@ -68,6 +75,7 @@ in
         [Service]
         Restart=always
         EnvironmentFile=%h/.config/babylon/cookie
+        ExecStartPost=-${webName}
       '';
     };
   };
@@ -87,6 +95,7 @@ in
         run touch "${config.xdg.cacheHome}/babylon/restart-pending"
       fi
     ''}
+    ${webName}
     if [ -x ${babylonBin} ]; then
       if out=$(BABYLON_OFFER=${offerRepos} BABYLON_UNITS=${repoUnits} \
         PATH=${config.home.profileDirectory}/bin:${lib.makeBinPath [ pkgs.coreutils ]}:$PATH \

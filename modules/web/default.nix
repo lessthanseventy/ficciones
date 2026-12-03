@@ -2,7 +2,8 @@
 # $XDG_RUNTIME_DIR/web/NAME.sock, through one Caddy on loopback. A project under ~/projects
 # with no socket gets a page of its work, sessions and last gate from babylon's board, above what `web-show` put in its
 # show directory (at /show/). home.localhost (and bare
-# localhost) is the front page over every name: NAME.json beside a socket says what it is, NAME.site is files.
+# localhost) is the front page over every name: NAME.json beside a socket says what it is, NAME.site is files,
+# and a NAME.port (a loopback port) names a service that listens on TCP.
 # http on `port`, https on `tlsPort` with certificates from Caddy's own local CA; `mise run web:install`
 # (sudo, once) lowers the port floor to 80 and makes the system and Floorp trust that CA.
 {
@@ -30,6 +31,15 @@ let
       pkgs.jq
     ];
     text = builtins.readFile ./web-project.sh;
+  };
+  web-ports = pkgs.writeShellApplication {
+    name = "web-ports";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.diffutils
+      pkgs.systemd
+    ];
+    text = builtins.readFile ./web-ports.sh;
   };
   web-status = pkgs.writeShellApplication {
     name = "web-status";
@@ -83,6 +93,7 @@ in
             "WEB_STATUS=%t/web-status.sock"
             "WEB_PROJECT=%t/web-project.sock"
           ];
+          ExecStartPre = "${web-ports}/bin/web-ports";
           ExecStart = "${pkgs.caddy}/bin/caddy run --config ${./Caddyfile} --adapter caddyfile";
           Restart = "on-failure";
         };
@@ -109,7 +120,24 @@ in
         };
         Install.WantedBy = [ "sockets.target" ];
       };
+      # A NAME.port appearing or going changes the proxy's routes, which Caddy only reads at start.
+      paths.web-ports = {
+        Unit.Description = "routes for the NAME.port files in $XDG_RUNTIME_DIR/web";
+        Path.PathChanged = "%t/web";
+        Install.WantedBy = [ "paths.target" ];
+      };
       services = {
+        web-ports = {
+          Unit.Description = "routes for the NAME.port files, restarting the proxy when they change";
+          Service = {
+            Type = "oneshot";
+            Environment = [
+              "WEB_SOCKETS=%t/web"
+              "WEB_RESTART=1"
+            ];
+            ExecStart = "${web-ports}/bin/web-ports";
+          };
+        };
         "web-project@" = {
           Unit.Description = "a project page's rows from babylon's board, one request";
           Service = {
@@ -122,7 +150,10 @@ in
         "web-status@" = {
           Unit.Description = "home.localhost's status of every name, one request";
           Service = {
-            Environment = [ "WEB_SOCKETS=%t/web" ];
+            Environment = [
+              "WEB_SOCKETS=%t/web"
+              "WEB_PROJECTS=${config.home.homeDirectory}/projects"
+            ];
             ExecStart = "${web-status}/bin/web-status";
             StandardInput = "socket";
             StandardError = "journal";
