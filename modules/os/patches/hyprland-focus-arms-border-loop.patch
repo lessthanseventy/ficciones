@@ -5,6 +5,8 @@ Hyprland 0.57.1 attaches the loop's end callback only in onWindowMap, and only w
 animation is enabled at that moment. A window mapped before a reload turned the loop on spins
 one turn per focus and stops. onWindowFocus now arms the same callback.
 
+Upstream: not filed
+
 --- a/src/render/decorations/AnimatedDecorationGradient.cpp
 +++ b/src/render/decorations/AnimatedDecorationGradient.cpp
 @@ -72,6 +72,8 @@

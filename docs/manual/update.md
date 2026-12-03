@@ -6,8 +6,8 @@ One verb applies the checkout to the running machine, in dependency order:
 mise run machine:update      # home:switch → shell:restart
 ```
 
-Moving the pins is a separate, committable step — `mise run flake:bump` (nix inputs + the
-hand-pinned packages) — then `machine:update` applies it. Gates before either:
+Moving the pins is a separate, committable step — `mise run flake:bump` moves the nix inputs only;
+`mise run flake:pins` lists the hand-pinned packages (hyprwindowshade, tmux-tea, meatcheck, agent-desktop, dbx, the piper voices) against upstream and each patch's `Upstream:` line; one that trails is moved by editing its rev or version and hash where it is pinned. Then `machine:update` applies it. Gates before either:
 `mise run check`: the names gate, the cap hook's test, `manual:check` (this manual) and
 `flake:check` (the machine closure).
 

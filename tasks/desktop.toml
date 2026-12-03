@@ -16,8 +16,12 @@ description = "desktop: measure every screensaver hack headless (60 s each, CPU 
 run = "scripts/xss-measure.sh"
 
 ["flake:bump"]
-description = "machine: nix flake update — every input, Expert included (it builds from its own flake)"
+description = "machine: nix flake update — every input, Expert included (it builds from its own flake); the hand-pinned packages and patches are flake:pins"
 run = "nix flake update"
+
+["flake:pins"]
+description = "machine: the hand-pinned packages against upstream, and every patch's Upstream: line (read-only; flake:bump does not move these)"
+run = "scripts/flake-pins.sh"
 
 ["flake:check"]
 description = "machine: nix flake check + build this host's closures — the machine-level gate"

@@ -1,3 +1,5 @@
+Upstream: not filed
+
 diff -ruN a/src/client.vala b/src/client.vala
 --- a/src/client.vala	2026-11-14 10:58:49.856321335 -0700
 +++ b/src/client.vala	2026-11-14 10:59:15.478309673 -0700

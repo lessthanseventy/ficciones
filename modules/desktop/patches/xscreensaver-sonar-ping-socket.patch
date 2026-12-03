@@ -1,3 +1,5 @@
+Upstream: not filed
+
 --- a/hacks/glx/sonar-icmp.c
 +++ b/hacks/glx/sonar-icmp.c
 @@ -1141,7 +1141,9 @@

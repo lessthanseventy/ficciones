@@ -7,6 +7,8 @@ sets libinput to LOG_PRIORITY_DEBUG — so with logs "disabled" every click stil
 button-debounce lines to hyprland.log (1.4 MB in 9 h). With logs disabled the connection
 carries warnings and errors only. Read once at init: the level does not follow a live reload.
 
+Upstream: not filed
+
 --- a/src/Compositor.cpp
 +++ b/src/Compositor.cpp
 @@ -300,9 +300,12 @@
