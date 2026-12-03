@@ -7,7 +7,9 @@
 # hot (>=95°C), when MemAvailable is under JOB_SLOT_MEM_FLOOR_KB (8 GB; one slot under half of
 # it), and when the load is above those CPUs.
 # Slots are flock'd files; a lock dies with its holder, so a killed run never strands one.
-# A run in a slot is pinned to heavy_cpus (below); nice and io class are the caller's.
+# A run in a slot is pinned to its share of heavy_cpus (below): slot i owns the i-th of the pool's full-size equal
+# slices, so two runs never ask for more CPUs than the machine has. A run holding several slots gets
+# their slices together. nice and io class are the caller's.
 # JOB_SLOT_WEIGHT=N makes a run hold N slots (capped at the open slot count) for its whole length.
 dir=${JOB_SLOT_DIR:-${XDG_RUNTIME_DIR:-/tmp}/job-slots}
 mkdir -p "$dir"
@@ -30,6 +32,25 @@ heavy_cpus() {
 	(
 		IFS=,
 		echo "${cpus[*]}"
+	)
+}
+
+# The CPUs of the slots in $@: each slot's equal share of heavy_cpus, the last one taking the
+# remainder. Empty where heavy_cpus is.
+slot_cpus() {
+	local all=() per i s out=() c
+	for c in $(heavy_cpus | tr , ' '); do
+		if [[ $c == *-* ]]; then mapfile -t -O "${#all[@]}" all < <(seq "${c%-*}" "${c#*-}"); else all+=("$c"); fi
+	done
+	[ "${#all[@]}" -gt 0 ] || return 0
+	per=$((${#all[@]} / max))
+	[ "$per" -ge 1 ] || per=1
+	for s in "$@"; do
+		if [ "$s" -eq $((max - 1)) ]; then out+=("${all[@]:$((s * per))}"); else out+=("${all[@]:$((s * per)):per}"); fi
+	done
+	(
+		IFS=,
+		echo "${out[*]}"
 	)
 }
 
@@ -138,8 +159,9 @@ while :; do
 		# The command gets no copy of the lock fds, so a daemon it leaves running never holds a slot.
 		(
 			for fd in "${fds[@]}"; do exec {fd}>&-; done
-			# A session's plain commands stay on the E-cores; a run in a slot gets the fast ones too.
-			pin=$(heavy_cpus)
+			# A session's plain commands stay on the E-cores; a run in a slot gets the fast ones too,
+			# but only its own slice of them.
+			pin=$(slot_cpus "${got[@]}")
 			[ -z "$pin" ] || set -- taskset -c "$pin" "$@"
 			JOB_SLOT=${got[0]} exec "$@"
 		)

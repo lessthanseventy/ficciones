@@ -105,6 +105,20 @@ if [ "$(nproc --all)" -ge 4 ]; then
 		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 bash "$here/agent-work.sh" "$allowed")" "2-3"
 	is "menard's direct job-slot run is widened too" \
 		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 taskset -c 2-3 job-slot sh -c "$allowed")" "1-3"
+	# a slot's share: CPUs 1-3 (P 0-1 with 0 kept, E 2-3) over three slots is one CPU each
+	is "slot 0 of three runs on its one CPU" \
+		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=3 job-slot sh -c "$allowed")" "1"
+	is "two runs at once sit on different CPUs" \
+		"$( (
+			CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=3 job-slot sh -c "sleep 1; $allowed" &
+			sleep 0.3
+			CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=3 job-slot sh -c "$allowed"
+			wait
+		) | sort | tr '\n' ' ')" "1 2 "
+	is "a weight of 2 gets two slices" \
+		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=3 JOB_SLOT_WEIGHT=2 job-slot sh -c "$allowed")" "1-2"
+	is "the last slot takes the remainder" \
+		"$(CPU_SYSFS="$tmp/sys" JOB_SLOT_KEEP=1 JOB_SLOTS=2 JOB_SLOT_WEIGHT=2 job-slot sh -c "$allowed")" "1-3"
 	# the default keep (four threads) on the i7-13700H layout: P 0-11, E 12-19
 	if [ "$(nproc --all)" -ge 20 ]; then
 		echo 0-11 >"$tmp/sys/cpu_core/cpus"
