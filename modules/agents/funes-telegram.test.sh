@@ -64,6 +64,35 @@ check test "$(awk -F'\t' '$1 > 0' "$work/state/sent" | wc -l)" = 1
 check test "$(ft send z zed)" = "already sent: z"
 
 echo '{"ok":true,"result":[{"update_id":8,"message":{"chat":{"id":77},"text":"yes do it","reply_to_message":{"text":"[ask-232] it waits"}}},{"update_id":9,"message":{"chat":{"id":99},"text":"stranger"}},{"update_id":10,"message":{"chat":{"id":77},"text":"and later"}}]}' >"$work/updates"
+
+# flush: a queued note goes by itself once the hour has room, with no later send; a key that ends
+# another's is not taken for it
+: >"$work/state/sent"
+ft send x1 ex >/dev/null
+ft send x2 why >/dev/null
+check test "$(ft send ask-2232 long)" = "queued: over 2 an hour"
+check test "$(ft flush)" = ""
+check test "$(wc -l <"$work/state/queue")" = 1
+: >"$work/state/sent"
+check test "$(ft send 232 short)" = "sent: 232"
+check grep -q "ask-2232" "$work/log"
+: >"$work/state/sent"
+ft send y1 a >/dev/null
+ft send y2 b >/dev/null
+check test "$(ft send q1 late)" = "queued: over 2 an hour"
+check test "$(ft flush)" = ""
+: >"$work/state/sent"
+check test "$(ft flush)" = "flushed"
+check grep -q "Waiting on you" "$work/log"
+check test ! -s "$work/state/queue"
+check test "$(ft flush)" = ""
+check test "$(ft send q1 late)" = "already sent: q1"
+
+# what he sent before he was out is not a reply
+: >"$work/state/offset"
+ft away on >/dev/null
+check test "$(cat "$work/state/offset")" = 11
+: >"$work/state/offset"
 check test "$(ft recv)" = "$(printf 'ask-232\tyes do it\n?\tand later')"
 check test "$(cat "$work/state/offset")" = 11
 check test "$(ft away off)" = here

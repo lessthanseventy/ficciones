@@ -31,11 +31,13 @@ let
       ]
     }:$PATH
     [ "$(funes-telegram away status)" = away ] || exit 0
+    funes-telegram flush
     replies=$(funes-telegram recv)
     [ -n "$replies" ] || exit 0
     printf '%s\n' "$replies" >>"${config.xdg.stateHome}/funes-telegram/replies"
     while IFS= read -r line; do
-      tmux -L funes send-keys -l "telegram: $line"
+      # a tab in the pane is a key, not text
+      tmux -L funes send-keys -l "telegram: [$(cut -f1 <<<"$line")] $(cut -f2- <<<"$line")"
       tmux -L funes send-keys Enter
     done <<<"$replies"
   '';

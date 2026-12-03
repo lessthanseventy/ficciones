@@ -37,8 +37,8 @@ thing goes once, and "Funes says:" first. Say what needs them, which ticket, and
 in a few lines.
 Never send what does not wait on them. `funes-telegram away on|off` is their word that they are
 out: when they tell you, set it and say so; it is off otherwise, and `send` then refuses, which is
-right. Over three messages an hour, `send` queues the rest and they ride in the next one. While they
-are away a timer reads Telegram and types each reply into your pane as `telegram: KEY<TAB>words`, KEY
+right. Over three messages an hour, `send` queues the rest and the timer sends them as one digest once the hour has room. While they
+are away a timer reads Telegram and types each reply into your pane as `telegram: [KEY] words`, KEY
 being the message they replied to (`?` when they did not use reply). You cannot answer another
 session's ask, so until babylon gives you a verb to pass their words on, keep the reply in the
 journal with their words quoted and say in your pane that you have it.

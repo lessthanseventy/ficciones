@@ -4,7 +4,7 @@
 #   away on|off|status   the human's word that he is out (off by default; send refuses when off)
 #   pair                 store the chat of the latest message to the bot (once; he messages it first)
 #   send KEY TEXT        one message per KEY, at most $FUNES_TELEGRAM_CAP an hour; the rest queue
-#                        and go as one digest with the next message that is allowed
+#   flush                send the queue as one digest once the hour has room (the poller runs it)
 #   recv                 print the paired chat's new messages, one per line: KEY, a tab, the words
 #                        (KEY is the thing a reply answers, when he used Telegram's reply on a message)
 set -euo pipefail
@@ -34,10 +34,35 @@ chat() {
 	cat "$state/chat"
 }
 
+# What he sent before now is not a reply: recv starts after it.
+skip_old() {
+	local last
+	last=$(call getUpdates | jq -r '[.result[].update_id] | max // empty')
+	[ -z "$last" ] || echo "$((last + 1))" >"$state/offset"
+}
+
+# True when fewer than $cap messages went in the last hour (a digest counts once, its keys at 0).
+has_room() {
+	[ "$(awk -F'\t' -v t="$(($(date +%s) - 3600))" '$1 > t' "$state/sent" | wc -l)" -lt "$cap" ]
+}
+
+# $1 is the message. Marks every queued key sent at 0 (so it is not sent again and does not count),
+# empties the queue, and records the message itself under $2 at the current time.
+deliver() {
+	call sendMessage --data-urlencode "chat_id=$(chat)" --data-urlencode "text=$1" | jq -e .ok >/dev/null ||
+		die "Telegram refused the message"
+	printf '%s\t%s\n' "$(date +%s)" "$2" >>"$state/sent"
+	cut -f1 "$state/queue" | while read -r k; do printf '0\t%s\n' "$k"; done >>"$state/sent"
+	: >"$state/queue"
+}
+
 case "${1:-}" in
 away)
 	case "${2:-status}" in
-	on) : >"$state/away" ;;
+	on)
+		[ ! -s "$state/chat" ] || skip_old
+		: >"$state/away"
+		;;
 	off) rm -f "$state/away" ;;
 	status) ;;
 	*) die "away on|off|status" ;;
@@ -49,6 +74,7 @@ pair)
 	last=$(call getUpdates | jq -c '[.result[].message | select(. != null)] | last // empty')
 	[ -n "$last" ] || die "no message to the bot yet"
 	jq -r .chat.id <<<"$last" >"$state/chat"
+	skip_old
 	jq -r '"paired with " + ([.chat.first_name, .chat.last_name] | map(select(. != null)) | join(" ")) + (if .chat.username then " (@" + .chat.username + ")" else "" end) + ": ask him whether that is him"' <<<"$last"
 	;;
 send)
@@ -62,10 +88,8 @@ send)
 		echo "already sent: $key"
 		exit 0
 	fi
-	id=$(chat)
-	now=$(date +%s)
-	recent=$(awk -F'\t' -v t="$((now - 3600))" '$1 > t' "$state/sent" | wc -l)
-	if [ "$recent" -ge "$cap" ]; then
+	chat >/dev/null
+	if ! has_room; then
 		if ! cut -f1 "$state/queue" | grep -qxF -- "$key"; then
 			printf '%s\t%s\n' "$key" "${text//$'\n'/ }" >>"$state/queue"
 		fi
@@ -73,19 +97,19 @@ send)
 		exit 0
 	fi
 	# a queued note for this very key goes as the message, not again under the digest
-	grep -vF -- "$key"$'\t' "$state/queue" >"$state/queue.new" || true
+	awk -F'\t' -v k="$key" '$1 != k' "$state/queue" >"$state/queue.new"
 	mv "$state/queue.new" "$state/queue"
 	message="[$key] $text"
 	if [ -s "$state/queue" ]; then
 		message+=$'\n\nAlso waiting:\n'"$(awk -F'\t' '{print "- [" $1 "] " $2}' "$state/queue")"
 	fi
-	call sendMessage --data-urlencode "chat_id=$id" --data-urlencode "text=$message" | jq -e .ok >/dev/null ||
-		die "Telegram refused the message"
-	printf '%s\t%s\n' "$now" "$key" >>"$state/sent"
-	# the digest's keys are not sent again, and the digest counts once, as one message
-	cut -f1 "$state/queue" | while read -r k; do printf '0\t%s\n' "$k"; done >>"$state/sent"
-	: >"$state/queue"
+	deliver "$message" "$key"
 	echo "sent: $key"
+	;;
+flush)
+	[ -e "$state/away" ] && [ -s "$state/queue" ] && has_room || exit 0
+	deliver "Waiting on you:"$'\n'"$(awk -F'\t' '{print "- [" $1 "] " $2}' "$state/queue")" "digest-$(date +%s)"
+	echo "flushed"
 	;;
 recv)
 	id=$(chat)
@@ -99,6 +123,6 @@ recv)
 		| ((.reply_to_message.text // "") | capture("^\\[(?<k>[^\\]]+)\\]").k // "?") + "\t" + (.text | gsub("\n"; " "))' <<<"$updates"
 	;;
 *)
-	die "away|pair|send|recv"
+	die "away|pair|send|flush|recv"
 	;;
 esac
