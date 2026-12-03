@@ -42,7 +42,7 @@ body=$(jq -c --arg name "$name" '
         [$t[] | select(.status == "doing" and .claimed_by != null) | .claimed_by] as $held
         | [.plan.now[]? | select(.repo == $name)
           | {name: "#\(.ticket) \(.short // .title)", state: (.session.state // .state),
-             said: ((.session.said // "") | select(. != "") // .session.doing // null)}]
+             said: ([.session.said, .session.doing | select(. != null and . != "")] | first)}]
         + [.projects[]? | select(.repos | index($name)) | .sessions[]?
           | select(.pane as $p | $held | index($p) | not)
           | {name: (.name // .goal // .id), state: (.state // null), said: (.goal // null)}]

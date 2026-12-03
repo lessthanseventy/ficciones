@@ -84,7 +84,7 @@ pids+=("$proxy")
 "$socat" UNIX-LISTEN:"$WEB_STATUS",fork EXEC:"$here/web-status.sh" &
 pids+=($!)
 cat >"$t/board.json" <<'JSON'
-{"plan": {"now": [{"repo": "quiet", "ticket": 2, "short": "findings by layer", "state": "building", "session": {"state": "working", "doing": "Bash", "said": "drafting the layer-4 report"}}]},
+{"plan": {"now": [{"repo": "quiet", "ticket": 2, "short": "findings by layer", "state": "building", "session": {"state": "working", "doing": "Bash", "said": "drafting the layer-4 report"}}, {"repo": "quiet", "ticket": 7, "short": "silent one", "state": "building", "session": {"state": "working", "doing": "Read", "said": ""}}]},
  "projects": [{"name": "Quiet", "repos": ["quiet"], "sessions": [{"name": "the kept one", "state": "idle", "pane": "%4"}, {"name": "the same one", "state": "working", "pane": "%9"}]}, {"name": "Ghost", "repos": ["ghost"]}],
  "tickets": [
  {"id": 1, "kind": "epic", "repo": null, "status": "doing", "title": "report v1", "short": null, "epic_id": null},
@@ -169,6 +169,7 @@ contains "a project's root is its page" '/_web/project.js' quiet.localhost
 contains "the page's rows are babylon's" '"open":2' quiet.localhost /_web/project.json
 contains "the work row names the goal's progress, a try step counted" '"done":2,"total":3' quiet.localhost /_web/project.json
 contains "the sessions row names who is working and on what" '"name":"#2 findings by layer","state":"working","said":"drafting the layer-4 report"' quiet.localhost /_web/project.json
+contains "a session that has said nothing yet shows its tool" '"name":"#7 silent one","state":"working","said":"Read"' quiet.localhost /_web/project.json
 lacks "a kept session on a working ticket's pane is not a second row" '"the same one"' quiet.localhost /_web/project.json
 contains "the sessions row has the project's kept sessions" '"name":"the kept one","state":"idle"' quiet.localhost /_web/project.json
 contains "the gate row is the last finished gate, a try ticket's" '"ticket":5,"at":"2026-12-02T11:00:00Z","result":"ok","took":"Finished in 90s"' quiet.localhost /_web/project.json
