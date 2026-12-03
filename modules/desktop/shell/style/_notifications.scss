@@ -5,7 +5,7 @@ window.notifications { background: transparent; }
 .toast {
   background: $ground;
   margin-top: $sp-2;
-  &.low      { border-color: $inactive;   .panel-title { color: $inactive; } }
+  &.low      { border-color: $edge;       .panel-title { color: $inactive; } }
   &.normal   { border-color: $border-inactive; .panel-title { color: $inactive; } }
   &.critical { border-color: $alarm;   .panel-title { color: $alarm; } }
   .panel-body { padding: $sp-3 $sp-3 $sp-2; }
@@ -28,7 +28,7 @@ window.osd { background: transparent; }
   .osd-icon { font-size: 40px; color: $body; min-width: 48px; }
   .osd-bar { font-size: 26px; letter-spacing: 1px; color: $body; }
   .osd-num { font-size: 26px; color: $body; }
-  &.muted { border-color: $inactive; .panel-title, .osd-icon, .osd-bar, .osd-num { color: $inactive; } }
+  &.muted { border-color: $edge; .panel-title, .osd-icon, .osd-bar, .osd-num { color: $inactive; } }
 }
 
 // the hub's history scrolls once it outgrows the sheet; the bar is a thin amber rule

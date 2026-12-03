@@ -1,5 +1,5 @@
 // Toasts: each notification is a pane with the app name inset, urgency on the border
-// (low dim / normal amber / critical red), summary in body colour, actions as text buttons.
+// (low faintest / normal dim / critical red), summary in body colour, actions as text buttons.
 // Click dismisses; normal ones expire on their own, critical ones stay. Top right, under
 // the bar, on every monitor's primary — the design's "notifications as bordered panels".
 //
