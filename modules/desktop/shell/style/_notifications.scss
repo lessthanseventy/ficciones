@@ -10,7 +10,7 @@ window.notifications { background: transparent; }
   &.critical { border-color: $alarm;   .panel-title { color: $alarm; } }
   .panel-body { padding: $sp-3 $sp-3 $sp-2; }
   .toast-hit { padding: 0; &:hover { background: $hover; } }
-  .summary { color: $body; }
+  .summary { color: $prose; }
   .body { color: $prose; font-size: $size; }
   // notifd carries these (Slack's "Reply", a browser's "Open", pi's "Allow") — actions like any
   // other, so they inherit .act from _tui.scss.
@@ -25,9 +25,9 @@ window.osd { background: transparent; }
   border-color: $border-inactive;
   .panel-title { color: $inactive; font-size: $size; }
   .panel-body { padding: $sp-4 $sp-6 $sp-3; }
-  .osd-icon { font-size: 40px; color: $body; min-width: 48px; }
-  .osd-bar { font-size: 26px; letter-spacing: 1px; color: $body; }
-  .osd-num { font-size: 26px; color: $body; }
+  .osd-icon { font-size: 40px; color: $prose; min-width: 48px; }
+  .osd-bar { font-size: 26px; letter-spacing: 1px; color: $prose; }
+  .osd-num { font-size: 26px; color: $prose; }
   &.muted { border-color: $edge; .panel-title, .osd-icon, .osd-bar, .osd-num { color: $inactive; } }
 }
 
