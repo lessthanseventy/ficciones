@@ -304,10 +304,10 @@
           while IFS= read -r l; do
             t=$(readlink "$l")
             case $t in /nix/store/*) [ -L "$t" ] && t=$(readlink "$t") ;; esac
-            case $t in
-              ${builtins.dirOf repo}/nvim-config) ;;
-              ${builtins.dirOf repo}/*)
-                echo "home-links: ~/''${l#*/home-files/} links into the checkout: $t" >&2
+            case "''${l#*/home-files/} $t" in
+              ".config/nvim ${builtins.dirOf repo}/nvim-config") ;;
+              *" ${builtins.dirOf repo}/"*)
+                echo "home-links: ~/''${l#*/home-files/} links into a checkout: $t" >&2
                 bad=1
                 ;;
             esac
