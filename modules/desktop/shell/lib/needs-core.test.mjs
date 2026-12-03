@@ -11,6 +11,8 @@ const words = { id: "ask:5", tier: null, kind: "ask", ticket: 7, repo: "x", text
 test("items keeps what is well formed and drops the rest", () => {
   assert.deepEqual(items([proposal, { id: 4 }, null, { ...words, ticket: "7", actions: [{ label: "x", argv: ["a", 1] }, {}] }]).map((i) => i.id), ["proposal:3", "ask:5"])
   assert.equal(items([{ ...words, ticket: undefined }])[0].ticket, null)
+  assert.equal(items([{ ...words, link: "http://quiet.localhost/try" }])[0].link, "http://quiet.localhost/try")
+  assert.equal(items([{ ...words, link: 3 }])[0].link, null)
   assert.deepEqual(items(undefined), [])
 })
 
