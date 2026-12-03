@@ -23,7 +23,8 @@
       "mcp__plugin_babylon_babylon__inbox",
       "mcp__plugin_babylon_babylon__list_tickets",
       "mcp__plugin_babylon_babylon__get_ticket",
-      "mcp__plugin_babylon_babylon__digest"
+      "mcp__plugin_babylon_babylon__digest",
+      "mcp__plugin_babylon_babylon__relay"
     ],
     "deny": [
       "PowerShell",
