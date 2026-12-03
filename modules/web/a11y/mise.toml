@@ -1,2 +1,3 @@
+# Any installed OTP 29, not the global exact pin (modules/os/mise.toml): the scan must not wait on an Erlang build.
 [tools]
 erlang = "29"
