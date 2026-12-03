@@ -22,7 +22,7 @@ window.deck { background: $ground; }
 .deck-log { padding: 0 $sp-2; }
 .logline {
   .src { font-size: $size-sm; }
-  .text { color: $body; }
+  .text { color: $prose; }
   &.dim .text { color: $meta; }
   &.warn .text { color: $warn; }
   &.crit .text { color: $alarm; }

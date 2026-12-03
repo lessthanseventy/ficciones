@@ -170,18 +170,18 @@ menubutton.item > button:hover { background: $hover; }
 .tray-menu > button { padding: 0 $sp-2; min-height: 0; min-width: 0; background: none; border: none; box-shadow: none; label { color: $body; } &:hover label { color: $max-contrast; } }
 
 // ── popovers: a pane floating off the rail ─────────────────────────────────
-// the popover's amber frame around a card with its own inset, hued, glyphed title — the
+// the popover's dim frame around a card with its own inset, hued, glyphed title — the
 // double frame is the look; every popover carries a card now
 popover.pop {
   > contents {
     background: $ground;
-    border: $rule solid $body;
+    border: $rule solid $border-inactive;
     border-radius: 0;
     padding: $sp-1 $sp-2 $sp-2;
     box-shadow: none;
     min-width: 280px;
   }
-  > arrow { background: $ground; border: $rule solid $body; }
+  > arrow { background: $ground; border: $rule solid $border-inactive; }
   .panel { margin-top: $sp-2; }
   .card .panel-body { padding: $sp-3; }
   .card + .card { margin-top: $sp-3; }

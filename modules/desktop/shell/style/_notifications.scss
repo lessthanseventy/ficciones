@@ -6,7 +6,7 @@ window.notifications { background: transparent; }
   background: $ground;
   margin-top: $sp-2;
   &.low      { border-color: $inactive;   .panel-title { color: $inactive; } }
-  &.normal   { border-color: $body; .panel-title { color: $body; } }
+  &.normal   { border-color: $border-inactive; .panel-title { color: $inactive; } }
   &.critical { border-color: $alarm;   .panel-title { color: $alarm; } }
   .panel-body { padding: $sp-3 $sp-3 $sp-2; }
   .toast-hit { padding: 0; &:hover { background: $hover; } }
@@ -22,8 +22,8 @@ window.notifications { background: transparent; }
 window.osd { background: transparent; }
 .osd-pane {
   background: $ground;
-  border-color: $body;
-  .panel-title { color: $body; font-size: $size; }
+  border-color: $border-inactive;
+  .panel-title { color: $inactive; font-size: $size; }
   .panel-body { padding: $sp-4 $sp-6 $sp-3; }
   .osd-icon { font-size: 40px; color: $body; min-width: 48px; }
   .osd-bar { font-size: 26px; letter-spacing: 1px; color: $body; }
