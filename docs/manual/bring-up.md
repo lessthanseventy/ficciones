@@ -16,4 +16,3 @@ starts itself when they are missing.
    writes it for you.
 4. `babylon restore ~/.local/share/babylon/backup/babylon.sql` brings the tickets, journal and asks
    back.
-
