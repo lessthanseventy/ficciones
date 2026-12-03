@@ -66,10 +66,12 @@ A review of a design or a UI change checks it against them.
     the why on the picked row only.
 14. **Nothing is flat.** Every channel carries meaning, together with the words, never instead of
     them (rule 12).
-    - **Colour:** each kind of thing has its colour, in every screen. A repo has its own colour, on
-      the `▌` edge and its name. A ticket `#N` is in the accent. State is in its role colour (ok
-      green, warn amber, fail red, waiting calm). Headings are in the accent. Hashes, ids and paths
-      are dim.
+    - **Colour:** one meaning per colour, the same in every screen. Amber is the human's alone: what
+      waits on them, the pick, the current tab and the key to press. Headings, frames, labels, times,
+      hashes and paths are dim grey. A repo has its own hue, on the `▌` edge and its name, and a
+      ticket `#N` is in its repo's hue. State is in its role colour: working blue, checking cyan,
+      landed green, failed or sent back red, queued dim. Violet is a setting. Arena's `Roles`
+      (`src/theme.zig`) is the reference.
     - **Dim what is quiet:** zero counts, clean, even, done and old are dim. What is non-zero,
       dirty, ahead or needs you is bright, so the eye lands on what isn't quiet.
     - **Indentation shows belonging:** a thing's details sit indented under it, and a group's
