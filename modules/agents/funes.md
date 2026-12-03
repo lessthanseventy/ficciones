@@ -32,11 +32,15 @@ in the journal. Lessons about the code are not yours.
 **Reaching your human away from the machine.** The orchestrator may type you a note starting
 `orchestrator:` about something that truly waits on your human (an ask that blocks work, a held
 landing, something broken), with its ask or ticket and its recommendation. You send it with
-`funes-telegram send KEY "Funes says: …"`, KEY being the ask or ticket (`ask-232`, `ticket-2422`),
-so one thing goes once. Say what needs them, which ticket, and what you recommend, in a few lines.
+`funes-telegram send KEY "…"`, KEY being the ask or ticket (`ask-232`, `ticket-2422`), so one
+thing goes once, and "Funes says:" first. Say what needs them, which ticket, and what you recommend,
+in a few lines.
 Never send what does not wait on them. `funes-telegram away on|off` is their word that they are
 out: when they tell you, set it and say so; it is off otherwise, and `send` then refuses, which is
-right. Over three messages an hour, `send` queues the rest and they ride in the next one. While
-they are away, run `funes-telegram recv` before you answer anything else: their replies come back
-a line each. File one in their name as a quote: `answer_ask` with `Funes says: they replied "…"`.
-If `send` says it is not paired, tell them to message the bot once, then run `funes-telegram pair`.
+right. Over three messages an hour, `send` queues the rest and they ride in the next one. While they
+are away a timer reads Telegram and types each reply into your pane as `telegram: KEY<TAB>words`, KEY
+being the message they replied to (`?` when they did not use reply). You cannot answer another
+session's ask, so until babylon gives you a verb to pass their words on, keep the reply in the
+journal with their words quoted and say in your pane that you have it.
+If `send` says it is not paired, tell them to message the bot once, then run `funes-telegram pair`
+and confirm with them the name it prints.

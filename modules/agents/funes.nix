@@ -20,6 +20,25 @@ let
     ];
     text = builtins.readFile ./funes-telegram.sh;
   };
+  # While he is away, his Telegram replies are typed into Funes's pane; recv consumes them, so
+  # they are kept in the state directory too in case the pane is not there.
+  telegramPoll = pkgs.writeShellScript "funes-telegram-poll" ''
+    export PATH=${
+      pkgs.lib.makeBinPath [
+        funesTelegram
+        tmux
+        pkgs.coreutils
+      ]
+    }:$PATH
+    [ "$(funes-telegram away status)" = away ] || exit 0
+    replies=$(funes-telegram recv)
+    [ -n "$replies" ] || exit 0
+    printf '%s\n' "$replies" >>"${config.xdg.stateHome}/funes-telegram/replies"
+    while IFS= read -r line; do
+      tmux -L funes send-keys -l "telegram: $line"
+      tmux -L funes send-keys Enter
+    done <<<"$replies"
+  '';
   # Its own tmux server (-L funes) with its own config: ~/.config/tmux/tmux.conf would bring
   # resurrect and continuum, whose saves and restores belong to the human's server.
   tmuxConf = pkgs.writeText "funes-tmux.conf" ''
@@ -59,29 +78,47 @@ in
 
   # Up from login and kept up: tmux forks its server and the session ends with claude, so a
   # clean exit is a companion gone too, and comes back after the backoff like a crash does.
-  systemd.user.services.funes = {
-    Unit = {
-      Description = "Funes, the rail companion: claude in tmux -L funes";
-      StartLimitIntervalSec = 0;
-      # a switch leaves the running companion in its conversation; it moves between turns, on idle
-      X-SwitchMethod = "keep-old";
-      X-Restart-Triggers = [
-        "${./funes-settings.json}"
-        "${./funes.md}"
-        "${funesTelegram}"
-      ];
+  systemd.user.services = {
+    funes = {
+      Unit = {
+        Description = "Funes, the rail companion: claude in tmux -L funes";
+        StartLimitIntervalSec = 0;
+        # a switch leaves the running companion in its conversation; it moves between turns, on idle
+        X-SwitchMethod = "keep-old";
+        X-Restart-Triggers = [
+          "${./funes-settings.json}"
+          "${./funes.md}"
+          "${funesTelegram}"
+        ];
+      };
+      Service = {
+        Type = "forking";
+        Slice = "agents.slice";
+        ExecStartPre = "-%h/.local/bin/ficciones-restart-pending clear funes";
+        ExecStart = "${start}";
+        ExecStop = "${tmux}/bin/tmux -L funes kill-server";
+        Restart = "always";
+        RestartSec = "10s";
+        RestartSteps = 6;
+        RestartMaxDelaySec = "10min";
+      };
+      Install.WantedBy = [ "default.target" ];
     };
-    Service = {
-      Type = "forking";
-      Slice = "agents.slice";
-      ExecStartPre = "-%h/.local/bin/ficciones-restart-pending clear funes";
-      ExecStart = "${start}";
-      ExecStop = "${tmux}/bin/tmux -L funes kill-server";
-      Restart = "always";
-      RestartSec = "10s";
-      RestartSteps = 6;
-      RestartMaxDelaySec = "10min";
+
+    funes-telegram-poll = {
+      Unit.Description = "type his Telegram replies into Funes's pane while he is away";
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${telegramPoll}";
+      };
     };
-    Install.WantedBy = [ "default.target" ];
+  };
+  systemd.user.timers.funes-telegram-poll = {
+    Unit.Description = "read his Telegram replies every minute";
+    Timer = {
+      OnBootSec = "2min";
+      OnUnitActiveSec = "1min";
+    };
+    Install.WantedBy = [ "timers.target" ];
   };
 }
