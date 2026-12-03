@@ -15,7 +15,7 @@ control loop, not two, and no second way to run anything:
 - `mise run flake:check` — the machine-level Nix gate.
 - `mise run home:switch` — install/update this machine into the user profile via home-manager. The shell and funes stay on the old build (`X-SwitchMethod=keep-old`) and move on idle (hypridle → `ficciones-restart-pending idle`), or at once with `mise run home:switch:now`.
 - `mise run machine:update` — apply the checkout to the live machine: home:switch, then move the shell and funes to it now (the one update verb).
-- `mise run install` — what babylon runs after a landing: home:switch alone, so a landing leaves the shell and funes where they are until idle.
+- `mise run install` — what babylon runs after a landing: home:switch, then the line `babylon: restart astal-shell`, so a landing leaves the shell and funes where they are until idle and the restart shows on the board as a needs-you item.
 
 Elixir and menard's verbs live in menard (`cd ~/projects/menard && mise tasks`).
 
