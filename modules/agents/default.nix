@@ -239,7 +239,7 @@ in
     # Core pinning (agent-work.sh, job-slot.sh) still keeps suites off the P-cores: all-core load
     # drags every core's clock down, which a weight does not stop.
     agents = {
-      Unit.Description = "agents — Claude sessions started from a terminal";
+      Unit.Description = "agents — Claude sessions, babylon's gates and funes, below the desktop";
       Unit.X-SwitchMethod = "keep-old";
       Slice = {
         CPUWeight = 20;
