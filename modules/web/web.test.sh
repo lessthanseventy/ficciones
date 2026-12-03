@@ -19,8 +19,7 @@ free_port() {
 pids=()
 trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$t"' EXIT
 export XDG_DATA_HOME=$t/data XDG_CONFIG_HOME=$t/data
-printf '{"projects": [{"repos": ["quiet", "demo", "ghost"]}]}' >"$t/board.json"
-export WEB_BOARD=$t/board.json WEB_SOCKETS=$t/web WEB_PROJECTS=$t/projects WEB_THEME=$t/theme WEB_PAGES=$here/pages WEB_SHOW=$t/show
+export WEB_SOCKETS=$t/web WEB_PROJECTS=$t/projects WEB_THEME=$t/theme WEB_PAGES=$here/pages WEB_SHOW=$t/show
 export WEB_STATUS=$t/status.sock WEB_PROJECT=$t/project.sock WEB_BOARD=$t/board.json
 
 cat >"$t/demo.caddy" <<CADDY
@@ -72,7 +71,7 @@ pids+=("$proxy")
 pids+=($!)
 cat >"$t/board.json" <<'JSON'
 {"plan": {"now": [{"repo": "quiet", "ticket": 2, "short": "findings by layer", "state": "building", "session": {"state": "working", "doing": "drafting the layer-4 report"}}]},
- "projects": [{"name": "Quiet", "repos": ["quiet"], "sessions": [{"name": "the kept one", "state": "idle"}]}],
+ "projects": [{"name": "Quiet", "repos": ["quiet"], "sessions": [{"name": "the kept one", "state": "idle"}]}, {"name": "Ghost", "repos": ["ghost"]}],
  "tickets": [
  {"id": 1, "kind": "epic", "repo": null, "status": "doing", "title": "report v1", "short": null, "epic_id": null},
  {"id": 2, "kind": "ticket", "repo": "quiet", "status": "doing", "title": "findings by layer", "short": null, "epic_id": 1, "claimed_by": "%9", "stage": null},
