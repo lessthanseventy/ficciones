@@ -100,7 +100,7 @@ in
   # Asterion's calendar feed and own bot token, seeded from the secrets below into its user://
   # (create-if-absent). Also run by `asterion`: at a switch the secrets may not be decrypted yet.
   home.activation.asterionSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run ${asterionSeed}
+    run ${asterionSeed} || echo "asterionSeed failed, later steps go on" >&2
   '';
 
   # age-encrypted secrets, decrypted at home:switch to $XDG_RUNTIME_DIR/agenix/<name>.

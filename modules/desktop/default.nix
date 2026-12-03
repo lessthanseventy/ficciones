@@ -705,9 +705,9 @@ in
     # (Claude Code, dbx, Slack).
     home.activation.mimeDefaults = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       m=${pkgs.xdg-utils}/bin/xdg-mime
-      run $m default floorp.desktop text/html application/xhtml+xml x-scheme-handler/http x-scheme-handler/https
-      run $m default io.github.lgse.Strata.desktop inode/directory x-scheme-handler/trash
-      run $m default org.qbittorrent.qBittorrent.desktop application/x-bittorrent x-scheme-handler/magnet
+      run $m default floorp.desktop text/html application/xhtml+xml x-scheme-handler/http x-scheme-handler/https || echo "mimeDefaults: xdg-mime failed, later steps go on" >&2
+      run $m default io.github.lgse.Strata.desktop inode/directory x-scheme-handler/trash || echo "mimeDefaults: xdg-mime failed, later steps go on" >&2
+      run $m default org.qbittorrent.qBittorrent.desktop application/x-bittorrent x-scheme-handler/magnet || echo "mimeDefaults: xdg-mime failed, later steps go on" >&2
     '';
 
     # The keyring the PAM stack unlocks at login is `login`; with no default pointer, the first
