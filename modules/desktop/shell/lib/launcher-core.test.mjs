@@ -40,3 +40,25 @@ test("case and what does not match at all", () => {
 test("equal match and equal use: the shorter name, then the alphabet", () => {
   assert.deepEqual(names("st", [app("Steam Linux Runtime"), app("Stew"), app("Steam")]), ["Stew", "Steam", "Steam Linux Runtime"])
 })
+
+import { tickets } from "./launcher-core.ts"
+const row = (id, title, status = "todo", repo = "ficciones") => ({ id, title, status, repo })
+const ids = (q, rows) => tickets(q, rows).map((t) => t.id)
+
+test("# finds a ticket by its number, the exact one first, then those it starts", () => {
+  const rows = [row(23, "a"), row(2312, "b"), row(231, "c"), row(5, "d")]
+  assert.deepEqual(ids("231", rows), [231, 2312])
+  assert.deepEqual(ids("#23", rows), [23, 2312, 231])
+})
+
+test("# finds a ticket by words of its title, each from the start of a word", () => {
+  const rows = [row(1, "The launcher's mode finds a ticket"), row(2, "Shell clock drifts"), row(3, "Launch the clock")]
+  assert.deepEqual(ids("launch clock", rows), [3])
+  assert.deepEqual(ids("mode tick", rows), [1])
+  assert.deepEqual(ids("zzz", rows), [])
+})
+
+test("# lists open tickets before done ones, newest first, when nothing is typed", () => {
+  const rows = [row(9, "x", "done"), row(4, "y"), row(7, "z")]
+  assert.deepEqual(ids("", rows), [7, 4, 9])
+})

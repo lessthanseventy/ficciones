@@ -100,3 +100,6 @@ export function launchArgs(args: string[]): string[] {
 
 /** whether `args` tell a running arena (show/inbox) rather than open one on something */
 export const tellsOnly = (args: string[]) => args.includes("show") || args.includes("inbox")
+
+/** what `arena` takes to open the plan on a ticket */
+export const planArgs = (ticket: number, socket: string | null) => [...(socket ? arenaTarget({ socket }) : []), "plan", String(ticket)]

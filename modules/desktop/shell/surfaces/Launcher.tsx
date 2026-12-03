@@ -1,7 +1,7 @@
 // The launcher (retires anyrun) and the clipboard picker (retires the fuzzel stopgap): one
 // list widget, two sources. A centred pane with a `>` prompt and a block cursor, results
 // below, the selection in inverse video. Prefixes switch mode: apps by default, `=` calc (qalc),
-// `>` verbs (mise tasks), `/` files (fd from ~), `:` run a shell line. Up/Down, Ctrl+j/k or Ctrl+n/p, Enter, Escape.
+// `>` verbs (mise tasks), `#` a babylon ticket (opens in arena), `/` files (fd from ~), `:` run a shell line. Up/Down, Ctrl+j/k or Ctrl+n/p, Enter, Escape.
 import { parseSpec } from "../lib/timer"
 import { L, dispatch, sel as windowSel } from "../lib/hyprlua"
 
@@ -20,13 +20,16 @@ import { For, createRoot, createState, createComputed } from "ags"
 import { execAsync } from "ags/process"
 import { Panel } from "../lib/tui"
 import { remember, score, recent, times, type Memory } from "../lib/funes"
-import { order } from "../lib/launcher-core"
+import { order, tickets } from "../lib/launcher-core"
+import { board } from "../lib/board"
+import { goToArena } from "../lib/sessions"
+import { planArgs } from "../lib/sessions-core"
 import { matchAction } from "../lib/machine-core"
 import { runMachine } from "../lib/machine"
 import { outside, launchApp } from "../lib/launch"
 
 type Item = { icon?: string; glyph?: string; title: string; sub?: string; run: () => void | Promise<void>; key: string; mode?: Mode }
-type Mode = "apps" | "calc" | "files" | "shell" | "clip" | "verbs"
+type Mode = "apps" | "calc" | "files" | "shell" | "clip" | "verbs" | "tickets"
 
 const apps = new Apps.Apps()
 // AstalApps reads the desktop entries once; without this an app installed under a running shell is absent.
@@ -68,7 +71,7 @@ const [modeOverride, setModeOverride] = createState<Mode | null>(null)
 const [query, setQuery] = createState("")
 const [items, setItems] = createState<Item[]>([])
 const [sel, setSel] = createState(0)
-const mode = createComputed((): Mode => { const o = modeOverride(), q = query(); return o ?? (q.startsWith("=") ? "calc" : q.startsWith("/") ? "files" : q.startsWith(":") ? "shell" : q.startsWith(">") ? "verbs" : "apps") })
+const mode = createComputed((): Mode => { const o = modeOverride(), q = query(); return o ?? (q.startsWith("=") ? "calc" : q.startsWith("/") ? "files" : q.startsWith(":") ? "shell" : q.startsWith(">") ? "verbs" : q.startsWith("#") ? "tickets" : "apps") })
 
 /** A remembered thing as an item again: apps relaunch, shell lines rerun, files reopen, sums recopy. */
 function recall(m: Memory): Item | null {
@@ -148,6 +151,11 @@ async function search(q: string) {
         .sort((a, b) => score("verbs", b.name) - score("verbs", a.name) || a.name.localeCompare(b.name))
         .slice(0, 14)
         .map((t) => ({ glyph: ">", title: t.name, sub: (t.description ?? "").slice(0, 80), key: t.name, mode: "verbs" as Mode, run: () => runVerb(t.name) }))
+    } else if (m === "tickets") {
+      out = tickets(body, board.peek()?.tickets ?? []).map((t) => ({
+        glyph: "#", title: `#${t.id} ${t.title}`, sub: `${t.status} · ${t.repo}`, key: String(t.id),
+        run: () => goToArena(planArgs(t.id, board.peek()?.socket ?? null)),
+      }))
     } else if (m === "clip") {
       const r = await execAsync(["cliphist", "list"])
       const rows = r.split("\n").filter(Boolean)
@@ -191,8 +199,8 @@ export function showLauncher(m: Mode | null = null) {
 }
 export function toggleLauncher(m: Mode | null = null) { if (win?.visible) hide(); else showLauncher(m) }
 
-const prompt: Record<Mode, string> = { apps: ">", calc: "=", files: "/", shell: ":", clip: "\u{f0cea}", verbs: "\u{f0493}" }
-const hint: Record<Mode, string> = { apps: "apps · =calc · /files · :shell · >verbs", calc: "qalc · Enter copies", files: "fd from ~ · Enter opens", shell: "Enter runs", clip: "Enter copies", verbs: "mise tasks · Enter runs in a window" }
+const prompt: Record<Mode, string> = { apps: ">", calc: "=", files: "/", shell: ":", clip: "\u{f0cea}", verbs: "\u{f0493}", tickets: "#" }
+const hint: Record<Mode, string> = { apps: "apps · =calc · /files · :shell · >verbs · #ticket", calc: "qalc · Enter copies", files: "fd from ~ · Enter opens", shell: "Enter runs", clip: "Enter copies", verbs: "mise tasks · Enter runs in a window", tickets: "number or title · Enter opens in arena" }
 
 export default function Launcher() {
   const onKey = (kv: number, state: number) => {
