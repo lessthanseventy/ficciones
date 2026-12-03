@@ -39,13 +39,8 @@ export function noticeArgv(i: Item, n: number): string[] {
   ]
 }
 
-/** A ticket in try has its checks page on babylon's own port, which answers whether or not the web proxy is on; with web names on it is the project's own address: its try list when several of the project's tickets wait, that ticket's page when one does. */
-export const tryUrl = (i: Item, all: Item[], web: boolean): string | null => {
-  if (i.kind !== "try" || i.ticket === null) return null
-  if (!web || i.repo === "") return `http://localhost:4050/try/${i.ticket}`
-  const waiting = all.filter((o) => o.kind === "try" && o.repo === i.repo).length
-  return `https://${i.repo}.localhost/try${waiting > 1 ? "" : `/${i.ticket}`}`
-}
+/** A try item opens the link babylon put in it (the project's own address, which only babylon can name); without one, its checks page on babylon's own port, which answers whether or not the web proxy is on. */
+export const tryUrl = (i: Item): string | null => i.kind !== "try" || i.ticket === null ? null : i.link ?? `http://localhost:4050/try/${i.ticket}`
 
 /** The argv an action name printed by notify-send stands for; null for `default` (open) or none. */
 export const chosen = (i: Item, name: string): string[] | null => {

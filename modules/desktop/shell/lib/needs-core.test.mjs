@@ -5,7 +5,7 @@ import { plan, noticed, noticeArgv, chosen, parseRaised, tryUrl } from "./needs-
 import { items } from "./board-core.ts"
 import { itemArgs } from "./sessions-core.ts"
 
-const proposal = { id: "proposal:3", tier: null, kind: "proposal", ticket: 9, repo: "x", text: "P3 start #9", actions: [{ key: "⏎", label: "go", argv: ["babylon", "go", "3"] }, { key: "x", label: "no", argv: ["babylon", "no", "3"] }] }
+const proposal = { id: "proposal:3", tier: null, kind: "proposal", ticket: 9, repo: "x", link: null, text: "P3 start #9", actions: [{ key: "⏎", label: "go", argv: ["babylon", "go", "3"] }, { key: "x", label: "no", argv: ["babylon", "no", "3"] }] }
 const words = { id: "ask:5", tier: null, kind: "ask", ticket: 7, repo: "x", text: "#7 asks: q", actions: [{ key: "1", label: "a", argv: ["babylon", "answer", "5", "1"] }, { key: "c", label: "in words", argv: null }] }
 
 test("items keeps what is well formed and drops the rest", () => {
@@ -88,12 +88,10 @@ test("an action babylon marks as needing words raises no notice button, though i
   assert.equal(chosen(held, "a1"), null)
 })
 
-test("a try item's notice opens its checks page; no other kind has one", () => {
-  const a = { ...proposal, kind: "try", ticket: 12, repo: "quiet" }
-  const b = { ...a, ticket: 13 }
-  assert.equal(tryUrl(a, [a, b], false), "http://localhost:4050/try/12")
-  assert.equal(tryUrl(a, [a, b], true), "https://quiet.localhost/try")
-  assert.equal(tryUrl(a, [a, { ...b, repo: "other" }], true), "https://quiet.localhost/try/12")
-  assert.equal(tryUrl({ ...a, ticket: null }, [], true), null)
-  assert.equal(tryUrl(proposal, [], true), null)
+test("a try item's notice opens babylon's link, else its checks page; no other kind has one", () => {
+  const a = { ...proposal, kind: "try", ticket: 12 }
+  assert.equal(tryUrl(a), "http://localhost:4050/try/12")
+  assert.equal(tryUrl({ ...a, link: "http://quiet.localhost/try" }), "http://quiet.localhost/try")
+  assert.equal(tryUrl({ ...a, ticket: null }), null)
+  assert.equal(tryUrl(proposal), null)
 })
