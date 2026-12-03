@@ -36,7 +36,7 @@ is only caught by hand (babylon ticket #1607 tracks that).
 | Contract | Writer | Readers |
 |---|---|---|
 | `$XDG_RUNTIME_DIR/babylon/board.json` | babylon | arena, the shell, babylon's hooks |
-| `$XDG_RUNTIME_DIR/sessions/<id>.json` (and `.meter`, `.nudged`, `.checkpoint`, `.<id>.lock`) | arena's hooks, ficciones' statusline, babylon | the shell, babylon, the `brief` and `goal` skills |
+| `$XDG_RUNTIME_DIR/sessions/<id>.json` (and `.meter`, `.nudged`, `.checkpoint`, `.<id>.lock`, and `.menard`, menard's last lines of the session's work) | arena's hooks, ficciones' statusline, babylon, menard (`.menard`) | the shell, babylon, arena (`.menard`), the `brief` and `goal` skills |
 | tmux pane options `@arena_*`, `@babylon_named` | arena, babylon, the statusline | arena, babylon |
 | `~/.config/ficciones/theme/palette.sh` | ficciones' theme | arena, the statusline |
 | `arena` and `babylon` CLIs | arena, babylon | the shell, arena, hooks |
