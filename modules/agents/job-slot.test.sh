@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016 # the single-quoted $JOB_SLOT is for the inner shell
-# job-slot.sh: a heavy run waits for one of N slots; N follows the slotted CPUs and shrinks when hot, short of memory or loaded
+# job-slot.sh: a heavy run waits for a free slot and for the load to be under the target; the pool follows the slotted CPUs and shrinks when short of memory
 here=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/bin"
 ln -s "$here/job-slot.sh" "$tmp/bin/job-slot"
 export PATH="$tmp/bin:$PATH" JOB_SLOT_DIR="$tmp/slots" JOB_SLOT_TEMP="$tmp/temp" JOB_SLOT_LOADAVG="$tmp/loadavg"
-unset JOB_SLOT JOB_SLOTS
+unset JOB_SLOT JOB_SLOTS JOB_SLOT_LOAD_TARGET
+export JOB_SLOT_STAGGER=0
 cool() { echo 60000 >"$tmp/temp"; }
 hot() { echo 97000 >"$tmp/temp"; }
 idle() { echo "0.50 0.50 0.50 1/100 1" >"$tmp/loadavg"; }
@@ -37,39 +38,56 @@ is "exit status passes through" "$(
 	echo $?
 )" "3"
 is "the run knows its slot" "$(job-slot sh -c 'echo $JOB_SLOT')" "0"
-is "a slot per four CPUs of the slotted set when cool and idle" "$(slots)" "4"
-is "a full pool says no cause" "$(status | cut -d' ' -f1)" "slots=4"
+is "a slot per CPU of the slotted set when cool and idle" "$(slots)" "16"
+is "a full pool says no cause" "$(status | cut -d' ' -f1)" "slots=16"
 hot
-is "one fewer when the package is hot" "$(slots)" "3"
-is "heat is named" "$(status | cut -d' ' -f1-4)" "slots=3 of 4: heat"
+is "heat takes no slot" "$(slots)" "16"
+is "the status line carries the temperature" "$(status | sed 's/.*temp=\([0-9]*\).*/\1/')" "97"
 cool
 mem 6
-is "one fewer under the memory floor" "$(slots)" "3"
-is "memory is named" "$(status | cut -d' ' -f1-4)" "slots=3 of 4: memory"
+is "one fewer under the memory floor" "$(slots)" "15"
+is "memory is named" "$(status | cut -d' ' -f1-4)" "slots=15 of 16: memory"
 mem 3
 is "one slot under half the floor" "$(slots)" "1"
 mem 32
 loaded
-is "one fewer when the load passes the slotted set's CPUs" "$(slots)" "3"
-is "load is named" "$(status | cut -d' ' -f1-4)" "slots=3 of 4: load"
-echo "16.00 0 0 1/100 1" >"$tmp/loadavg"
-is "the load line is the slotted CPUs, not all of them" "$(slots)" "4"
+is "load takes no slot" "$(slots)" "16"
+is "the status line carries the target: 1.5x the slotted CPUs" "$(status | sed 's/.*load=\([0-9]*\) target=\([0-9]*\)/\1 \2/')" "17 24"
+is "JOB_SLOT_LOAD_TARGET sets the target" "$(JOB_SLOT_LOAD_TARGET=12 status | sed 's/.*target=//')" "12"
 hot
 mem 6
 loaded
-is "heat, memory and load each take one" "$(slots)" "1"
-is "all causes are named" "$(status | cut -d' ' -f1-6)" "slots=1 of 4: heat, memory, load"
+is "heat, memory and load together: memory alone cuts" "$(status | cut -d' ' -f1-4)" "slots=15 of 16: memory"
 cool
 mem 32
 idle
 is "JOB_SLOTS overrides the size" "$(JOB_SLOTS=2 slots)" "2"
 is "never below one" "$(JOB_SLOTS=1 slots)" "1"
 rm "$tmp/size/cpu_atom/cpus"
-is "no E-cores: the pool follows every CPU" "$(slots)" "$(($(nproc --all) / 4 > 0 ? $(nproc --all) / 4 : 1))"
+is "no E-cores: the pool follows every CPU" "$(slots)" "$(nproc --all)"
 echo 12-19 >"$tmp/size/cpu_atom/cpus"
 cool
 mem 32
 idle
+
+# admission by load: a run waits while the load is at the target and goes once it falls
+echo "30.00 0 0 1/100 1" >"$tmp/loadavg"
+(
+	sleep 1.5
+	idle
+) &
+out=$(JOB_SLOT_LOAD_TARGET=12 job-slot echo admitted 2>"$tmp/err")
+wait
+is "a run waits while the load is at the target, then runs" "$out" "admitted"
+grep -q "load 30 is at the target 12, waiting" "$tmp/err"
+is "the wait names the load" "$?" "0"
+echo "11.90 0 0 1/100 1" >"$tmp/loadavg"
+is "a load just under the target admits" "$(JOB_SLOT_LOAD_TARGET=12 job-slot echo ok)" "ok"
+idle
+# admissions are JOB_SLOT_STAGGER apart
+a=$(JOB_SLOT_STAGGER=2 job-slot date +%s%N)
+b=$(JOB_SLOT_STAGGER=2 job-slot date +%s%N)
+is "two admissions are at least the stagger apart" "$((b - a >= 2000000000 ? 1 : 0))" "1"
 
 export JOB_SLOTS=1
 job-slot sleep 2 &

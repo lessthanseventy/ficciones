@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # job-slot CMD [ARG…]: runs CMD once it holds one of the machine's job slots, so only a few heavy
 # runs (builds, suites, gates, installs) overlap however many Claudes are open.
-# job-slot --status: one line, slots= busy= waiting= temp= load=; a pool cut below its size says
-# which lines cut it (slots=2 of 4: heat).
-# The pool is one slot per ~4 CPUs a slotted run may use (JOB_SLOTS overrides), one fewer when
-# hot (>=95°C), when MemAvailable is under JOB_SLOT_MEM_FLOOR_KB (8 GB; one slot under half of
-# it), and when the load is above those CPUs.
+# job-slot --status: one line, slots= busy= waiting= temp= load= target=; a pool cut below its size
+# says which line cut it (slots=15 of 16: memory).
+# A run is admitted while the 1-minute load is under the target (JOB_SLOT_LOAD_TARGET; default 1.5x
+# the CPUs a slotted run may use) and waits otherwise: this is the machine's one governor of CPU
+# work. Heat is no cut: at 100°C the CPU slows itself, which shows as slower work, not fewer runs.
+# The pool (one slot per CPU, JOB_SLOTS overrides) is the ceiling and the weight unit; one fewer
+# under JOB_SLOT_MEM_FLOOR_KB of MemAvailable (8 GB), one slot under half of it. The load lags, so
+# admissions are JOB_SLOT_STAGGER seconds apart (default 2).
 # Slots are flock'd files; a lock dies with its holder, so a killed run never strands one.
 # The runs running split heavy_cpus (below) by weight, and every start and end of a run re-pins
 # them all live (a lone run gets the whole set, two get halves). nice and io class are the caller's.
@@ -94,22 +97,21 @@ cores() {
 }
 
 ncores=$(cores)
-# About four CPUs a slot; JOB_SLOTS overrides.
-max=${JOB_SLOTS:-$((ncores / 4))}
+max=${JOB_SLOTS:-$ncores}
 [ "$max" -ge 1 ] || max=1
+target=${JOB_SLOT_LOAD_TARGET:-$((ncores * 3 / 2))}
+stagger=${JOB_SLOT_STAGGER:-2}
 
-# Sets n (the pool now) and cut (the lines that shrank it, "heat", "memory", "load").
+# Sets n (the pool now) and cut (the line that shrank it: "memory").
 size() {
 	local mem floor=${JOB_SLOT_MEM_FLOOR_KB:-8388608}
 	n=$max cut=
-	[ "$(temp)" -ge 95 ] && n=$((n - 1)) cut+=" heat"
 	mem=$(mem_kb)
 	if [ -n "$mem" ] && [ "$mem" -lt $((floor / 2)) ]; then
 		n=1 cut+=" memory"
 	elif [ -n "$mem" ] && [ "$mem" -lt "$floor" ]; then
 		n=$((n - 1)) cut+=" memory"
 	fi
-	[ "$(load)" -gt "$ncores" ] && n=$((n - 1)) cut+=" load"
 	[ "$n" -ge 1 ] || n=1
 	cut=${cut# }
 	cut=${cut// /, }
@@ -142,7 +144,7 @@ if [ "$1" = --status ]; then
 	size
 	of='' why=''
 	[ "$n" -eq "$max" ] || { of=" of $max" why=": $cut"; }
-	echo "slots=$n$of$why busy=$(busy) waiting=$(waiting) temp=$(temp) load=$(load)"
+	echo "slots=$n$of$why busy=$(busy) waiting=$(waiting) temp=$(temp) load=$(load) target=$target"
 	exit 0
 fi
 [ $# -gt 0 ] || {
@@ -168,6 +170,22 @@ want=${JOB_SLOT_WEIGHT:-1}
 case $want in '' | *[!0-9]* | 0) want=1 ;; esac
 start=$SECONDS
 said=
+# Load under the target and the last admission `stagger` seconds back (the load lags a start, so a
+# burst of waiters would all see it low); stamps the admission.
+admit() {
+	local now last ak ok=1
+	[ "$(load)" -lt "$target" ] || return 1
+	exec {ak}>"$dir/admit"
+	flock "$ak"
+	now=$((${EPOCHREALTIME/./} / 1000))
+	last=$(cat "$dir/admitted" 2>/dev/null)
+	if [ $((now - ${last:-0})) -ge $((stagger * 1000)) ]; then
+		echo "$now" >"$dir/admitted"
+		ok=0
+	fi
+	exec {ak}>&-
+	return $ok
+}
 while :; do
 	n=$(slots)
 	w=$want
@@ -175,15 +193,17 @@ while :; do
 	# All w files or none: a run that waits holds nothing, so two heavy runs never each hold part.
 	fds=()
 	got=()
-	for ((i = 0; i < n && ${#got[@]} < w; i++)); do
-		exec {fd}>"$dir/slot-$i"
-		if flock -n "$fd"; then
-			fds+=("$fd")
-			got+=("$i")
-		else
-			exec {fd}>&-
-		fi
-	done
+	if admit; then
+		for ((i = 0; i < n && ${#got[@]} < w; i++)); do
+			exec {fd}>"$dir/slot-$i"
+			if flock -n "$fd"; then
+				fds+=("$fd")
+				got+=("$i")
+			else
+				exec {fd}>&-
+			fi
+		done
+	fi
 	if [ "${#got[@]}" -eq "$w" ]; then
 		rm -f "$dir/wait-$$"
 		[ -n "$said" ] && echo "job-slot: got slot ${got[*]} after $((SECONDS - start))s" >&2
@@ -208,7 +228,9 @@ while :; do
 	for fd in "${fds[@]}"; do exec {fd}>&-; done
 	if [ -z "$said" ]; then
 		: >"$dir/wait-$$"
-		if [ "$w" -gt 1 ]; then
+		if [ "$(load)" -ge "$target" ]; then
+			echo "job-slot: load $(load) is at the target $target, waiting" >&2
+		elif [ "$w" -gt 1 ]; then
 			echo "job-slot: fewer than $w of $n slots free, waiting" >&2
 		else
 			echo "job-slot: all $n slots busy, waiting" >&2
