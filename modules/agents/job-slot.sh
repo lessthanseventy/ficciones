@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # job-slot CMD [ARG…]: runs CMD once it holds one of the machine's job slots, so only a few heavy
 # runs (builds, suites, gates, installs) overlap however many Claudes are open.
-# job-slot --status: one line, slots= busy= waiting= temp= load=.
+# job-slot --status: one line, slots= busy= waiting= temp= load=; a pool cut below its size says
+# which lines cut it (slots=2 of 4: heat).
+# The pool is one slot per ~4 CPUs a slotted run may use (JOB_SLOTS overrides), one fewer when
+# hot (>=95°C), when MemAvailable is under JOB_SLOT_MEM_FLOOR_KB (8 GB; one slot under half of
+# it), and when the load is above those CPUs.
 # Slots are flock'd files; a lock dies with its holder, so a killed run never strands one.
 # A run in a slot is pinned to heavy_cpus (below); nice and io class are the caller's.
 # JOB_SLOT_WEIGHT=N makes a run hold N slots (capped at the open slot count) for its whole length.
 dir=${JOB_SLOT_DIR:-${XDG_RUNTIME_DIR:-/tmp}/job-slots}
-max=${JOB_SLOTS:-3}
 mkdir -p "$dir"
 
 temp_file=${JOB_SLOT_TEMP:-$(grep -lx x86_pkg_temp /sys/class/thermal/thermal_zone*/type 2>/dev/null | head -1 | sed 's/type$/temp/')}
@@ -32,12 +35,47 @@ heavy_cpus() {
 
 temp() { [ -r "$temp_file" ] && echo $(($(cat "$temp_file") / 1000)) || echo 0; }
 load() { cut -d' ' -f1 "$loadavg_file" | cut -d. -f1; }
+mem_kb() { awk '/^MemAvailable:/ {print $2}' "${JOB_SLOT_MEMINFO:-/proc/meminfo}"; }
+
+# CPUs a slotted run may use: its pin, else every CPU.
+cores() {
+	local pin n=0 r
+	pin=$(heavy_cpus)
+	[ -n "$pin" ] || {
+		nproc --all
+		return
+	}
+	for r in ${pin//,/ }; do
+		if [[ $r == *-* ]]; then n=$((n + ${r#*-} - ${r%-*} + 1)); else n=$((n + 1)); fi
+	done
+	echo "$n"
+}
+
+ncores=$(cores)
+# About four CPUs a slot; JOB_SLOTS overrides.
+max=${JOB_SLOTS:-$((ncores / 4))}
+[ "$max" -ge 1 ] || max=1
+
+# Sets n (the pool now) and cut (the lines that shrank it, "heat", "memory", "load").
+size() {
+	local mem floor=${JOB_SLOT_MEM_FLOOR_KB:-8388608}
+	n=$max cut=
+	[ "$(temp)" -ge 95 ] && n=$((n - 1)) cut+=" heat"
+	mem=$(mem_kb)
+	if [ -n "$mem" ] && [ "$mem" -lt $((floor / 2)) ]; then
+		n=1 cut+=" memory"
+	elif [ -n "$mem" ] && [ "$mem" -lt "$floor" ]; then
+		n=$((n - 1)) cut+=" memory"
+	fi
+	[ "$(load)" -gt "$ncores" ] && n=$((n - 1)) cut+=" load"
+	[ "$n" -ge 1 ] || n=1
+	cut=${cut# }
+	cut=${cut// /, }
+}
 
 slots() {
-	local n=$max
-	[ "$(temp)" -ge 95 ] && n=$((n - 1))
-	[ "$(load)" -gt "$(nproc --all)" ] && n=$((n - 1))
-	[ "$n" -ge 1 ] || n=1
+	local n cut
+	size
 	echo "$n"
 }
 
@@ -59,7 +97,10 @@ waiting() {
 }
 
 if [ "$1" = --status ]; then
-	echo "slots=$(slots) busy=$(busy) waiting=$(waiting) temp=$(temp) load=$(load)"
+	size
+	of='' why=''
+	[ "$n" -eq "$max" ] || { of=" of $max" why=": $cut"; }
+	echo "slots=$n$of$why busy=$(busy) waiting=$(waiting) temp=$(temp) load=$(load)"
 	exit 0
 fi
 [ $# -gt 0 ] || {

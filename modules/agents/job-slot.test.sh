@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016 # the single-quoted $JOB_SLOT is for the inner shell
-# job-slot.sh: a heavy run waits for one of N slots; N shrinks when the package is hot or the load is high
+# job-slot.sh: a heavy run waits for one of N slots; N follows the slotted CPUs and shrinks when hot, short of memory or loaded
 here=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -11,9 +11,16 @@ unset JOB_SLOT JOB_SLOTS
 cool() { echo 60000 >"$tmp/temp"; }
 hot() { echo 97000 >"$tmp/temp"; }
 idle() { echo "0.50 0.50 0.50 1/100 1" >"$tmp/loadavg"; }
-loaded() { echo "$(($(nproc --all) + 1)).00 0 0 1/100 1" >"$tmp/loadavg"; }
-slots() { job-slot --status | sed 's/.*slots=\([0-9]*\).*/\1/'; }
+loaded() { echo "17.00 0 0 1/100 1" >"$tmp/loadavg"; }
 busy() { job-slot --status | sed 's/.*busy=\([0-9]*\).*/\1/'; }
+# sizing runs against a fake i7-13700H layout (P 0-11, E 12-19, four kept: 16 CPUs, 4 slots)
+mkdir -p "$tmp/size/cpu_core" "$tmp/size/cpu_atom"
+echo 0-11 >"$tmp/size/cpu_core/cpus"
+echo 12-19 >"$tmp/size/cpu_atom/cpus"
+export JOB_SLOT_MEMINFO="$tmp/meminfo"
+mem() { echo "MemAvailable: $(($1 * 1048576)) kB" >"$tmp/meminfo"; }
+status() { CPU_SYSFS="$tmp/size" job-slot --status; }
+slots() { status | sed 's/.*slots=\([0-9]*\).*/\1/'; }
 bad=0
 is() {
 	if [ "$2" = "$3" ]; then echo "ok    $1"; else
@@ -22,6 +29,7 @@ is() {
 	fi
 }
 cool
+mem 32
 idle
 is "arguments survive" "$(job-slot printf '%s|' 'a b' c)" "a b|c|"
 is "exit status passes through" "$(
@@ -29,13 +37,38 @@ is "exit status passes through" "$(
 	echo $?
 )" "3"
 is "the run knows its slot" "$(job-slot sh -c 'echo $JOB_SLOT')" "0"
-is "three slots when cool and idle" "$(slots)" "3"
+is "a slot per four CPUs of the slotted set when cool and idle" "$(slots)" "4"
+is "a full pool says no cause" "$(status | cut -d' ' -f1)" "slots=4"
 hot
-is "one fewer when the package is hot" "$(slots)" "2"
-loaded
-is "one fewer again under load" "$(slots)" "1"
-is "never below one" "$(JOB_SLOTS=1 slots)" "1"
+is "one fewer when the package is hot" "$(slots)" "3"
+is "heat is named" "$(status | cut -d' ' -f1-4)" "slots=3 of 4: heat"
 cool
+mem 6
+is "one fewer under the memory floor" "$(slots)" "3"
+is "memory is named" "$(status | cut -d' ' -f1-4)" "slots=3 of 4: memory"
+mem 3
+is "one slot under half the floor" "$(slots)" "1"
+mem 32
+loaded
+is "one fewer when the load passes the slotted set's CPUs" "$(slots)" "3"
+is "load is named" "$(status | cut -d' ' -f1-4)" "slots=3 of 4: load"
+echo "16.00 0 0 1/100 1" >"$tmp/loadavg"
+is "the load line is the slotted CPUs, not all of them" "$(slots)" "4"
+hot
+mem 6
+loaded
+is "heat, memory and load each take one" "$(slots)" "1"
+is "all causes are named" "$(status | cut -d' ' -f1-6)" "slots=1 of 4: heat, memory, load"
+cool
+mem 32
+idle
+is "JOB_SLOTS overrides the size" "$(JOB_SLOTS=2 slots)" "2"
+is "never below one" "$(JOB_SLOTS=1 slots)" "1"
+rm "$tmp/size/cpu_atom/cpus"
+is "no E-cores: the pool follows every CPU" "$(slots)" "$(($(nproc --all) / 4 > 0 ? $(nproc --all) / 4 : 1))"
+echo 12-19 >"$tmp/size/cpu_atom/cpus"
+cool
+mem 32
 idle
 
 export JOB_SLOTS=1
