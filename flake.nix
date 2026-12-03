@@ -331,7 +331,7 @@
             + "touch $out\n"
           );
 
-        # the rules that stop a session on routine board calls and worktree edits, spelled out
+        # the rules that stop a session on routine board calls, worktree edits and cherry-picks, spelled out
         # here so dropping one from claude-allow.nix fails the gate
         claude-allow =
           let
@@ -356,6 +356,7 @@
               ++ [
                 "Edit(~/projects/*/.worktrees/**)"
                 "Edit(~/.cache/babylon/work/**)"
+                "Bash(git cherry-pick:*)"
               ];
             missing = builtins.filter (r: !(builtins.elem r allow)) expected;
             forbidden =

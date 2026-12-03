@@ -73,7 +73,8 @@ in
   # is never loaded (./plugin-snapshot.sh keeps the last few).
   # The routine board tools are allowed outright (auto mode's check otherwise stops a session on
   # them), and so is writing inside a ticket's own worktree (wt's, or babylon's under
-  # ~/.cache/babylon/work). menard's edit and write are MCP tools, which the Write/Edit path rules
+  # ~/.cache/babylon/work), and git cherry-pick (builders take review fixes and stack steps by it,
+  # #2651). menard's edit and write are MCP tools, which the Write/Edit path rules
   # never match, so a PreToolUse hook (./menard-scope.sh) allows them inside those worktrees and
   # leaves every other path to the prompt. Not allowed: answer_proposal, which
   # babylon refuses a Claude anyway, pushes, and deletes.
