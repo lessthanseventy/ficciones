@@ -101,7 +101,10 @@ http://*.localhost:{$WEB_PORT}, https://*.localhost:{$WEB_TLS_PORT} {
 			root * {$WEB_PAGES}
 			rewrite * /project.html
 			templates
-			file_server
+			# the 502 is the missing socket's, not the page's
+			file_server {
+				status 200
+			}
 		}
 	}
 }

@@ -41,6 +41,7 @@ expect "a NAME.port that is no port is no route" " 502" junk.localhost
 expect "a name's /try/N is babylon's page" "try page /try/7 200" nothere.localhost /try/7
 expect "a name's bare /try is babylon's page" "try page /try 200" nothere.localhost /try
 contains "a project's root is its page" '/_web/project.js' quiet.localhost
+contains "a project's page is a 200, not its missing socket's 502" $'</html>\n 200' quiet.localhost
 contains "the page's rows are babylon's" '"open":2' quiet.localhost /_web/project.json
 contains "the work row names the goal's progress, a try step counted" '"done":2,"total":3' quiet.localhost /_web/project.json
 contains "the sessions row names who is working and on what" '"name":"#2 findings by layer","state":"working","said":"drafting the layer-4 report"' quiet.localhost /_web/project.json
