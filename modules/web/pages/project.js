@@ -25,7 +25,7 @@ const sessions = (list) =>
   section(
     "sessions",
     ...(list.length
-      ? list.map((s) => line([s.name, s.state, s.doing && `"${s.doing}"`].filter(Boolean).join("  ")))
+      ? list.map((s) => line([s.name, s.state, s.said && `"${s.said}"`].filter(Boolean).join("  ")))
       : [line("nobody is working in it", "none")]),
   );
 

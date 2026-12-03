@@ -39,10 +39,13 @@ body=$(jq -c --arg name "$name" '
         ]
       },
       sessions: (
-        [.plan.now[]? | select(.repo == $name)
-          | {name: "#\(.ticket) \(.short // .title)", state: (.session.state // .state), doing: (.session.doing // null)}]
+        [$t[] | select(.status == "doing" and .claimed_by != null) | .claimed_by] as $held
+        | [.plan.now[]? | select(.repo == $name)
+          | {name: "#\(.ticket) \(.short // .title)", state: (.session.state // .state),
+             said: ((.session.said // "") | select(. != "") // .session.doing // null)}]
         + [.projects[]? | select(.repos | index($name)) | .sessions[]?
-          | {name: (.name // .goal // .id), state: (.state // null), doing: (.goal // null)}]
+          | select(.pane as $p | $held | index($p) | not)
+          | {name: (.name // .goal // .id), state: (.state // null), said: (.goal // null)}]
       ),
       gate: (
         [$t[] | {ticket: .id, gate: ([.runs[-1].stages[]? | select(.name == "gate" and .ended_at != null)] | last)} | select(.gate != null)]

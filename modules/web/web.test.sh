@@ -84,8 +84,8 @@ pids+=("$proxy")
 "$socat" UNIX-LISTEN:"$WEB_STATUS",fork EXEC:"$here/web-status.sh" &
 pids+=($!)
 cat >"$t/board.json" <<'JSON'
-{"plan": {"now": [{"repo": "quiet", "ticket": 2, "short": "findings by layer", "state": "building", "session": {"state": "working", "doing": "drafting the layer-4 report"}}]},
- "projects": [{"name": "Quiet", "repos": ["quiet"], "sessions": [{"name": "the kept one", "state": "idle"}]}, {"name": "Ghost", "repos": ["ghost"]}],
+{"plan": {"now": [{"repo": "quiet", "ticket": 2, "short": "findings by layer", "state": "building", "session": {"state": "working", "doing": "Bash", "said": "drafting the layer-4 report"}}]},
+ "projects": [{"name": "Quiet", "repos": ["quiet"], "sessions": [{"name": "the kept one", "state": "idle", "pane": "%4"}, {"name": "the same one", "state": "working", "pane": "%9"}]}, {"name": "Ghost", "repos": ["ghost"]}],
  "tickets": [
  {"id": 1, "kind": "epic", "repo": null, "status": "doing", "title": "report v1", "short": null, "epic_id": null},
  {"id": 2, "kind": "ticket", "repo": "quiet", "status": "doing", "title": "findings by layer", "short": null, "epic_id": 1, "claimed_by": "%9", "stage": null},
@@ -149,6 +149,12 @@ contains() {
 	case "$got" in *"$want"*) ;; *) fail "$name: [$want] not in [${got:0:300}]" ;; esac
 }
 
+lacks() {
+	local name=$1 bad=$2 got
+	got=$(get "$3" "$4")
+	case "$got" in *"$bad"*) fail "$name: [$bad] is in [${got:0:300}]" ;; esac
+}
+
 tlsgot=$(curl -sk --resolve "home.localhost:$tls:127.0.0.1" "https://home.localhost:$tls/status.json")
 jq -e '.services' <<<"$tlsgot" >/dev/null 2>&1 || fail "home.localhost over https: [${tlsgot:0:300}]"
 tlsgot=$(curl -sk --resolve "demo.localhost:$tls:127.0.0.1" "https://demo.localhost:$tls/")
@@ -162,7 +168,8 @@ expect "a name's /try/N is babylon's page" "try page /try/7 200" nothere.localho
 contains "a project's root is its page" '/_web/project.js' quiet.localhost
 contains "the page's rows are babylon's" '"open":2' quiet.localhost /_web/project.json
 contains "the work row names the goal's progress, a try step counted" '"done":2,"total":3' quiet.localhost /_web/project.json
-contains "the sessions row names who is working and on what" '"name":"#2 findings by layer","state":"working","doing":"drafting the layer-4 report"' quiet.localhost /_web/project.json
+contains "the sessions row names who is working and on what" '"name":"#2 findings by layer","state":"working","said":"drafting the layer-4 report"' quiet.localhost /_web/project.json
+lacks "a kept session on a working ticket's pane is not a second row" '"the same one"' quiet.localhost /_web/project.json
 contains "the sessions row has the project's kept sessions" '"name":"the kept one","state":"idle"' quiet.localhost /_web/project.json
 contains "the gate row is the last finished gate, a try ticket's" '"ticket":5,"at":"2026-12-02T11:00:00Z","result":"ok","took":"Finished in 90s"' quiet.localhost /_web/project.json
 contains "another repo's tickets are not on it" '"work":{"open":1,"doing":[],"goals":[]}' other.localhost /_web/project.json
