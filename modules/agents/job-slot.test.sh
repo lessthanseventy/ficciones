@@ -70,17 +70,37 @@ cool
 mem 32
 idle
 
-# admission by load: a run waits while the load is at the target and goes once it falls
+# admission by load: with a slot busy, a run waits while the load is at the target and goes once it falls
 echo "30.00 0 0 1/100 1" >"$tmp/loadavg"
+job-slot sleep 3 &
+for _ in $(seq 50); do
+	[ "$(busy)" = 1 ] && break
+	sleep 0.1
+done
 (
 	sleep 1.5
 	idle
 ) &
 out=$(JOB_SLOT_LOAD_TARGET=12 job-slot echo admitted 2>"$tmp/err")
 wait
-is "a run waits while the load is at the target, then runs" "$out" "admitted"
+is "a run waits while the load is at the target and a slot is busy, then runs" "$out" "admitted"
 grep -q "load 30 is at the target 12, waiting" "$tmp/err"
 is "the wait names the load" "$?" "0"
+# no slot busy: load from outside the slots admits one run, and a second waits
+echo "30.00 0 0 1/100 1" >"$tmp/loadavg"
+is "with no slot busy a run is admitted whatever the load" "$(JOB_SLOT_LOAD_TARGET=12 job-slot echo first)" "first"
+job-slot sleep 2 &
+for _ in $(seq 50); do
+	[ "$(busy)" = 1 ] && break
+	sleep 0.1
+done
+JOB_SLOT_LOAD_TARGET=12 job-slot echo second >"$tmp/second" 2>"$tmp/err" &
+sleep 0.7
+is "a second run waits under that load" "$(cat "$tmp/second")" ""
+grep -q "load 30 is at the target 12, waiting" "$tmp/err"
+is "and says it waits on the load" "$?" "0"
+kill %% 2>/dev/null
+wait
 echo "11.90 0 0 1/100 1" >"$tmp/loadavg"
 is "a load just under the target admits" "$(JOB_SLOT_LOAD_TARGET=12 job-slot echo ok)" "ok"
 idle
