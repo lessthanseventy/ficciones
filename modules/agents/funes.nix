@@ -56,7 +56,12 @@ let
   '';
   # --continue picks up the conversation this directory last had, so a restart keeps it; with
   # none to continue (the first run) it exits non-zero and a fresh one starts.
+  # babylon's plugin (its tickets' MCP server) reaches a session only through CLAUDE_CODE_PLUGIN_DIRS,
+  # which the zsh `claude` function reads from arena.json in the human's tmux; this pane is neither,
+  # so it takes just babylon's entry from there, not arena's hooks or the mods.
   claudeCmd = pkgs.writeShellScript "funes-claude" ''
+    plugins=$(${pkgs.jq}/bin/jq -r '[(.env.CLAUDE_CODE_PLUGIN_DIRS // "") | split(":")[] | select(endswith("-babylon-plugin"))] | join(":")' "$HOME/.claude/arena.json")
+    [ -z "$plugins" ] || export CLAUDE_CODE_PLUGIN_DIRS="$plugins"
     run() {
       claude -n funes --model opus --permission-mode dontAsk \
         --settings "$HOME/.claude/funes/settings.json" \
