@@ -71,16 +71,17 @@ mem 32
 idle
 
 # admission by load: with a slot busy, a run waits while the load is at the target and goes once it falls
+# 60s polls: under the gate's parallel checks a start can take over 10s, and a hold that gave up early admits the next run
 hold() {
 	rm -f "$tmp/release"
 	job-slot sh -c 'while [ ! -e "$1" ]; do sleep 0.1; done' _ "$tmp/release" &
-	for _ in $(seq 100); do
+	for _ in $(seq 600); do
 		[ "$(busy)" = 1 ] && break
 		sleep 0.1
 	done
 }
 waits_on_load() {
-	for _ in $(seq 100); do
+	for _ in $(seq 600); do
 		grep -q "load 30 is at the target 12, waiting" "$tmp/err" && return 0
 		sleep 0.1
 	done
@@ -115,7 +116,7 @@ idle
 # babylon's units (its `babylon` file) count as busy while its pid lives and the file is fresh
 babylon() { echo "units=8 pid=$1 at=$2" >"$tmp/slots/babylon"; }
 waits_on_load_of() {
-	for _ in $(seq 100); do
+	for _ in $(seq 600); do
 		grep -q "load $1 is at the target" "$tmp/err" && return 0
 		sleep 0.1
 	done
