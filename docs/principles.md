@@ -85,10 +85,16 @@ A review of a design or a UI change checks it against them.
       blank box.
 
     A screen made of same-coloured lines at one indent breaks this rule.
-15. **Anything a key does, a click does too.** The mirror of rule 7: a key with no click is a bug.
+15. **Anything a key does, a click does too, and the other way round.** The mirror of rule 7: a
+    key with no click is a bug, and so is a click with no key. Every screen is fully usable with
+    no mouse. The two may differ in *how* (a drag versus `J`/`K`, a hover peek versus a key that
+    peeks), but neither is ever the only way.
     - Every row and list item picks on a click, and opens (`space`) on a click of what is
       already picked.
     - Every section, tab and pane focuses on a click.
     - Every key in a foot bar is a clickable button.
     - Hover shows the peek (rule 4) wherever a peek exists, and a row's hover lights it with a
       lighter ground (rule 6).
+    - Everything a click does, a key reaches: picking, opening, going, folding, following a ref;
+      a drag becomes a move key.
+    - Every clickable target is in the focus or pick order, and the foot bar names its key.
