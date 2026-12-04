@@ -53,7 +53,7 @@ mem 32
 loaded
 is "load takes no slot" "$(slots)" "8"
 is "the status line carries the target: every thread" "$(status | sed 's/.*load=\([0-9]*\) target=\([0-9]*\)/\1 \2/')" "17 $(nproc --all)"
-is "JOB_SLOT_LOAD_TARGET sets the target" "$(JOB_SLOT_LOAD_TARGET=20 status | sed 's/.*target=//')" "20"
+is "JOB_SLOT_LOAD_TARGET sets the target" "$(JOB_SLOT_LOAD_TARGET=$(($(nproc --all) + 7)) status | sed 's/.*target=//')" "$(($(nproc --all) + 7))"
 hot
 mem 6
 loaded
