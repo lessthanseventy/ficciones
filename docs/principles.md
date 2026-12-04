@@ -27,7 +27,9 @@ A review of a design or a UI change checks it against them.
    opens the picked thing, and `q`/`Esc` backs out one level.
 3. **Typing and driving are separate modes.** In insert mode every key goes to the pane. In normal
    mode, keys drive arena. The mode is always on screen. No key is taken from a pane except the
-   one that changes mode (and the Alt chords, until they retire).
+   one that changes mode (and the Alt chords, until they retire). One exception: a lone `esc` in
+   a working Claude's own pane waits for a second `esc` within a second, so a stray press does
+   not interrupt the work; any other pane gets `esc` at once.
 4. **Look, open, go: one ladder.** Hovering or resting on a thing shows a *peek*: small, live,
    read-only. Opening it (`space`, or a click on what is picked) shows a *modal*, where the thing
    is shown whole with its actions. *Going* (`⏎`) goes there for real. On the desktop bar a click
