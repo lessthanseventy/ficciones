@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016 # the single-quoted $JOB_SLOT is for the inner shell
-# job-slot.sh: a heavy run waits for a free slot and for the load to be under the target; the pool follows the slotted CPUs and shrinks when short of memory
+# job-slot.sh: a heavy run waits for a free slot and, while another run holds a slot, for the load to be under the target; the pool follows the slotted CPUs and shrinks when short of memory
 here=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
