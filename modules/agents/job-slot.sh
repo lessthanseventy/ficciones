@@ -4,8 +4,8 @@
 # job-slot --status: one line, slots= busy= waiting= temp= load= target=, busy= followed by
 # " (babylon N)" while babylon holds units (they are in busy's count); a pool cut below its size
 # says which line cut it (slots=4 of 8: memory).
-# A run is admitted while the 1-minute load is under the target (JOB_SLOT_LOAD_TARGET; default 1.5x
-# the default pool, so 12 on a pool of 8; JOB_SLOTS does not move it), or whenever no slot is busy: load from work
+# A run is admitted while the 1-minute load is under the target (JOB_SLOT_LOAD_TARGET; default every
+# thread, nproc --all, 20 on the i7-13700H; JOB_SLOTS does not move it), or whenever no slot is busy: load from work
 # outside the slots must not starve every run. It waits otherwise: this is the machine's one governor of CPU
 # work. Heat is no cut: at 100°C the CPU slows itself, which shows as slower work, not fewer runs.
 # The pool (one slot per CPU up to 8, JOB_SLOTS overrides) is the ceiling and the weight unit; under
@@ -105,7 +105,7 @@ ncores=$(cores)
 pool=$((ncores < 8 ? ncores : 8))
 max=${JOB_SLOTS:-$pool}
 [ "$max" -ge 1 ] || max=1
-target=${JOB_SLOT_LOAD_TARGET:-$((pool * 3 / 2))}
+target=${JOB_SLOT_LOAD_TARGET:-$(nproc --all)}
 stagger=${JOB_SLOT_STAGGER:-2}
 
 # Sets n (the pool now) and cut (the line that shrank it: "memory").
