@@ -51,9 +51,11 @@ merging main in. Rewriting history that is already pushed or shared is the human
     nothing is written; `--then compile`, or `--then test` on the change's last edit.
   - `rename` for a rename across files; `find calls Mod.fun` for callers; `outline` then
     `clause get` to read one function from a big file; `clause move`/`split` to move code with its docs.
-  - While working, `run test <files>` of what you changed. Once, when the change is done,
-    `run check`: format, warnings as errors and the whole suite. `run credo --changed` holds the
-    repo's Credo rules (`.credo.exs`) on the lines you touched.
+  - While working, `run test <files>` of what you changed; `run credo --changed` holds the
+    repo's Credo rules (`.credo.exs`) on the lines you touched. In a babylon worktree that is all:
+    commit and `submit_ticket`, and the gate runs format, warnings and the whole suite once. Where
+    babylon does not gate, `run check` once when the change is done. For e2e, run only the section
+    you changed or that failed, never the whole `e2e` before submit.
   - Each run answers one JSON line with every failure's file, line and message: read it, never
     re-run to see more.
   - Zig builds and tests go through `menard run test|check|compile`, never bare `zig build` or
