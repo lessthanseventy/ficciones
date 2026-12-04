@@ -11,6 +11,8 @@
 # JOB_SLOT_MEM_FLOOR_KB of MemAvailable (8 GB) it is halved, under half of that one slot. The load lags, so
 # admissions are JOB_SLOT_STAGGER seconds apart (default 2).
 # Slots are flock'd files; a lock dies with its holder, so a killed run never strands one.
+# babylon's own heavy units (its `babylon` file in the pool dir: units=N pid=P at=T, fresh within 120s, pid alive)
+# count as busy here, so a hand run waits on them; they never wait on this: babylon governs them through its own pool.
 # The runs running split heavy_cpus (below) by weight, and every start and end of a run re-pins
 # them all live (a lone run gets the whole set, two get halves). nice and io class are the caller's.
 # JOB_SLOT_WEIGHT=N makes a run hold N slots (capped at the open slot count) for its whole length.
@@ -126,12 +128,24 @@ slots() {
 	echo "$n"
 }
 
+# babylon's units: 0 unless its file is fresh (120s) and its pid alive, so a dead babylon holds nothing.
+babylon_units() {
+	local units='' pid='' at='' f
+	if [ -r "$dir/babylon" ]; then read -r f <"$dir/babylon" || true; fi
+	for f in $f; do
+		case $f in units=* | pid=* | at=*) printf -v "${f%%=*}" %s "${f#*=}" ;; esac
+	done
+	case $units$pid$at in *[!0-9]* | '') echo 0 && return ;; esac
+	[ -n "$units" ] && [ -n "$pid" ] && [ -n "$at" ] || { echo 0 && return; }
+	if kill -0 "$pid" 2>/dev/null && [ $(($(date +%s) - at)) -le 120 ]; then echo "$units"; else echo 0; fi
+}
+
 busy() {
 	local i b=0
 	for ((i = 0; i < max; i++)); do
 		flock -n "$dir/slot-$i" true 2>/dev/null || b=$((b + 1))
 	done
-	echo "$b"
+	echo $((b + $(babylon_units)))
 }
 
 waiting() {
@@ -147,7 +161,10 @@ if [ "$1" = --status ]; then
 	size
 	of='' why=''
 	[ "$n" -eq "$max" ] || { of=" of $max" why=": $cut"; }
-	echo "slots=$n$of$why busy=$(busy) waiting=$(waiting) temp=$(temp) load=$(load) target=$target"
+	bu=$(babylon_units)
+	bnote=''
+	[ "$bu" -eq 0 ] || bnote=" (babylon $bu)"
+	echo "slots=$n$of$why busy=$(busy)$bnote waiting=$(waiting) temp=$(temp) load=$(load) target=$target"
 	exit 0
 fi
 [ $# -gt 0 ] || {

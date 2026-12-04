@@ -112,6 +112,33 @@ is "and runs when the first ends and the load falls" "$(cat "$tmp/second")" "sec
 echo "11.90 0 0 1/100 1" >"$tmp/loadavg"
 is "a load just under the target admits" "$(JOB_SLOT_LOAD_TARGET=12 job-slot echo ok)" "ok"
 idle
+# babylon's units (its `babylon` file) count as busy while its pid lives and the file is fresh
+babylon() { echo "units=8 pid=$1 at=$2" >"$tmp/slots/babylon"; }
+waits_on_load_of() {
+	for _ in $(seq 100); do
+		grep -q "load $1 is at the target" "$tmp/err" && return 0
+		sleep 0.1
+	done
+	return 1
+}
+echo "30.00 0 0 1/100 1" >"$tmp/loadavg"
+babylon $$ "$(date +%s)"
+is "--status shows babylon's units" "$(status | sed 's/.*busy=\([0-9]*\) \((babylon [0-9]*)\).*/\1 \2/')" "8 (babylon 8)"
+: >"$tmp/err"
+JOB_SLOT_LOAD_TARGET=12 job-slot echo admitted >"$tmp/out" 2>"$tmp/err" &
+waits_on_load_of 30
+is "a hand run waits under load while babylon holds units" "$(cat "$tmp/out")" ""
+babylon $$ "$(($(date +%s) - 300))"
+wait
+is "a stale babylon file stops holding it" "$(cat "$tmp/out")" "admitted"
+is "and --status drops the note" "$(status | grep -c babylon)" "0"
+sh -c 'exit 0' &
+dead=$!
+wait $dead
+babylon "$dead" "$(date +%s)"
+is "a dead babylon pid holds nothing" "$(JOB_SLOT_LOAD_TARGET=12 job-slot echo ran)" "ran"
+rm "$tmp/slots/babylon"
+idle
 # admissions are JOB_SLOT_STAGGER apart
 a=$(JOB_SLOT_STAGGER=2 job-slot date +%s%N)
 b=$(JOB_SLOT_STAGGER=2 job-slot date +%s%N)
