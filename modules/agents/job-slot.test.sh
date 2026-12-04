@@ -71,36 +71,44 @@ mem 32
 idle
 
 # admission by load: with a slot busy, a run waits while the load is at the target and goes once it falls
+hold() {
+	rm -f "$tmp/release"
+	job-slot sh -c 'while [ ! -e "$1" ]; do sleep 0.1; done' _ "$tmp/release" &
+	for _ in $(seq 100); do
+		[ "$(busy)" = 1 ] && break
+		sleep 0.1
+	done
+}
+waits_on_load() {
+	for _ in $(seq 100); do
+		grep -q "load 30 is at the target 12, waiting" "$tmp/err" && return 0
+		sleep 0.1
+	done
+	return 1
+}
 echo "30.00 0 0 1/100 1" >"$tmp/loadavg"
-job-slot sleep 3 &
-for _ in $(seq 50); do
-	[ "$(busy)" = 1 ] && break
-	sleep 0.1
-done
-(
-	sleep 1.5
-	idle
-) &
-out=$(JOB_SLOT_LOAD_TARGET=12 job-slot echo admitted 2>"$tmp/err")
-wait
-is "a run waits while the load is at the target and a slot is busy, then runs" "$out" "admitted"
-grep -q "load 30 is at the target 12, waiting" "$tmp/err"
+hold
+: >"$tmp/err"
+JOB_SLOT_LOAD_TARGET=12 job-slot echo admitted >"$tmp/out" 2>"$tmp/err" &
+waits_on_load
 is "the wait names the load" "$?" "0"
+is "a run waits while the load is at the target and a slot is busy" "$(cat "$tmp/out")" ""
+idle
+touch "$tmp/release"
+wait
+is "it runs once the load falls" "$(cat "$tmp/out")" "admitted"
 # no slot busy: load from outside the slots admits one run, and a second waits
 echo "30.00 0 0 1/100 1" >"$tmp/loadavg"
 is "with no slot busy a run is admitted whatever the load" "$(JOB_SLOT_LOAD_TARGET=12 job-slot echo first)" "first"
-job-slot sleep 2 &
-for _ in $(seq 50); do
-	[ "$(busy)" = 1 ] && break
-	sleep 0.1
-done
+hold
+: >"$tmp/err"
 JOB_SLOT_LOAD_TARGET=12 job-slot echo second >"$tmp/second" 2>"$tmp/err" &
-sleep 0.7
+waits_on_load
 is "a second run waits under that load" "$(cat "$tmp/second")" ""
-grep -q "load 30 is at the target 12, waiting" "$tmp/err"
-is "and says it waits on the load" "$?" "0"
-kill %% 2>/dev/null
+touch "$tmp/release"
+idle
 wait
+is "and runs when the first ends and the load falls" "$(cat "$tmp/second")" "second"
 echo "11.90 0 0 1/100 1" >"$tmp/loadavg"
 is "a load just under the target admits" "$(JOB_SLOT_LOAD_TARGET=12 job-slot echo ok)" "ok"
 idle
