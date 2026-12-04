@@ -71,12 +71,13 @@ mem 32
 idle
 
 # admission by load: with a slot busy, a run waits while the load is at the target and goes once it falls
-# 60s polls: under the gate's parallel checks a start can take over 10s, and a hold that gave up early admits the next run
+# hold waits on a file its job writes, not on `busy`: a status probe takes the slot's lock for an instant, and the job's own load check
+# that meets it sees a busy slot and waits for a load that never falls. Polls are 60s: under the gate a start can take over 10s.
 hold() {
-	rm -f "$tmp/release"
-	job-slot sh -c 'while [ ! -e "$1" ]; do sleep 0.1; done' _ "$tmp/release" &
+	rm -f "$tmp/release" "$tmp/held"
+	job-slot sh -c 'touch "$2"; while [ ! -e "$1" ]; do sleep 0.1; done' _ "$tmp/release" "$tmp/held" &
 	for _ in $(seq 600); do
-		[ "$(busy)" = 1 ] && break
+		[ -e "$tmp/held" ] && break
 		sleep 0.1
 	done
 }
