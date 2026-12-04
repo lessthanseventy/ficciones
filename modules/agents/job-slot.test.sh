@@ -14,7 +14,7 @@ hot() { echo 97000 >"$tmp/temp"; }
 idle() { echo "0.50 0.50 0.50 1/100 1" >"$tmp/loadavg"; }
 loaded() { echo "17.00 0 0 1/100 1" >"$tmp/loadavg"; }
 busy() { job-slot --status | sed 's/.*busy=\([0-9]*\).*/\1/'; }
-# sizing runs against a fake i7-13700H layout (P 0-11, E 12-19, four kept: 16 CPUs, 16 slots)
+# sizing runs against a fake i7-13700H layout (P 0-11, E 12-19, four kept: 16 CPUs, 8 slots)
 mkdir -p "$tmp/size/cpu_core" "$tmp/size/cpu_atom"
 echo 0-11 >"$tmp/size/cpu_core/cpus"
 echo 12-19 >"$tmp/size/cpu_atom/cpus"
@@ -38,33 +38,33 @@ is "exit status passes through" "$(
 	echo $?
 )" "3"
 is "the run knows its slot" "$(job-slot sh -c 'echo $JOB_SLOT')" "0"
-is "a slot per CPU of the slotted set when cool and idle" "$(slots)" "16"
-is "a full pool says no cause" "$(status | cut -d' ' -f1)" "slots=16"
+is "the pool is 8 slots when cool and idle, on 16 CPUs" "$(slots)" "8"
+is "a full pool says no cause" "$(status | cut -d' ' -f1)" "slots=8"
 hot
-is "heat takes no slot" "$(slots)" "16"
+is "heat takes no slot" "$(slots)" "8"
 is "the status line carries the temperature" "$(status | sed 's/.*temp=\([0-9]*\).*/\1/')" "97"
 cool
 mem 6
-is "the pool is halved under the memory floor" "$(slots)" "8"
-is "memory is named" "$(status | cut -d' ' -f1-4)" "slots=8 of 16: memory"
+is "the pool is halved under the memory floor" "$(slots)" "4"
+is "memory is named" "$(status | cut -d' ' -f1-4)" "slots=4 of 8: memory"
 mem 3
 is "one slot under half the floor" "$(slots)" "1"
 mem 32
 loaded
-is "load takes no slot" "$(slots)" "16"
-is "the status line carries the target: 1.5x the slotted CPUs" "$(status | sed 's/.*load=\([0-9]*\) target=\([0-9]*\)/\1 \2/')" "17 24"
+is "load takes no slot" "$(slots)" "8"
+is "the status line carries the target: 1.5x the default pool of 8" "$(status | sed 's/.*load=\([0-9]*\) target=\([0-9]*\)/\1 \2/')" "17 12"
 is "JOB_SLOT_LOAD_TARGET sets the target" "$(JOB_SLOT_LOAD_TARGET=12 status | sed 's/.*target=//')" "12"
 hot
 mem 6
 loaded
-is "heat, memory and load together: memory alone cuts" "$(status | cut -d' ' -f1-4)" "slots=8 of 16: memory"
+is "heat, memory and load together: memory alone cuts" "$(status | cut -d' ' -f1-4)" "slots=4 of 8: memory"
 cool
 mem 32
 idle
 is "JOB_SLOTS overrides the size" "$(JOB_SLOTS=2 slots)" "2"
 is "never below one" "$(JOB_SLOTS=1 slots)" "1"
 rm "$tmp/size/cpu_atom/cpus"
-is "no E-cores: the pool follows every CPU" "$(slots)" "$(nproc --all)"
+is "no E-cores: the pool follows the CPUs, up to 8" "$(slots)" "$(($(nproc --all) < 8 ? $(nproc --all) : 8))"
 echo 12-19 >"$tmp/size/cpu_atom/cpus"
 cool
 mem 32

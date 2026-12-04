@@ -2,11 +2,11 @@
 # job-slot CMD [ARG…]: runs CMD once it holds one of the machine's job slots, so only a few heavy
 # runs (builds, suites, gates, installs) overlap however many Claudes are open.
 # job-slot --status: one line, slots= busy= waiting= temp= load= target=; a pool cut below its size
-# says which line cut it (slots=8 of 16: memory).
+# says which line cut it (slots=4 of 8: memory).
 # A run is admitted while the 1-minute load is under the target (JOB_SLOT_LOAD_TARGET; default 1.5x
-# the CPUs a slotted run may use) and waits otherwise: this is the machine's one governor of CPU
+# the default pool, 8) and waits otherwise: this is the machine's one governor of CPU
 # work. Heat is no cut: at 100°C the CPU slows itself, which shows as slower work, not fewer runs.
-# The pool (one slot per CPU, JOB_SLOTS overrides) is the ceiling and the weight unit; under
+# The pool (one slot per CPU up to 8, JOB_SLOTS overrides) is the ceiling and the weight unit; under
 # JOB_SLOT_MEM_FLOOR_KB of MemAvailable (8 GB) it is halved, under half of that one slot. The load lags, so
 # admissions are JOB_SLOT_STAGGER seconds apart (default 2).
 # Slots are flock'd files; a lock dies with its holder, so a killed run never strands one.
@@ -98,9 +98,10 @@ cores() {
 }
 
 ncores=$(cores)
-max=${JOB_SLOTS:-$ncores}
+pool=$((ncores < 8 ? ncores : 8))
+max=${JOB_SLOTS:-$pool}
 [ "$max" -ge 1 ] || max=1
-target=${JOB_SLOT_LOAD_TARGET:-$((ncores * 3 / 2))}
+target=${JOB_SLOT_LOAD_TARGET:-$((pool * 3 / 2))}
 stagger=${JOB_SLOT_STAGGER:-2}
 
 # Sets n (the pool now) and cut (the line that shrank it: "memory").
