@@ -53,7 +53,7 @@ mem 32
 loaded
 is "load takes no slot" "$(slots)" "8"
 is "the status line carries the target: 1.5x the default pool of 8" "$(status | sed 's/.*load=\([0-9]*\) target=\([0-9]*\)/\1 \2/')" "17 12"
-is "JOB_SLOT_LOAD_TARGET sets the target" "$(JOB_SLOT_LOAD_TARGET=12 status | sed 's/.*target=//')" "12"
+is "JOB_SLOT_LOAD_TARGET sets the target" "$(JOB_SLOT_LOAD_TARGET=20 status | sed 's/.*target=//')" "20"
 hot
 mem 6
 loaded
