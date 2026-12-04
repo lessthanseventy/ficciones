@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # job-slot CMD [ARG…]: runs CMD once it holds one of the machine's job slots, so only a few heavy
 # runs (builds, suites, gates, installs) overlap however many Claudes are open.
-# job-slot --status: one line, slots= busy= waiting= temp= load= target=; a pool cut below its size
+# job-slot --status: one line, slots= busy= waiting= temp= load= target=, busy= followed by
+# " (babylon N)" while babylon holds units (they are in busy's count); a pool cut below its size
 # says which line cut it (slots=4 of 8: memory).
 # A run is admitted while the 1-minute load is under the target (JOB_SLOT_LOAD_TARGET; default 1.5x
 # the default pool, so 12 on a pool of 8; JOB_SLOTS does not move it), or whenever no slot is busy: load from work
