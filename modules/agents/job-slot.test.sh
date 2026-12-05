@@ -57,10 +57,14 @@ is "one slot under half the floor" "$(slots)" "1"
 mem 32
 loaded
 is "pressure takes no slot" "$(slots)" "8"
+is "with no slot busy nothing is held, whatever the pressure" "$(status | sed 's/.*temp=[0-9]* //')" "cpu=55 mem=0"
+# a fresh babylon file with a live pid makes a slot busy, so the hold shows
+echo "units=8 pid=$$ at=$(date +%s)" >"$tmp/slots/babylon"
 is "the status line carries cpu and memory pressure and the hold" "$(status | sed 's/.*temp=[0-9]* //')" "cpu=55 mem=0 hold=pressure"
 is "the hold is gone under its threshold" "$(JOB_SLOT_PSI_CPU=60 status | sed 's/.*temp=[0-9]* //')" "cpu=55 mem=0"
 psi 2.00 11.00
 is "memory pressure over its hold holds too" "$(status | sed 's/.*temp=[0-9]* //')" "cpu=2 mem=11 hold=pressure"
+rm "$tmp/slots/babylon"
 loaded
 hot
 mem 6

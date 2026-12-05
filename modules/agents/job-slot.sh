@@ -166,9 +166,11 @@ if [ "$1" = --status ]; then
 	bu=$(babylon_units)
 	bnote=''
 	[ "$bu" -eq 0 ] || bnote=" (babylon $bu)"
+	b=$(busy)
 	hold=''
-	if pressed; then hold=' hold=pressure'; fi
-	echo "slots=$n$of$why busy=$(busy)$bnote waiting=$(waiting) temp=$(temp) cpu=$(psi cpu) mem=$(psi memory)$hold"
+	# held as admission holds: pressure over a hold while a slot is busy
+	if [ "$b" -gt 0 ] && pressed; then hold=' hold=pressure'; fi
+	echo "slots=$n$of$why busy=$b$bnote waiting=$(waiting) temp=$(temp) cpu=$(psi cpu) mem=$(psi memory)$hold"
 	exit 0
 fi
 [ $# -gt 0 ] || {
