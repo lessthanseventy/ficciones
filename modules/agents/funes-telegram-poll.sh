@@ -9,6 +9,10 @@ replies=$(funes-telegram recv)
 [ -n "$replies" ] || exit 0
 mkdir -p "$state"
 printf '%s\n' "$replies" >>"$state/replies"
+# one reply babylon refuses (no such ask, no orchestrator, empty) must not drop the rest: recv
+# has consumed them all, so each is tried and the poll fails after, its line kept in replies.
+failed=0
 while IFS=$'\t' read -r key text; do
-	babylon telegram "$key" "$text"
+	babylon telegram "$key" "$text" || failed=1
 done <<<"$replies"
+exit "$failed"

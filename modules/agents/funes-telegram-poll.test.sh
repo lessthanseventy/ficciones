@@ -11,6 +11,7 @@ for t in babylon tmux; do
 printf '%s' $t >>"\$FAKE_LOG"
 printf ' [%s]' "\$@" >>"\$FAKE_LOG"
 echo >>"\$FAKE_LOG"
+[ "\${2:-}" != "\${FAKE_REFUSE:-none}" ]
 STUB
 done
 cat >"$work/bin/funes-telegram" <<'STUB'
@@ -43,4 +44,10 @@ check grep -qF "babylon [telegram] [ask-12] [yes]" "$work/log"
 check grep -qF "babylon [telegram] [?] [and later]" "$work/log"
 check test "$(grep -c tmux "$work/log")" = 0
 check test "$(wc -l <"$work/state/replies")" = 2
+
+# babylon refuses the first reply: the second is still handed over, and the poll fails
+: >"$work/log"
+FAKE_REFUSE=ask-12 bash "$script" && rc=0 || rc=$?
+check test "$rc" != 0
+check grep -qF "babylon [telegram] [?] [and later]" "$work/log"
 exit $bad
