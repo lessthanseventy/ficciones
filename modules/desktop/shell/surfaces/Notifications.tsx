@@ -140,8 +140,8 @@ export default function Notifications() {
     const names = Hyprland.get_default().get_monitors().map((m) => m.name)
     const externals = names.filter((m) => !m.startsWith("eDP"))
     const pool = externals.length ? externals : names
-    // critical notices pin to the deck's row instead of a sticky toast; with a film on every
-    // screen there is no row, so that one goes over the film
+    // critical notices pin to the deck's row instead of a sticky toast (a needs-you one also
+    // toasts once); with a film on every screen there is no row, so that one goes over the film
     const overFilm = u === "critical" && names.every(isFullscreen)
     if (!overFilm && (notifd.dontDisturb || (u === "critical" && !needsYou(n)))) return
     const name = overFilm ? pool[0] : pool.find((m) => !isFullscreen(m))
