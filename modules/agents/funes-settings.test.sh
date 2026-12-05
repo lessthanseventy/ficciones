@@ -8,7 +8,7 @@
 settings="${1:-$(cd "$(dirname "$0")" && pwd)/funes-settings.json}"
 server="${BABYLON_SERVER:-${BABYLON_CHECKOUT:-$HOME/projects/babylon}/lib/babylon/mcp/server.ex}"
 babylon=mcp__plugin_babylon_babylon__
-own='["file_idea","ask_human","journal","inbox","list_tickets","get_ticket","digest","relay"]'
+own='["file_idea","ask_human","journal","inbox","list_tickets","get_ticket","digest"]'
 fail=0
 # says $1 when the jq filter $2 is true of the settings, $3 otherwise
 holds() {
