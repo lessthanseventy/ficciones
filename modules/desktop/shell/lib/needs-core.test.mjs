@@ -17,10 +17,10 @@ test("items keeps what is well formed and drops the rest", () => {
 })
 
 test("a new id is raised once, a gone id is closed", () => {
-  const first = plan(new Set(), [proposal, words], false)
+  const first = plan(new Set(), [proposal, words])
   assert.deepEqual(first.raise.map((i) => i.id), ["proposal:3", "ask:5"])
-  assert.deepEqual(plan(new Set(["proposal:3", "ask:5"]), [proposal, words], false), { raise: [], seen: [], close: [] })
-  assert.deepEqual(plan(new Set(["proposal:3", "ask:5"]), [words], false).close, ["proposal:3"])
+  assert.deepEqual(plan(new Set(["proposal:3", "ask:5"]), [proposal, words]), { raise: [], seen: [], close: [] })
+  assert.deepEqual(plan(new Set(["proposal:3", "ask:5"]), [words]).close, ["proposal:3"])
 })
 
 test("parseRaised keeps string ids and survives a corrupt file", () => {
@@ -31,13 +31,13 @@ test("parseRaised keeps string ids and survives a corrupt file", () => {
 
 test("ids loaded after a restart are not raised again", () => {
   const loaded = new Set(parseRaised('["proposal:3","ask:5"]'))
-  assert.deepEqual(plan(loaded, [proposal, words], false), { raise: [], seen: [], close: [] })
-  assert.deepEqual(plan(loaded, [words], false).close, ["proposal:3"])
+  assert.deepEqual(plan(loaded, [proposal, words]), { raise: [], seen: [], close: [] })
+  assert.deepEqual(plan(loaded, [words]).close, ["proposal:3"])
 })
 
-test("with arena in front nothing is raised, and what arrived is marked seen", () => {
-  const p = plan(new Set(), [proposal], true)
-  assert.deepEqual(p.raise, [])
+test("a new id is raised whichever window is in front", () => {
+  const p = plan(new Set(), [proposal])
+  assert.deepEqual(p.raise.map((i) => i.id), ["proposal:3"])
   assert.deepEqual(p.seen, ["proposal:3"])
 })
 
@@ -53,9 +53,9 @@ test("the notice carries the item's runnable actions; words and picks stay in ar
 test("only a tier-now item is raised; a later one is not, and one with no tier is", () => {
   const later = { ...proposal, id: "try:1", kind: "try", tier: "later" }
   const now = { ...words, tier: "now" }
-  assert.deepEqual(plan(new Set(), [later, { ...later, id: "sendback:2", kind: "sendback", tier: "system" }], false), { raise: [], seen: [], close: [] })
-  assert.deepEqual(plan(new Set(), [later, now, proposal], false).raise.map((i) => i.id), ["ask:5", "proposal:3"])
-  assert.deepEqual(plan(new Set(["try:1"]), [later], false).close, ["try:1"])
+  assert.deepEqual(plan(new Set(), [later, { ...later, id: "sendback:2", kind: "sendback", tier: "system" }]), { raise: [], seen: [], close: [] })
+  assert.deepEqual(plan(new Set(), [later, now, proposal]).raise.map((i) => i.id), ["ask:5", "proposal:3"])
+  assert.deepEqual(plan(new Set(["try:1"]), [later]).close, ["try:1"])
 })
 
 test("the N in the title counts the noticed items, not later or system ones", () => {
@@ -77,7 +77,7 @@ test("open goes to the item's ticket, or to the inbox when it has none", () => {
 
 test("a status-only item is never raised, whatever its tier", () => {
   const status = { ...words, id: "pause:1", status: true }
-  assert.deepEqual(plan(new Set(), [status, { ...status, id: "x", tier: "now" }], false), { raise: [], seen: [], close: [] })
+  assert.deepEqual(plan(new Set(), [status, { ...status, id: "x", tier: "now" }]), { raise: [], seen: [], close: [] })
   assert.equal(items([{ id: "a", text: "t", status: true }])[0].status, true)
   assert.equal(items([{ id: "a", text: "t" }])[0].status, false)
 })

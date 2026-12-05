@@ -4,12 +4,12 @@ import type { Item } from "./board-core"
 /** The items that raise a notice, and so the N of "▲ N need you": tier now, or none, as before tiers existed; later and system never, nor a status-only one (it asks nothing of the human). */
 export const noticed = (all: Item[]) => all.filter((i) => !i.status && (i.tier === null || i.tier === "now"))
 
-/** New ids are raised unless arena is in front, where they are only marked seen; ids that left are closed. */
-export function plan(raised: ReadonlySet<string>, all: Item[], arenaInFront: boolean) {
+/** New ids are raised, ids that left are closed. `seen` is the new ids, which the caller records as raised. */
+export function plan(raised: ReadonlySet<string>, all: Item[]) {
   const now = noticed(all)
   const ids = new Set(now.map((i) => i.id))
   return {
-    raise: arenaInFront ? [] : now.filter((i) => !raised.has(i.id)),
+    raise: now.filter((i) => !raised.has(i.id)),
     seen: now.map((i) => i.id).filter((id) => !raised.has(id)),
     close: [...raised].filter((id) => !ids.has(id)),
   }

@@ -1,15 +1,14 @@
 // Desktop notices for shell.json's needs_you (lib/needs-core.ts): one per tier-now item id, taken back when
-// the id leaves, none while arena's window is the one in focus. Their actions run the item's argv.
+// the id leaves. Their actions run the item's argv.
 import Gio from "gi://Gio?version=2.0"
 import GLib from "gi://GLib?version=2.0"
 import Notifd from "gi://AstalNotifd"
 import { board } from "./board"
-import { hypr } from "./hypr"
 import { logEvent } from "./log"
 import { outside } from "./launch"
 import { showOrchestratorCard } from "../surfaces/Bar"
 import { goToArena } from "./sessions"
-import { findArena, itemArgs } from "./sessions-core"
+import { itemArgs } from "./sessions-core"
 import { HINT, chosen, noticeArgv, noticed, parseRaised, plan, tryUrl } from "./needs-core"
 import type { Item } from "./board-core"
 
@@ -32,11 +31,6 @@ function save() {
 
 // Ids raised before a restart stay raised: the notices died with the old shell, but they were seen.
 const raised = new Map<string, Gio.Subprocess | null>(load().map((id) => [id, null]))
-
-const inFront = () => {
-  const f = hypr.focusedClient
-  return !!f && findArena([f]) !== undefined
-}
 
 function close(id: string) {
   raised.get(id)?.force_exit()
@@ -77,7 +71,7 @@ export function run(argv: string[]) {
 function follow() {
   const b = board.peek()
   if (!b) return
-  const p = plan(new Set(raised.keys()), b.needsYou, inFront())
+  const p = plan(new Set(raised.keys()), b.needsYou)
   for (const id of p.close) close(id)
   for (const id of p.seen) raised.set(id, null)
   const n = noticed(b.needsYou).length

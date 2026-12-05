@@ -1,6 +1,7 @@
 // Toasts: each notification is a pane with the app name inset, urgency on the border
 // (low faintest / normal dim / critical red), summary in the body grey, actions as text buttons.
-// Click dismisses; normal ones expire on their own, critical ones stay. Top right, under
+// Click dismisses; normal ones expire on their own, critical ones stay (a needs-you one expires
+// like a normal toast and stays pinned on the deck). Top right, under
 // the bar, on every monitor's primary — the design's "notifications as bordered panels".
 //
 // Repeats collapse: notices with the same app, summary and body become ONE card with a ×N
@@ -20,10 +21,14 @@ import { hhmm } from "../lib/format"
 import { groupNotices, stripMarkup, type NoticeGroup } from "../lib/notices-core"
 import { isFullscreen, fullscreenMonitors } from "../lib/hypr"
 import { logEvent } from "../lib/log"
+import { HINT } from "../lib/needs-core"
 import { setting, setSetting } from "../lib/settings"
 
 export const urgencyOf = (n: Notifd.Notification) =>
   n.urgency === Notifd.Urgency.CRITICAL ? "critical" : n.urgency === Notifd.Urgency.LOW ? "low" : "normal"
+
+/** A needs-you notice: toasts once like a normal one, though critical so it also pins to the deck. */
+const needsYou = (n: Notifd.Notification) => !!n.get_hint(HINT)
 
 export type Group = NoticeGroup<Notifd.Notification>
 
@@ -113,7 +118,7 @@ export default function Notifications() {
       const cur = live.peek()
       // expiring hides the toast but keeps the notification for the hub's history; a click
       // dismisses it for good (you saw it)
-      const ms = cur.head.expireTimeout > 0 ? cur.head.expireTimeout : urgencyOf(cur.head) === "critical" ? 0 : Math.max(1, setting("notify.toastSeconds").peek()) * 1000
+      const ms = cur.head.expireTimeout > 0 ? cur.head.expireTimeout : urgencyOf(cur.head) === "critical" && !needsYou(cur.head) ? 0 : Math.max(1, setting("notify.toastSeconds").peek()) * 1000
       t = ms > 0 ? timeout(ms, () => hide(live.peek().ids)) : null
     }
     arm()
@@ -138,7 +143,7 @@ export default function Notifications() {
     // critical notices pin to the deck's row instead of a sticky toast; with a film on every
     // screen there is no row, so that one goes over the film
     const overFilm = u === "critical" && names.every(isFullscreen)
-    if (!overFilm && (notifd.dontDisturb || u === "critical")) return
+    if (!overFilm && (notifd.dontDisturb || (u === "critical" && !needsYou(n)))) return
     const name = overFilm ? pool[0] : pool.find((m) => !isFullscreen(m))
     const mon = app.get_monitors().find((m) => m.connector === name)
     if (!mon) return
