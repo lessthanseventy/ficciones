@@ -40,6 +40,7 @@ for d in "$tmp"/-*/????????-????-????-????-????????????/; do
 	[ -d "$d" ] || continue
 	id=$(basename "$d")
 	touched "$d" && continue
+	[ -n "$(find "$d" -maxdepth 0 -mmin "-$idle")" ] && continue
 	pane_live "$id" && continue
 	chmod -R u+w -- "$d" 2>/dev/null
 	rm -rf -- "$d" && echo "removed ${d%/}"
