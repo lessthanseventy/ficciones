@@ -20,27 +20,18 @@ let
     ];
     text = builtins.readFile ./funes-telegram.sh;
   };
-  # While he is away, his Telegram replies are typed into Funes's pane; recv consumes them, so
-  # they are kept in the state directory too in case the pane is not there.
-  telegramPoll = pkgs.writeShellScript "funes-telegram-poll" ''
-    export PATH=${
-      pkgs.lib.makeBinPath [
-        funesTelegram
-        tmux
-        pkgs.coreutils
-      ]
-    }:$PATH
-    [ "$(funes-telegram away status)" = away ] || exit 0
-    funes-telegram flush
-    replies=$(funes-telegram recv)
-    [ -n "$replies" ] || exit 0
-    printf '%s\n' "$replies" >>"${config.xdg.stateHome}/funes-telegram/replies"
-    while IFS= read -r line; do
-      # a tab in the pane is a key, not text
-      tmux -L funes send-keys -l "telegram: [$(cut -f1 <<<"$line")] $(cut -f2- <<<"$line")"
-      tmux -L funes send-keys Enter
-    done <<<"$replies"
-  '';
+  telegramPoll = pkgs.writeShellApplication {
+    name = "funes-telegram-poll";
+    runtimeInputs = [
+      funesTelegram
+      pkgs.coreutils
+    ];
+    text = ''
+      export PATH=$PATH:${config.home.profileDirectory}/bin
+      export FUNES_POLL_STATE=${config.xdg.stateHome}/funes-telegram
+      ${builtins.readFile ./funes-telegram-poll.sh}
+    '';
+  };
   # Its own tmux server (-L funes) with its own config: ~/.config/tmux/tmux.conf would bring
   # resurrect and continuum, whose saves and restores belong to the human's server.
   tmuxConf = pkgs.writeText "funes-tmux.conf" ''
@@ -113,10 +104,10 @@ in
     };
 
     funes-telegram-poll = {
-      Unit.Description = "type his Telegram replies into Funes's pane while he is away";
+      Unit.Description = "hand his Telegram replies to babylon while he is away";
       Service = {
         Type = "oneshot";
-        ExecStart = "${telegramPoll}";
+        ExecStart = "${telegramPoll}/bin/funes-telegram-poll";
       };
     };
   };

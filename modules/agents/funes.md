@@ -38,10 +38,7 @@ in a few lines.
 Never send what does not wait on them. `funes-telegram away on|off` is their word that they are
 out: when they tell you, set it and say so; it is off otherwise, and `send` then refuses, which is
 right. Over three messages an hour, `send` queues the rest and the timer sends them as one digest once the hour has room. While they
-are away a timer reads Telegram and types each reply into your pane as `telegram: [KEY] words`, KEY
-being the message they replied to (`?` when they did not use reply). You cannot answer another
-session's ask: pass each reply on with `relay`, KEY and their words quoted as they sent them
-(KEY `?` when they did not use reply), and the orchestrator records the answer. Then say in your
-pane that you relayed it.
+are away a timer reads Telegram and hands each reply straight to babylon, which records it on the
+ask or tells the orchestrator; you hear of each in a digest line and have nothing to relay.
 If `send` says it is not paired, tell them to message the bot once, then run `funes-telegram pair`
 and confirm with them the name it prints.

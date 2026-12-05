@@ -78,6 +78,10 @@ run = "modules/agents/funes-settings.test.sh"
 description = "the Telegram relay sends only while he is away, once per thing, at most the cap an hour, and reads only his chat"
 run = "modules/agents/funes-telegram.test.sh"
 
+["check:funes-telegram-poll"]
+description = "the Telegram poller hands each reply to babylon and types nothing into a pane"
+run = "modules/agents/funes-telegram-poll.test.sh"
+
 ["reads:babylon"]
 description = "babylon's gate runs this against its own change: the rail companion's wall still names tools babylon has"
 run = "modules/agents/funes-settings.test.sh"
@@ -165,7 +169,7 @@ run = "command -v ags >/dev/null || { echo 'SKIPPED check:shell — no ags on PA
 
 ["check"]
 description = "Everything green: the names gate, arena's shared-names list, the cap hook, the session hook and command, the mods' tests, the desktop shell's gate, the manual's drift check, and the flake"
-depends = ["check:names", "check:arena-contracts", "check:secrets", "check:stack", "check:stack-script", "check:try-script", "check:try", "check:sandbox", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:stock-settings", "check:claude-profile", "check:claude-profiles", "check:funes-settings", "check:funes-telegram", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:web", "check:web-a11y", "check:switch-reload", "check:restart-pending", "check:machine-action", "check:arena-ticket", "check:sandbox-sweep", "check:tmux-done", "check:session-sweep", "check:hypr-dpms", "check:hypr-nested", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shader-host", "check:shell", "manual:check", "flake:check"]
+depends = ["check:names", "check:arena-contracts", "check:secrets", "check:stack", "check:stack-script", "check:try-script", "check:try", "check:sandbox", "check:cap-hook", "check:agent-work", "check:menard-scope", "check:allow-merge", "check:stock-settings", "check:claude-profile", "check:claude-profiles", "check:funes-settings", "check:funes-telegram", "check:funes-telegram-poll", "check:asterion-seed", "check:asterion", "check:session", "check:tmux-save", "check:web", "check:web-a11y", "check:switch-reload", "check:restart-pending", "check:machine-action", "check:arena-ticket", "check:sandbox-sweep", "check:tmux-done", "check:session-sweep", "check:hypr-dpms", "check:hypr-nested", "check:gpu-hang-watch", "check:statusline", "check:mods", "check:xss-safe", "check:shader-host", "check:shell", "manual:check", "flake:check"]
 
 ["stack:clone"]
 description = "clone arena, babylon and menard beside this checkout (BABYLON_PROJECTS, default ~/projects; remotes from STACK_REMOTE) and run each one's install; one already there is left alone"
