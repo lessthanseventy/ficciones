@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # job-slot CMD [ARG…]: runs CMD once it holds one of the machine's job slots, so only a few heavy
 # runs (builds, suites, gates, installs) overlap however many Claudes are open.
-# job-slot --status: one line, slots= busy= waiting= temp= load= target=, busy= followed by
+# job-slot --status: one line, slots= busy= waiting= temp= cpu= mem= (some avg10 pressure, %), busy= followed by
 # " (babylon N)" while babylon holds units (they are in busy's count); a pool cut below its size
-# says which line cut it (slots=4 of 8: memory).
-# A run is admitted while the 1-minute load is under the target (JOB_SLOT_LOAD_TARGET; default every
-# thread, nproc --all, 20 on the i7-13700H; JOB_SLOTS does not move it), or whenever no slot is busy: load from work
-# outside the slots must not starve every run. It waits otherwise: this is the machine's one governor of CPU
-# work. Heat is no cut: at 100°C the CPU slows itself, which shows as slower work, not fewer runs.
+# says which line cut it (slots=4 of 8: memory); " hold=pressure" ends the line while runs are held.
+# A run is admitted unless /proc/pressure cpu some avg10 is over JOB_SLOT_PSI_CPU (40) or memory over
+# JOB_SLOT_PSI_MEM (10), or whenever no slot is busy: pressure from work outside the slots must not
+# starve every run. It waits otherwise: this is the machine's one governor of CPU work.
+# Load is no input: it counts waiting tasks, not a CPU short of time. Heat is no cut: at 100°C the CPU slows itself, which shows as slower work, not fewer runs.
 # The pool (one slot per CPU up to 8, JOB_SLOTS overrides) is the ceiling and the weight unit; under
-# JOB_SLOT_MEM_FLOOR_KB of MemAvailable (8 GB) it is halved, under half of that one slot. The load lags, so
+# JOB_SLOT_MEM_FLOOR_KB of MemAvailable (8 GB) it is halved, under half of that one slot. Pressure lags, so
 # admissions are JOB_SLOT_STAGGER seconds apart (default 2).
 # Slots are flock'd files; a lock dies with its holder, so a killed run never strands one.
 # babylon's own heavy units (its `babylon` file in the pool dir: units=N pid=P at=T, fresh within 120s, pid alive)
@@ -23,7 +23,7 @@ dir=${JOB_SLOT_DIR:-${XDG_RUNTIME_DIR:-/tmp}/job-slots}
 mkdir -p "$dir"
 
 temp_file=${JOB_SLOT_TEMP:-$(grep -lx x86_pkg_temp /sys/class/thermal/thermal_zone*/type 2>/dev/null | head -1 | sed 's/type$/temp/')}
-loadavg_file=${JOB_SLOT_LOADAVG:-/proc/loadavg}
+psi_dir=${JOB_SLOT_PSI:-/proc/pressure}
 
 # The CPUs a run in a slot may use: the E-cores and the P-cores but the first JOB_SLOT_KEEP (two
 # cores, four threads), which the desktop always has. Empty where the machine has no E-cores.
@@ -84,7 +84,9 @@ resplit() {
 }
 
 temp() { [ -r "$temp_file" ] && echo $(($(cat "$temp_file") / 1000)) || echo 0; }
-load() { cut -d' ' -f1 "$loadavg_file" | cut -d. -f1; }
+# some avg10 of a pressure file, as a number (0 where unreadable)
+psi() { awk '/^some/ {sub("avg10=", "", $2); print $2 + 0; f = 1} END {if (!f) print 0}' "$psi_dir/$1" 2>/dev/null || echo 0; }
+pressed() { awk -v c="$(psi cpu)" -v m="$(psi memory)" -v ct="${JOB_SLOT_PSI_CPU:-40}" -v mt="${JOB_SLOT_PSI_MEM:-10}" 'BEGIN {exit !(c > ct || m > mt)}'; }
 mem_kb() { awk '/^MemAvailable:/ {print $2}' "${JOB_SLOT_MEMINFO:-/proc/meminfo}"; }
 
 # CPUs a slotted run may use: its pin, else every CPU.
@@ -105,7 +107,6 @@ ncores=$(cores)
 pool=$((ncores < 8 ? ncores : 8))
 max=${JOB_SLOTS:-$pool}
 [ "$max" -ge 1 ] || max=1
-target=${JOB_SLOT_LOAD_TARGET:-$(nproc --all)}
 stagger=${JOB_SLOT_STAGGER:-2}
 
 # Sets n (the pool now) and cut (the line that shrank it: "memory").
@@ -165,7 +166,9 @@ if [ "$1" = --status ]; then
 	bu=$(babylon_units)
 	bnote=''
 	[ "$bu" -eq 0 ] || bnote=" (babylon $bu)"
-	echo "slots=$n$of$why busy=$(busy)$bnote waiting=$(waiting) temp=$(temp) load=$(load) target=$target"
+	hold=''
+	if pressed; then hold=' hold=pressure'; fi
+	echo "slots=$n$of$why busy=$(busy)$bnote waiting=$(waiting) temp=$(temp) cpu=$(psi cpu) mem=$(psi memory)$hold"
 	exit 0
 fi
 [ $# -gt 0 ] || {
@@ -191,7 +194,7 @@ want=${JOB_SLOT_WEIGHT:-1}
 case $want in '' | *[!0-9]* | 0) want=1 ;; esac
 start=$SECONDS
 said=
-# The load lags a start, so admissions are `stagger` seconds apart or a burst of waiters would all
+# Pressure lags a start, so admissions are `stagger` seconds apart or a burst of waiters would all
 # see it low. The admit lock is held from the check until the slots are taken (or not) and the
 # time is stamped only for a run that got them: a run that finds no slots costs the others nothing.
 last_admit() {
@@ -210,8 +213,8 @@ while :; do
 	exec {ak}>"$dir/admit"
 	flock "$ak"
 	now=$((${EPOCHREALTIME/./} / 1000))
-	if [ "$(load)" -ge "$target" ] && [ "$(busy)" -gt 0 ]; then
-		why=load
+	if pressed && [ "$(busy)" -gt 0 ]; then
+		why=pressure
 	elif [ $((now - $(last_admit))) -lt $((stagger * 1000)) ]; then
 		why=stagger
 	else
@@ -253,7 +256,7 @@ while :; do
 	if [ -z "$said" ]; then
 		: >"$dir/wait-$$"
 		case $why in
-		load) echo "job-slot: load $(load) is at the target $target, waiting" >&2 ;;
+		pressure) echo "job-slot: cpu pressure $(psi cpu) mem pressure $(psi memory) is over the hold, waiting" >&2 ;;
 		stagger) echo "job-slot: another run was just admitted, waiting" >&2 ;;
 		*)
 			if [ "$w" -gt 1 ]; then

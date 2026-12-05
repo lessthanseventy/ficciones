@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016 # the single-quoted $JOB_SLOT is for the inner shell
-# job-slot.sh: a heavy run waits for a free slot and, while another run holds a slot, for the load to be under the target; the pool follows the slotted CPUs and shrinks when short of memory
+# job-slot.sh: a heavy run waits for a free slot and, while another run holds a slot, for cpu and memory pressure to be under their holds; the pool follows the slotted CPUs and shrinks when short of memory
 here=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/bin"
 ln -s "$here/job-slot.sh" "$tmp/bin/job-slot"
-export PATH="$tmp/bin:$PATH" JOB_SLOT_DIR="$tmp/slots" JOB_SLOT_TEMP="$tmp/temp" JOB_SLOT_LOADAVG="$tmp/loadavg"
-unset JOB_SLOT JOB_SLOTS JOB_SLOT_LOAD_TARGET
+export PATH="$tmp/bin:$PATH" JOB_SLOT_DIR="$tmp/slots" JOB_SLOT_TEMP="$tmp/temp" JOB_SLOT_PSI="$tmp/psi"
+unset JOB_SLOT JOB_SLOTS JOB_SLOT_PSI_CPU JOB_SLOT_PSI_MEM
 export JOB_SLOT_STAGGER=0
 cool() { echo 60000 >"$tmp/temp"; }
 hot() { echo 97000 >"$tmp/temp"; }
-idle() { echo "0.50 0.50 0.50 1/100 1" >"$tmp/loadavg"; }
-loaded() { echo "17.00 0 0 1/100 1" >"$tmp/loadavg"; }
+mkdir "$tmp/psi"
+psi() {
+	printf 'some avg10=%s avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n' "$1" >"$tmp/psi/cpu"
+	printf 'some avg10=%s avg60=0.00 avg300=0.00 total=0\n' "$2" >"$tmp/psi/memory"
+}
+idle() { psi 2.00 0.00; }
+loaded() { psi 55.00 0.00; }
 busy() { job-slot --status | sed 's/.*busy=\([0-9]*\).*/\1/'; }
 # sizing runs against a fake i7-13700H layout (P 0-11, E 12-19, four kept: 16 CPUs, 8 slots)
 mkdir -p "$tmp/size/cpu_core" "$tmp/size/cpu_atom"
@@ -51,13 +56,16 @@ mem 3
 is "one slot under half the floor" "$(slots)" "1"
 mem 32
 loaded
-is "load takes no slot" "$(slots)" "8"
-is "the status line carries the target: every thread" "$(status | sed 's/.*load=\([0-9]*\) target=\([0-9]*\)/\1 \2/')" "17 $(nproc --all)"
-is "JOB_SLOT_LOAD_TARGET sets the target" "$(JOB_SLOT_LOAD_TARGET=$(($(nproc --all) + 7)) status | sed 's/.*target=//')" "$(($(nproc --all) + 7))"
+is "pressure takes no slot" "$(slots)" "8"
+is "the status line carries cpu and memory pressure and the hold" "$(status | sed 's/.*temp=[0-9]* //')" "cpu=55 mem=0 hold=pressure"
+is "the hold is gone under its threshold" "$(JOB_SLOT_PSI_CPU=60 status | sed 's/.*temp=[0-9]* //')" "cpu=55 mem=0"
+psi 2.00 11.00
+is "memory pressure over its hold holds too" "$(status | sed 's/.*temp=[0-9]* //')" "cpu=2 mem=11 hold=pressure"
+loaded
 hot
 mem 6
 loaded
-is "heat, memory and load together: memory alone cuts" "$(status | cut -d' ' -f1-4)" "slots=4 of 8: memory"
+is "heat, memory and pressure together: memory alone cuts" "$(status | cut -d' ' -f1-4)" "slots=4 of 8: memory"
 cool
 mem 32
 idle
@@ -70,9 +78,9 @@ cool
 mem 32
 idle
 
-# admission by load: with a slot busy, a run waits while the load is at the target and goes once it falls
-# hold waits on a file its job writes, not on `busy`: a status probe takes the slot's lock for an instant, and the job's own load check
-# that meets it sees a busy slot and waits for a load that never falls. Polls are 60s: under the gate a start can take over 10s.
+# admission by pressure: with a slot busy, a run waits while cpu or memory pressure is over its hold and goes once it falls
+# hold waits on a file its job writes, not on `busy`: a status probe takes the slot's lock for an instant, and the job's own pressure check
+# that meets it sees a busy slot and waits for a pressure that never falls. Polls are 60s: under the gate a start can take over 10s.
 hold() {
 	rm -f "$tmp/release" "$tmp/held"
 	job-slot sh -c 'touch "$2"; while [ ! -e "$1" ]; do sleep 0.1; done' _ "$tmp/release" "$tmp/held" &
@@ -83,55 +91,55 @@ hold() {
 }
 waits_on_load() {
 	for _ in $(seq 600); do
-		grep -q "load 30 is at the target 12, waiting" "$tmp/err" && return 0
+		grep -q "cpu pressure 55 mem pressure 0 is over the hold, waiting" "$tmp/err" && return 0
 		sleep 0.1
 	done
 	return 1
 }
-echo "30.00 0 0 1/100 1" >"$tmp/loadavg"
+loaded
 hold
 : >"$tmp/err"
-JOB_SLOT_LOAD_TARGET=12 job-slot echo admitted >"$tmp/out" 2>"$tmp/err" &
+job-slot echo admitted >"$tmp/out" 2>"$tmp/err" &
 waits_on_load
-is "the wait names the load" "$?" "0"
-is "a run waits while the load is at the target and a slot is busy" "$(cat "$tmp/out")" ""
+is "the wait names the pressure" "$?" "0"
+is "a run waits while pressure is over the hold and a slot is busy" "$(cat "$tmp/out")" ""
 idle
 touch "$tmp/release"
 wait
-is "it runs once the load falls" "$(cat "$tmp/out")" "admitted"
-# no slot busy: load from outside the slots admits one run, and a second waits
-echo "30.00 0 0 1/100 1" >"$tmp/loadavg"
-is "with no slot busy a run is admitted whatever the load" "$(JOB_SLOT_LOAD_TARGET=12 job-slot echo first)" "first"
+is "it runs once the pressure falls" "$(cat "$tmp/out")" "admitted"
+# no slot busy: pressure from outside the slots admits one run, and a second waits
+loaded
+is "with no slot busy a run is admitted whatever the pressure" "$(job-slot echo first)" "first"
 hold
 : >"$tmp/err"
-JOB_SLOT_LOAD_TARGET=12 job-slot echo second >"$tmp/second" 2>"$tmp/err" &
+job-slot echo second >"$tmp/second" 2>"$tmp/err" &
 waits_on_load
-is "a second run waits under that load" "$(cat "$tmp/second")" ""
+is "a second run waits under that pressure" "$(cat "$tmp/second")" ""
 touch "$tmp/release"
 idle
 wait
-is "and runs when the first ends and the load falls" "$(cat "$tmp/second")" "second"
-echo "11.90 0 0 1/100 1" >"$tmp/loadavg"
-is "a load just under the target admits" "$(JOB_SLOT_LOAD_TARGET=12 job-slot echo ok)" "ok"
+is "and runs when the first ends and the pressure falls" "$(cat "$tmp/second")" "second"
+psi 39.90 9.90
+is "pressure just under the holds admits" "$(job-slot echo ok)" "ok"
 idle
 # babylon's units (its `babylon` file) count as busy while its pid lives and the file is fresh
 babylon() { echo "units=8 pid=$1 at=$2" >"$tmp/slots/babylon"; }
 waits_on_load_of() {
 	for _ in $(seq 600); do
-		grep -q "load $1 is at the target" "$tmp/err" && return 0
+		grep -q "cpu pressure $1 mem pressure 0 is over" "$tmp/err" && return 0
 		sleep 0.1
 	done
 	return 1
 }
-echo "30.00 0 0 1/100 1" >"$tmp/loadavg"
+loaded
 babylon $$ "$(date +%s)"
 is "--status shows babylon's units" "$(status | sed 's/.*busy=\([0-9]*\) \((babylon [0-9]*)\).*/\1 \2/')" "8 (babylon 8)"
 : >"$tmp/err"
 # timeout: a babylon file that never stops holding fails the test instead of hanging it
-JOB_SLOT_LOAD_TARGET=12 timeout 60 job-slot echo admitted >"$tmp/out" 2>"$tmp/err" &
-waits_on_load_of 30
-is "the hand run says it waits on the load" "$?" "0"
-is "a hand run waits under load while babylon holds units" "$(cat "$tmp/out")" ""
+timeout 60 job-slot echo admitted >"$tmp/out" 2>"$tmp/err" &
+waits_on_load_of 55
+is "the hand run says it waits on the pressure" "$?" "0"
+is "a hand run waits under pressure while babylon holds units" "$(cat "$tmp/out")" ""
 babylon $$ "$(($(date +%s) - 300))"
 wait
 is "a stale babylon file stops holding it" "$(cat "$tmp/out")" "admitted"
@@ -140,7 +148,7 @@ sh -c 'exit 0' &
 dead=$!
 wait $dead
 babylon "$dead" "$(date +%s)"
-is "a dead babylon pid holds nothing" "$(JOB_SLOT_LOAD_TARGET=12 timeout 60 job-slot echo ran)" "ran"
+is "a dead babylon pid holds nothing" "$(timeout 60 job-slot echo ran)" "ran"
 rm "$tmp/slots/babylon"
 idle
 # admissions are JOB_SLOT_STAGGER apart
