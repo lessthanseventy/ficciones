@@ -277,7 +277,7 @@ in
   };
 
   systemd.user.services.session-sweep = {
-    Unit.Description = "remove the files of Claude sessions long gone from the runtime directory";
+    Unit.Description = "remove the files and /tmp scratchpads of Claude sessions long gone";
     Service = {
       Type = "oneshot";
       ExecStart = "${pkgs.writeShellScript "session-sweep" (
