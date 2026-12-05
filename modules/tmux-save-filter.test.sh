@@ -16,8 +16,6 @@ window() { row window "$1" "$2" ":$3" 0 : layout off; }
 	pane ficciones 3 zsh ""
 	pane menard 1 claude "beam.smp"
 	echo "npm exec something"
-	pane babylon-gate 1 sh "sh -c mise run check"
-	echo "tee /log"
 	pane orchestrator 1 claude "beam.smp"
 	pane orchestrator-arena 1 claude "beam.smp"
 	pane orchestra 1 zsh ""
@@ -27,7 +25,6 @@ window() { row window "$1" "$2" ":$3" 0 : layout off; }
 	window ficciones 2 t1715
 	window ficciones 3 notes
 	window menard 1 t1686
-	window babylon-gate 1 ficciones
 	window orchestrator 1 claude
 	window orchestrator-arena 1 claude
 	window orchestra 1 zsh
@@ -53,7 +50,7 @@ window() { row window "$1" "$2" ":$3" 0 : layout off; }
 	exit 1
 }
 if diff "$work/want" "$work/save"; then
-	echo "ok    hand-made sessions and windows kept; orchestrator, gate and ticket windows gone"
+	echo "ok    hand-made sessions and windows kept; orchestrator and ticket windows gone"
 else
 	echo "WRONG: the filtered save is not what was wanted (diff above: < wanted, > got)"
 	exit 1

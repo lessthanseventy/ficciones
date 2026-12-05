@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Rewrites a tmux-resurrect save file without what babylon owns: its orchestrator and gate
+# Rewrites a tmux-resurrect save file without what babylon owns: its orchestrator
 # sessions, and its ticket windows (t<id>) in any session.
 set -euo pipefail
 file=$1
 tmp=$(mktemp "$file.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 awk -F'\t' -v OFS='\t' '
-	function owned(session) { return session == "babylon-gate" || session ~ /^orchestrator(-|$)/ }
+	function owned(session) { return session ~ /^orchestrator(-|$)/ }
 	NR == FNR {
 		if ($1 == "window") {
 			if (owned($2) || $4 ~ /^:t[0-9]+$/) drop[$2, $3] = 1
