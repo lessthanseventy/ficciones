@@ -2,7 +2,7 @@
 # modules/agents/session-sweep.sh removes a dead session's files and a live or recent one's stay
 sweep="$(cd "$(dirname "$0")" && pwd)/session-sweep.sh"
 t=$(mktemp -d)
-trap 'rm -rf "$t"' EXIT
+trap 'chmod -R u+w "$t"; rm -rf "$t"' EXIT
 mkdir -p "$t/bin" "$t/run/sessions" "$t/run/statusline-kitty"
 cat >"$t/bin/tmux" <<'EOF2'
 #!/usr/bin/env bash
@@ -27,7 +27,18 @@ mkdir "$t/run/statusline-kitty"/{dead,recent}
 old "$t/run/statusline-kitty/dead/term"
 touch "$t/run/statusline-kitty/recent/term"
 
-bash "$sweep" >/dev/null
+u=$t/tmp/claude-1/-proj
+mkdir -p "$u"/{11111111-1111-1111-1111-111111111111,22222222-2222-2222-2222-222222222222,33333333-3333-3333-3333-333333333333,44444444-4444-4444-4444-444444444444} "$t/tmp/claude-1/bash-edit-diff/x"
+old "$u/11111111-1111-1111-1111-111111111111/f"
+chmod 555 "$u/11111111-1111-1111-1111-111111111111"
+touch "$u/22222222-2222-2222-2222-222222222222/f"
+old "$u/33333333-3333-3333-3333-333333333333/f"
+old "$u/44444444-4444-4444-4444-444444444444/f"
+old "$t/tmp/claude-1/bash-edit-diff/x/f"
+session 33333333-3333-3333-3333-333333333333 %1
+session 44444444-4444-4444-4444-444444444444 %9
+
+SESSION_SWEEP_TMP="$t/tmp/claude-1" bash "$sweep" >/dev/null
 bad=0
 expect() {
 	local want=$1 f=$2 got=gone
@@ -47,4 +58,9 @@ expect kept "$s/.parked.lock"
 expect gone "$s/orphan.tokens"
 expect gone "$t/run/statusline-kitty/dead"
 expect kept "$t/run/statusline-kitty/recent"
+expect gone "$u/11111111-1111-1111-1111-111111111111"
+expect kept "$u/22222222-2222-2222-2222-222222222222"
+expect kept "$u/33333333-3333-3333-3333-333333333333"
+expect gone "$u/44444444-4444-4444-4444-444444444444"
+expect kept "$t/tmp/claude-1/bash-edit-diff/x/f"
 exit $bad
