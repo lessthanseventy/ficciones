@@ -11,7 +11,7 @@ export const patchCounts = (output: unknown): { adds: number; dels: number } => 
 export type Call = { tool: string; input: unknown; output?: unknown }
 
 const MENARD_TOOL = /^mcp__plugin_menard_menard__(\w+)$/
-const VERBS = 'edit rename find outline clause stmt block attr directive module write deps run map where version git'
+const VERBS = 'edit rename find outline clause stmt block attr directive module write deps run mutate map where version git'
 // A shell command is menard's when menard is what it runs, after a cd at most: one that names
 // menard further in (a script, a quoted prompt, a commit message) is a shell command.
 const MENARD_SHELL = new RegExp(`^\\s*(?:cd\\s+\\S+\\s*&&\\s*)?(?:\\S*/)?menard\\s+(?:--frozen\\s+)?(${VERBS.replaceAll(' ', '|')})\\b([^\\n;&|<>]*)`)
