@@ -55,12 +55,12 @@ test("the golden file still holds every field the shell reads, of the type it re
 })
 
 test("a board of a newer shape than this reader knows is left unread", { skip: !real }, () => {
-  assert.equal(parse(JSON.stringify({ ...JSON.parse(real), v: 4 })), null)
+  assert.equal(parse(JSON.stringify({ ...JSON.parse(real), v: 5 })), null)
 })
 
-test("a board of version 1, 2 or 3 is read, the shell reading neither one's load nor memory", () => {
+test("a board of version 1, 2, 3 or 4 is read, the shell reading neither one's load nor memory", () => {
   const b = board([card(1, "doing")])
-  for (const v of [1, 2, 3]) assert.deepEqual(parse(JSON.stringify({ ...b, v })), b, `v${v}`)
+  for (const v of [1, 2, 3, 4]) assert.deepEqual(parse(JSON.stringify({ ...b, v })), b, `v${v}`)
 })
 
 test("the asking cards are those with a question open, whatever their column", () => {
