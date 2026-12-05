@@ -86,11 +86,11 @@ done
 "$vm" ssh 'test -d /run/current-system/sw/share/themes/catppuccin-mocha-yellow-standard+default' ||
 	red "the GTK theme directory is missing"
 
-# the board: babylon on the copy writes board.json, and arena shows a ticket from it
+# the board: babylon on the copy writes board.json, and arena shows a goal from it
 # shellcheck disable=SC2016 # expanded in the guest
 wait_for "the board's board.json" 'jq -e . "$XDG_RUNTIME_DIR/babylon/board.json"'
 # from the guest's own board.json: the live board moves while this runs.
-# Any goal will do: arena opens on Want, which lists the goals that fit, in its own order.
+# Any goal will do: arena opens on Want, whose backlog panel names each goal that holds a backlog ticket, in its own order.
 # shellcheck disable=SC2016 # expanded in the guest
 names="$(in_guest 'jq -r ".plan.goals[].short // empty | .[0:10]" "$XDG_RUNTIME_DIR/babylon/board.json"' | grep -v "'" || true)"
 [ -n "$names" ] || red "the guest's board has no goal with a short name to look for"
