@@ -373,8 +373,6 @@ in
       uv
       libation
       piper-tts
-      # screenshots: flameshot is Super+Shift+S only (hypr/scripts/shot-region.sh); the card is grim (shell/lib/capture.ts)
-      flameshot
       # the clipboard history behind the rail's clipboard card and Super+V (hyprland.lua's
       # wl-paste --watch at start); pacman's went in the 2026-09-07 sweep as a dependency
       cliphist
@@ -507,7 +505,6 @@ in
       "hypr/host.lua" = linkTo "hosts/${cfg.host}.lua";
 
       "hypr/scripts/launch_hyprland.sh" = linkTo "scripts/launch_hyprland.sh";
-      "hypr/scripts/shot-region.sh" = linkTo "scripts/shot-region.sh";
       "hypr/scripts/shell-req.sh" = linkTo "scripts/shell-req.sh";
       "hypr/scripts/palette-pick.sh" = linkTo "scripts/palette-pick.sh";
       "hypr/scripts/arena-needs-you.sh" = linkTo "scripts/arena-needs-you.sh";

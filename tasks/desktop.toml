@@ -63,10 +63,10 @@ description = "shell: run the shell from source (Ctrl+C stops it); pkill -x gjs 
 dir = "modules/desktop/shell"
 run = "export ASTAL_SHELL_DEV=1; if command -v nix-gpu >/dev/null; then exec nix-gpu ags run app.tsx; fi; echo 'shell:dev — no nix-gpu yet (home:switch): drawing in software'; exec ags run app.tsx"
 
-# Silent screenshots for an agent's eyes (no flameshot UI): a PNG under ~/pictures/screenshots,
+# Silent screenshots for an agent's eyes (no UI): a PNG under ~/pictures/screenshots,
 # its path on stdout — Read it. `shot:window` matches class or title (regex, case-insensitive)
 # and takes the first mapped hit; no arg = the focused window. Andrew's own captures are the
-# rail's card / Print keys (flameshot).
+# rail's card / Print keys.
 ["shot:monitor"]
 description = "desktop: grim the focused monitor to ~/pictures/screenshots, print the path"
 run = '''

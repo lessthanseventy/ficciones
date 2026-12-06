@@ -33,7 +33,7 @@ WORDS = {
     "focus l": "focus left", "focus r": "focus right", "display send": "window to the other screen",
     "capture shot monitor": "screenshot: monitor", "capture shot window": "screenshot: window",
     "capture shot region": "screenshot: region", "capture rec monitor": "record the monitor", "capture stop": "stop recording",
-    "shell/shot-region.sh": "screenshot: region", "shell/shot-region.sh repeat": "screenshot: the same region again",
+    "capture shot last": "screenshot: the same region again",
     # commands
     "kitty": "terminal", "strata": "files", "floorp": "browser", "kate": "editor", "pavucontrol": "audio mixer",
     "kitty btop": "btop", "hyprpicker -a": "colour picker", "loginctl lock-session": "lock",
@@ -91,7 +91,7 @@ for line in src:
     def group(a):
         if a.startswith(("move(", "move_mon(", "resize(")) or "colresize" in a or "sidecar" in a or "display send" in a: return "move & size"
         if "shell-req.sh focus" in a: return "focus"
-        if "capture " in a or "shot-region" in a or "hyprpicker" in a or "grim " in a: return "capture"
+        if "capture " in a or "hyprpicker" in a or "grim " in a: return "capture"
         if re.search(r"wpctl|playerctl|brightnessctl", a): return "media"
         if "astal-shell" in a or "shell-req.sh" in a: return "shell"
         if a.startswith("exec("): return "launch"

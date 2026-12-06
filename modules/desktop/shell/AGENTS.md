@@ -33,9 +33,9 @@ Hyprland stacks BACKGROUND < BOTTOM < windows < TOP < fullscreen windows < OVERL
   drawer, funes). A panel is only up while summoned, so covering a capture tool then is intended;
   while a capture window has the focus (`capturing`, lib/capture.ts) the hub and deck drawer drop
   their exclusive keyboard so the tool gets Esc, and the F12 dropdown stays up.
-- A capture tool that must sit above the rails is made FULLSCREEN by a window rule (flameshot's
-  `flameshot-overlay` in `hypr/hyprland.lua`), not by hiding the rails. A new overlay-style window
-  (satty, hyprpicker's picker is already an OVERLAY layer, slurp likewise) needs the same rule if
+- A capture tool that must sit above the rails is made FULLSCREEN by a window rule (satty's
+  `satty-annotate` in `hypr/hyprland.lua`), not by hiding the rails. A new overlay-style window
+  (hyprpicker's picker is already an OVERLAY layer, slurp likewise) needs the same rule if
   it is an ordinary toplevel. hyprlock is a session-lock surface above everything.
 
 ## Rules

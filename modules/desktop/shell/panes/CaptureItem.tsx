@@ -100,7 +100,7 @@ export function CaptureItem() {
             </button>
             <Help rows={[["saved to", "~/videos/recordings"]]} />
             <RuleH />
-            <Help rows={[["flameshot", "Super+Shift+S · its own selector + editor"]]} />
+            <Help rows={[["keys", "Super+Shift+S region · Ctrl+Super+S same again"]]} />
           </box>
         </Panel>
       </popover>

@@ -36,11 +36,9 @@ async function geometry(what: Target): Promise<string | null> {
   return m ? `${m.x},${m.y} ${m.width}x${m.height}` : null
 }
 
-// The card's shots are grim's: flameshot's gui is Super+Shift+S (the UI he
-// likes, hypr/scripts/shot-region.sh), but every card button went through it and its Wayland
-// two-monitor picker got in the way of each click. slurp picks a region; a window is its
-// geometry; a monitor is its whole box. The clipboard is wl-copy's — it forks and holds the
-// selection, where a capture tool that exits on copy loses it (Qt6 flameshot did).
+// The card's shots are grim's, as are the Print and Super+S keys: slurp picks a region; a window is
+// its geometry; a monitor is its whole box. The clipboard is wl-copy's — it forks and holds the
+// selection, where a capture tool that exits on copy loses it.
 export type Sink = "file" | "clip" | "both"
 export type Target = "region" | "last" | "monitor" | "window"
 const clientOf = (address?: string) =>
