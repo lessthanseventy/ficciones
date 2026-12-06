@@ -15,7 +15,7 @@ Generated from `modules/desktop/hypr/hyprland.lua` by `mise run manual:gen` — 
 | `SUPER+X` | editor |
 | `CTRL+SUPER+V` | audio mixer |
 | `CTRL+SHIFT+Escape` | btop |
-| `F13` | `wlr-which-key` |
+| `XF86Tools` | `wlr-which-key` |
 | `CTRL+SUPER+Slash` | open this config |
 | `ALT+SUPER+C` | pick a palette colour by name |
 | `CTRL+SUPER+M` | play the stream on the clipboard |

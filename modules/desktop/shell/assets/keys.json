@@ -41,7 +41,7 @@
  },
  {
   "group": "launch",
-  "keys": "F13",
+  "keys": "XF86Tools",
   "does": "wlr-which-key"
  },
  {
