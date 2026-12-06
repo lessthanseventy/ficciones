@@ -1,4 +1,3 @@
-import { setting } from "../lib/settings"
 import { L, dispatch } from "../lib/hyprlua"
 import { iconFor } from "../lib/icons"
 import app from "ags/gtk4/app"
@@ -9,7 +8,7 @@ import Gdk from "gi://Gdk?version=4.0"
 import GLib from "gi://GLib?version=2.0"
 import { For, onCleanup, createComputed, type Accessor } from "ags"
 import { createPoll } from "../lib/poll"
-import { hypr, workspaces, focusedWorkspace, focusedClient, clients, superHeld, lastClientOn } from "../lib/hypr"
+import { hypr, workspaces, focusedWorkspace, focusedClient, clients, lastClientOn } from "../lib/hypr"
 import { RuleH, Panel, LazyPopover } from "../lib/tui"
 import { WeatherCard } from "../panes/Weather"
 import { CalendarCard } from "../panes/Calendar"
@@ -63,20 +62,19 @@ function Workspaces({ connector }: { connector: string }) {
             if (next.join(" ") !== last) { last = next.join(" "); held = next }
             return held
           })
-          // Super held + hover shows the workspace's windows off to the right; a click goes there
+          // a click goes to the workspace; `astal-shell pop ws N` shows its windows off to the right
           return (
             <menubutton
               cssClasses={classes}
               direction={Gtk.ArrowType.RIGHT}
               halign={Gtk.Align.CENTER}
-              // opens on Super+hover after feel.superHoverMs; the showing workspace's thumbs refresh first
-              $={(self) => { watchThumbs(self.popover as Gtk.Popover); pop = hoverPopover(self, "rail", () => dispatch(L.workspace(String(ws.id))), { hover: () => superHeld.peek(), dwell: () => setting("feel.superHoverMs").peek(), onShow: () => captureShowing() }); wsPops.set(ws.id, pop) }}
+              $={(self) => { watchThumbs(self.popover as Gtk.Popover); pop = hoverPopover(self, "rail", () => { dispatch(L.workspace(String(ws.id))); return false }, { onShow: () => captureShowing() }); wsPops.set(ws.id, pop) }}
             >
-              {/* the last active window's icon; the number when empty, or while Super is held */}
+              {/* the last active window's icon; the number when empty */}
               {(() => {
                 const last = createComputed(() => {
                   clients(); focusedClient() // triggers: lastClientOn reads hypr directly
-                  return superHeld() ? null : lastClientOn(ws)
+                  return lastClientOn(ws)
                 })
                 return (
                   <box halign={Gtk.Align.CENTER}>

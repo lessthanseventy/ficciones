@@ -1,0 +1,42 @@
+separator: "  "
+border_width: 3
+corner_r: 0
+padding: 16
+rows_per_column: 8
+column_padding: 28
+anchor: center
+margin_top: 0
+margin_right: 0
+margin_bottom: 0
+margin_left: 0
+menu:
+  - key: space
+    desc: launcher
+    cmd: astal-shell toggle launcher
+  - key: s
+    desc: screenshots
+    submenu:
+      - key: r
+        desc: region
+        cmd: ~/.config/hypr/scripts/shell-req.sh capture shot region
+      - key: m
+        desc: monitor
+        cmd: ~/.config/hypr/scripts/shell-req.sh capture shot monitor
+      - key: w
+        desc: window
+        cmd: ~/.config/hypr/scripts/shell-req.sh capture shot window
+      - key: l
+        desc: last region
+        cmd: ~/.config/hypr/scripts/shell-req.sh capture shot last
+      - key: v
+        desc: record monitor
+        cmd: ~/.config/hypr/scripts/shell-req.sh capture rec monitor
+      - key: x
+        desc: stop recording
+        cmd: ~/.config/hypr/scripts/shell-req.sh capture stop
+  - key: t
+    desc: text from a region (OCR)
+    cmd: bash -c 'f=$(mktemp --suffix=.png) && grim -g "$(slurp)" "$f" && tesseract "$f" - | wl-copy; rm -f "$f"'
+  - key: p
+    desc: colour picker
+    cmd: hyprpicker -a

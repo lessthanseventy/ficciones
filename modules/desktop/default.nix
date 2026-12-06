@@ -334,6 +334,7 @@ in
       eza
       imv
       hyprpicker
+      wlr-which-key # tapping Super (keyd sends F13) opens it; its config is the theme's which-key.yaml
       brightnessctl
       diff-so-fancy
       # dev / cli

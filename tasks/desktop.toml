@@ -191,11 +191,11 @@ printf '[Desktop Entry]\nName=Hyprland (ficciones)\nExec=%s\nType=Application\nD
 # keyd merges every keyboard into one virtual device: the Compx receiver splits a key's press and
 # release across two interfaces, which per-device remappers leave stuck (Shift, caps lock).
 ["keyd:install"]
-description = "machine (sudo): install keyd on Arch with caps lock as control held, escape tapped"
+description = "machine (sudo): install keyd on Arch: caps lock is control held, escape tapped; Super is Super held, F13 tapped (opens the which-key menu)"
 run = '''
 set -euo pipefail
 sudo pacman -S --needed --noconfirm keyd
-printf '[ids]\n*\n\n[main]\ncapslock=overload(control, esc)\n' |
+printf '[ids]\n*\n\n[main]\ncapslock=overload(control, esc)\nleftmeta=overload(meta, f13)\n' |
 	sudo install -Dm644 /dev/stdin /etc/keyd/default.conf
 sudo systemctl enable keyd
 sudo systemctl restart keyd

@@ -1174,6 +1174,17 @@ rec {
     in
     lib.replaceStrings [ "@body@" "@assistant@" ] [ (vec3 r.body) (vec3 r.assistant) ] template;
 
+  whichKeyConfig =
+    template:
+    "# ${gen} (font, colours); the menu is templates/which-key.yaml in the repo.\n"
+    + ''
+      font: "${f.family} ${toString f.size}"
+      background: "${hex r.ground}"
+      color: "${hex r.body}"
+      border: "${hex r.key}"
+    ''
+    + template;
+
   cavaConfig =
     template:
     "# ${gen} ([color]); the rest is templates/cava.conf in the repo.\n"

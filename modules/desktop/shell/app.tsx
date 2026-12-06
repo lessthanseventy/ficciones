@@ -13,7 +13,6 @@ import Notifications from "./surfaces/Notifications"
 import { startHotEdge, toggleHub } from "./surfaces/Hub"
 import Deck, { DeckRow, toggleDeck } from "./surfaces/Deck"
 import { logEvent } from "./lib/log"
-import { setSuperHeld } from "./lib/hypr"
 import { namedMonitors } from "./lib/monitors"
 import { initAwake } from "./lib/awake"
 import "./lib/zoomfix"
@@ -65,8 +64,7 @@ app.start({
   requestHandler(argv, res) {
     const [verb, what, tab] = argv
     // the command log: what you asked for (focus/colresize are keys, not events)
-    if (verb && !["focus", "colresize", "super"].includes(verb)) logEvent("shell", argv.join(" "))
-    if (verb === "super") { setSuperHeld(what === "down"); return res("ok") }
+    if (verb && !["focus", "colresize"].includes(verb)) logEvent("shell", argv.join(" "))
     // `astal-shell capture shot region|last|monitor|window [file|clip] [address]` / `capture annotate region|last` / `capture rec region|monitor` / `capture stop`
     if (verb === "capture") {
       if (what === "annotate" && (tab === "region" || tab === "last")) annotate(tab)
@@ -194,7 +192,7 @@ app.start({
     }
     if (verb === "get") return res(getCli(what))
     if (verb === "set") return res(setCli(what, argv.slice(2).join(" ")))
-    res("usage: astal-shell get [KEY] | set KEY VALUE | capture … | toggle drawer|hub|deck|dashboard|settings [backdrop|look|notifications|feel]|launcher|orchestrator|tell [house]|funes|clipboard|cheatsheet|weather | wrong | crt [off|full] | backdrop [cycle|toggle|zen|photo|random|lorenz|babel|life|boids|rule30|pipes|bonsai|maze|stars|flow|ant|rain] | glass [on|off] | display send | theme [NAME|toggle] | sidecar [toggle|pin|unpin] | colresize narrower|wider | focus l|r | show drawer [calendar] | pop ws N | pop card NAME|next | quake | super down|up")
+    res("usage: astal-shell get [KEY] | set KEY VALUE | capture … | toggle drawer|hub|deck|dashboard|settings [backdrop|look|notifications|feel]|launcher|orchestrator|tell [house]|funes|clipboard|cheatsheet|weather | wrong | crt [off|full] | backdrop [cycle|toggle|zen|photo|random|lorenz|babel|life|boids|rule30|pipes|bonsai|maze|stars|flow|ant|rain] | glass [on|off] | display send | theme [NAME|toggle] | sidecar [toggle|pin|unpin] | colresize narrower|wider | focus l|r | show drawer [calendar] | pop ws N | pop card NAME|next | quake")
   },
   main() {
     // ags's `app` is typed against its own copy of GObject, not gnim's (ags 3.1 under TS 5.9;

@@ -1,7 +1,7 @@
 # Keys
 
 Generated from `modules/desktop/hypr/hyprland.lua` by `mise run manual:gen` — edit THAT, never this file.
-134 binds. `SUPER` is the main modifier. The shell draws the live sheet too (`astal-shell toggle cheatsheet`, bound under launch).
+135 binds. `SUPER` is the main modifier. The shell draws the live sheet too (`astal-shell toggle cheatsheet`, bound under launch).
 
 ## launch
 
@@ -15,6 +15,7 @@ Generated from `modules/desktop/hypr/hyprland.lua` by `mise run manual:gen` — 
 | `SUPER+X` | editor |
 | `CTRL+SUPER+V` | audio mixer |
 | `CTRL+SHIFT+Escape` | btop |
+| `F13` | `wlr-which-key` |
 | `CTRL+SUPER+Slash` | open this config |
 | `ALT+SUPER+C` | pick a palette colour by name |
 | `CTRL+SUPER+M` | play the stream on the clipboard |

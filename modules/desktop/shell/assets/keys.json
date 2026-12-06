@@ -41,6 +41,11 @@
  },
  {
   "group": "launch",
+  "keys": "F13",
+  "does": "wlr-which-key"
+ },
+ {
+  "group": "launch",
   "keys": "CTRL+SUPER+Slash",
   "does": "open this config"
  },

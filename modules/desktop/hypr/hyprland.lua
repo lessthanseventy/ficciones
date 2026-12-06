@@ -479,15 +479,13 @@ bind("CTRL + SHIFT + Escape", exec("kitty btop"))
 bind("F12", exec(shell .. "/shell-req.sh quake"))
 
 bind(M .. " + Space", exec("astal-shell toggle launcher"))
+-- Tapping Super alone: keyd (keyd:install) sends F13, which opens the which-key menu
+bind("F13", exec("wlr-which-key"))
 -- The astal shell's info panel.
 bind(M .. " + I", exec("astal-shell toggle drawer"))
 bind(M .. " + SHIFT + I", exec("astal-shell toggle drawer"))
 bind(M .. " + N", exec("astal-shell toggle hub"))
 bind(M .. " + C", exec(shell .. "/shell-req.sh toggle deck"))
--- Super alone, down and up: the rail's workspace cells show numbers while it is held (the
--- shell). non_consuming: every Super+key bind still fires
-hl.bind("SUPER_L", function() hl.exec_cmd(shell .. "/shell-req.sh super down") end, { non_consuming = true })
-hl.bind("SUPER_L", function() hl.exec_cmd(shell .. "/shell-req.sh super up") end, { non_consuming = true, release = true })
 bind(M .. " + U", exec("astal-shell toggle orchestrator"))
 bind(M .. " + SHIFT + U", exec("astal-shell toggle tell house"))
 bind(M .. " + M", exec("astal-shell toggle funes")) -- Funes, the rail companion

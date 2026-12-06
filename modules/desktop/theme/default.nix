@@ -83,6 +83,7 @@ let
     "bat-config" = r.batConfig;
     "fzf.zsh" = r.fzfTheme;
     "cava.conf" = r.cavaConfig (tpl "cava.conf");
+    "which-key.yaml" = r.whichKeyConfig (tpl "which-key.yaml");
     "burn-close.glsl" = r.burnCloseGlsl (tpl "burn-close.glsl");
     "tmux.conf" = r.tmuxStyle;
     "palette.sh" = r.envSh;
@@ -296,6 +297,7 @@ in
         "bat/config" = via "bat-config";
         "fzf/theme.zsh" = via "fzf.zsh";
         "cava/config" = via "cava.conf";
+        "wlr-which-key/config.yaml" = via "which-key.yaml";
 
         # The palette as shell variables, for scripts that draw.
         "ficciones/palette.sh" = via "palette.sh";
