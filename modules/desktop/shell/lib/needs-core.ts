@@ -28,9 +28,9 @@ export const HINT = "x-needs-you"
 
 const LINE = 90
 
-/** The first line of an item's text, without a trailing "(…)" aside (the pass-on why), cut to one notice line; the options and the why stay on the card. */
+/** The first line of an item's text, cut to one notice line: babylon puts the pass-on why and the options on lines of their own, which stay on the card. */
 export const oneLine = (text: string): string => {
-  const line = (text.split("\n")[0] ?? "").replace(/\s*\([^()]*\)\s*$/, "").trim()
+  const line = (text.split("\n")[0] ?? "").trim()
   return line.length > LINE ? `${line.slice(0, LINE - 1).trimEnd()}…` : line
 }
 

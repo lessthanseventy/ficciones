@@ -1,5 +1,5 @@
 // Desktop notices for shell.json's needs_you (lib/needs-core.ts): one per tier-now item id, taken back when
-// the id leaves. Their actions run the item's argv.
+// the id leaves. A click on one opens the item's card; there are no other actions.
 import Gio from "gi://Gio?version=2.0"
 import GLib from "gi://GLib?version=2.0"
 import Notifd from "gi://AstalNotifd"

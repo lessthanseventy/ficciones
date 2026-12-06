@@ -45,7 +45,8 @@ test("the notice is one line with only the open click; options and the pass-on w
   const argv = noticeArgv(words, 2)
   assert.deepEqual(argv.slice(-2), ["▲ 2 need you", "#7 asks: q"])
   assert.deepEqual(argv.filter((_, k) => argv[k - 1] === "-A"), ["default=open"])
-  assert.equal(oneLine("#7 asks: q (passed on by the orchestrator: why)\nA. one\nB. two"), "#7 asks: q")
+  assert.equal(oneLine("#7 x  asks: q\nthe orchestrator passed it on: why\n1. q: a · b"), "#7 x  asks: q")
+  assert.equal(oneLine("#7 x  asks: keep v1 (the old one)\n1. q: a · b"), "#7 x  asks: keep v1 (the old one)")
   assert.equal(oneLine(`#7 asks: ${"x".repeat(200)}`).length, 90)
   assert.ok(oneLine(`#7 asks: ${"x".repeat(200)}`).endsWith("…"))
 })
@@ -81,7 +82,6 @@ test("a status-only item is never raised, whatever its tier", () => {
   assert.equal(items([{ id: "a", text: "t", status: true }])[0].status, true)
   assert.equal(items([{ id: "a", text: "t" }])[0].status, false)
 })
-
 
 test("a try item's notice opens babylon's link, else its checks page; no other kind has one", () => {
   const a = { ...proposal, kind: "try", ticket: 12 }

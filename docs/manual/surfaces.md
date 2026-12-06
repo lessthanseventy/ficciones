@@ -64,7 +64,7 @@ and change nothing on the machine: it files wants and asks through babylon.
 sentence with the screenshot's path as a want in this computer's project
 (`babylon idea "<sentence>" --project Ficciones`). Esc files nothing, and the screenshot stays.
 
-**Each item in `needs_you` is a desktop notice** (`lib/needs.ts`): `▲ N need you` over the item's first line (cut to one line, without the pass-on aside),
+**Each item in `needs_you` is a desktop notice** (`lib/needs.ts`): `▲ N need you` over the item's first line (cut to 90 characters; the pass-on why is on a line of its own),
 raised once per item id, taken back when the id leaves `needs_you`, and not raised while arena's window
 has focus. A click on the body runs `arena board <ticket>` (`arena inbox` for an item with no ticket); there
 are no buttons: options, risks and the pass-on why live on the card.
