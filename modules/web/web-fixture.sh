@@ -16,10 +16,12 @@ free_port() {
 	do :; done
 	echo "$p"
 }
-# bounded: a stub that never answers fails here, with its log, instead of as a 502 in a later check
+# bounded: a stub that never answers fails here, with its log, instead of as a 502 in a later check;
+# a stub that died (its port taken between free_port and the bind) fails at once, not on whatever else answers there
 wait_up() {
 	for _ in $(seq 100); do
-		curl -s --max-time 1 -o /dev/null "http://127.0.0.1:$1/" && return 0
+		kill -0 "$3" 2>/dev/null || break
+		curl -s --max-time 1 -o /dev/null "http://127.0.0.1:$1/" && kill -0 "$3" 2>/dev/null && return 0
 		sleep 0.1
 	done
 	echo "web-fixture: nothing answered on 127.0.0.1:$1 ($2)" >&2
@@ -63,7 +65,7 @@ http://:$backend {
 CADDY
 "$caddy" run --config "$t/ported.caddy" --adapter caddyfile >"$t/ported.log" 2>&1 &
 pids+=($!)
-wait_up "$backend" ported
+wait_up "$backend" ported "$!"
 printf '%s\n' "$backend" >"$t/web/ported.port"
 try_backend=$(free_port)
 cat >"$t/try.caddy" <<CADDY
@@ -78,7 +80,7 @@ http://:$try_backend {
 CADDY
 "$caddy" run --config "$t/try.caddy" --adapter caddyfile >"$t/try.log" 2>&1 &
 pids+=($!)
-wait_up "$try_backend" try
+wait_up "$try_backend" try "$!"
 export WEB_BABYLON_PORT=$try_backend
 printf 'not a port' >"$t/web/junk.port"
 WEB_SOCKETS=$t/web "$here/web-ports.sh"
