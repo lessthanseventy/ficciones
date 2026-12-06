@@ -32,12 +32,12 @@ function watch(w: Gtk.Widget, onEnter: () => void, onLeave: () => void) {
 
 /**
  * A menubutton whose popover opens on click (or on hover, with `hover`). `onClick` runs on
- * the click as well — the window cells focus, the workspace numbers switch — and then the
+ * the click as well — the window cells focus, the workspace cells switch — and then the
  * popover opens too unless the cell is hover-driven (there a click means "do it and close") or
  * `onClick` returns false (the click did all it should).
  */
 export function hoverPopover(mb: Gtk.MenuButton, group: string, onClick?: () => unknown, opts: { dwell?: number | (() => number); hover?: boolean | (() => boolean); onShow?: () => void } = {}) {
-  // `hover` may be a predicate: the workspace strips open on hover only while Super is held
+  // `hover` may be a predicate, re-read on each hover
   const hoverOn = () => (typeof opts.hover === "function" ? opts.hover() : !!opts.hover)
   const pop = mb.popover as Gtk.Popover
   pop.autohide = false // a grab would send the trigger a synthetic leave the moment it opened
