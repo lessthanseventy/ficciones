@@ -195,7 +195,9 @@ description = "machine (sudo): install keyd on Arch: caps lock is control held, 
 run = '''
 set -euo pipefail
 sudo pacman -S --needed --noconfirm keyd
-printf '[ids]\n*\n\n[main]\ncapslock=overload(control, esc)\nleftmeta=overload(meta, f13)\n' |
+# overload_tap_timeout: a key held longer than 200 ms and released alone is not a tap (no stray
+# F13 when Super is pressed and let go); the hold still acts at once, so chords are not delayed
+printf '[ids]\n*\n\n[global]\noverload_tap_timeout=200\n\n[main]\ncapslock=overload(control, esc)\nleftmeta=overload(meta, f13)\n' |
 	sudo install -Dm644 /dev/stdin /etc/keyd/default.conf
 sudo systemctl enable keyd
 sudo systemctl restart keyd
