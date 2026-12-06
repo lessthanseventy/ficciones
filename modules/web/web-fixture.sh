@@ -16,6 +16,16 @@ free_port() {
 	do :; done
 	echo "$p"
 }
+# bounded: a stub that never answers fails here, with its log, instead of as a 502 in a later check
+wait_up() {
+	for _ in $(seq 100); do
+		curl -s --max-time 1 -o /dev/null "http://127.0.0.1:$1/" && return 0
+		sleep 0.1
+	done
+	echo "web-fixture: nothing answered on 127.0.0.1:$1 ($2)" >&2
+	cat "$t/$2.log" >&2
+	exit 1
+}
 pids=()
 trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$t"' EXIT
 # mise keeps its tools under XDG_DATA_HOME: pinned first, or it builds Erlang from source into $t on every run
@@ -53,6 +63,7 @@ http://:$backend {
 CADDY
 "$caddy" run --config "$t/ported.caddy" --adapter caddyfile >"$t/ported.log" 2>&1 &
 pids+=($!)
+wait_up "$backend" ported
 printf '%s\n' "$backend" >"$t/web/ported.port"
 try_backend=$(free_port)
 cat >"$t/try.caddy" <<CADDY
@@ -67,6 +78,7 @@ http://:$try_backend {
 CADDY
 "$caddy" run --config "$t/try.caddy" --adapter caddyfile >"$t/try.log" 2>&1 &
 pids+=($!)
+wait_up "$try_backend" try
 export WEB_BABYLON_PORT=$try_backend
 printf 'not a port' >"$t/web/junk.port"
 WEB_SOCKETS=$t/web "$here/web-ports.sh"
