@@ -92,6 +92,10 @@ export async function grab(): Promise<string | null> {
 export async function annotate(what: Target = "region") {
   GLib.mkdir_with_parents(shotsDir(), 0o755)
   try {
+    if (what === "last" && !lastRegion.peek()) {
+      notify("no region to repeat yet", "pick one", "dialog-information-symbolic")
+      what = "region"
+    }
     const g = await geometry(what)
     if (!g) return
     const raw = `${GLib.get_tmp_dir()}/shot-${stamp()}.png`

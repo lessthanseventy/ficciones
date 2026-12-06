@@ -643,8 +643,8 @@ bind(M .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 bind(M .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- ----- Screenshots -----
-bind(M .. " + SHIFT + S", exec(shell .. "/shell-req.sh capture shot region"))
-bind("CTRL + " .. M .. " + S", exec(shell .. "/shell-req.sh capture shot last"))
+bind(M .. " + SHIFT + S", exec(shell .. "/shell-req.sh capture annotate region"))
+bind("CTRL + " .. M .. " + S", exec(shell .. "/shell-req.sh capture annotate last"))
 bind(M .. " + SHIFT + CTRL + S", exec(shell .. "/shell-req.sh capture shot monitor"))
 -- the shell's capture (the rail's camera item): file + clipboard + a notice, one path for all
 bind("ALT + Print", exec(shell .. "/shell-req.sh capture shot window"))

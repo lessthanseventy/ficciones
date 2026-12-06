@@ -537,12 +537,12 @@
  {
   "group": "capture",
   "keys": "SUPER+SHIFT+S",
-  "does": "screenshot: region"
+  "does": "screenshot: region, then annotate"
  },
  {
   "group": "capture",
   "keys": "CTRL+SUPER+S",
-  "does": "screenshot: the same region again"
+  "does": "screenshot: the same region again, annotate"
  },
  {
   "group": "capture",

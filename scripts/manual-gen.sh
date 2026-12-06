@@ -33,7 +33,7 @@ WORDS = {
     "focus l": "focus left", "focus r": "focus right", "display send": "window to the other screen",
     "capture shot monitor": "screenshot: monitor", "capture shot window": "screenshot: window",
     "capture shot region": "screenshot: region", "capture rec monitor": "record the monitor", "capture stop": "stop recording",
-    "capture shot last": "screenshot: the same region again",
+    "capture annotate region": "screenshot: region, then annotate", "capture annotate last": "screenshot: the same region again, annotate",
     # commands
     "kitty": "terminal", "strata": "files", "floorp": "browser", "kate": "editor", "pavucontrol": "audio mixer",
     "kitty btop": "btop", "hyprpicker -a": "colour picker", "loginctl lock-session": "lock",

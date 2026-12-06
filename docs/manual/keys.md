@@ -149,8 +149,8 @@ Generated from `modules/desktop/hypr/hyprland.lua` by `mise run manual:gen` — 
 
 | keys | does |
 |---|---|
-| `SUPER+SHIFT+S` | screenshot: region |
-| `CTRL+SUPER+S` | screenshot: the same region again |
+| `SUPER+SHIFT+S` | screenshot: region, then annotate |
+| `CTRL+SUPER+S` | screenshot: the same region again, annotate |
 | `SUPER+SHIFT+CTRL+S` | screenshot: monitor |
 | `ALT+Print` | screenshot: window |
 | `Print` | screenshot: monitor |
