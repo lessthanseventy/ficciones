@@ -13,6 +13,123 @@ menu:
   - key: space
     desc: launcher
     cmd: astal-shell toggle launcher
+  - key: Return
+    desc: terminal
+    cmd: kitty
+  - key: b
+    desc: browser
+    cmd: ~/.nix-profile/bin/floorp
+  - key: e
+    desc: editor
+    cmd: kate
+  - key: x
+    desc: close window
+    cmd: hyprctl dispatch 'hl.dsp.window.close()'
+  - key: f
+    desc: fullscreen
+    cmd: hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen" })'
+  - key: v
+    desc: clipboard history
+    cmd: astal-shell toggle clipboard
+  - key: o
+    desc: overview
+    cmd: hyprctl dispatch 'hl.plugin.hyprexpo.expo("toggle")'
+  - key: "?"
+    desc: cheatsheet
+    cmd: astal-shell toggle cheatsheet
+  - key: a
+    desc: apps
+    submenu:
+      - key: t
+        desc: terminal
+        cmd: kitty
+      - key: a
+        desc: arena
+        cmd: kitty --title=arena --class=arena arena
+      - key: n
+        desc: arena on what needs you
+        cmd: ~/.config/hypr/scripts/arena-needs-you.sh
+      - key: w
+        desc: browser
+        cmd: ~/.nix-profile/bin/floorp
+      - key: f
+        desc: files
+        cmd: strata
+      - key: e
+        desc: editor
+        cmd: kate
+      - key: b
+        desc: btop
+        cmd: kitty btop
+      - key: v
+        desc: volume
+        cmd: pavucontrol
+  - key: w
+    desc: window
+    submenu:
+      - key: q
+        desc: close
+        cmd: hyprctl dispatch 'hl.dsp.window.close()'
+      - key: k
+        desc: kill
+        cmd: hyprctl dispatch 'hl.dsp.window.kill()'
+      - key: f
+        desc: fullscreen
+        cmd: hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen" })'
+      - key: space
+        desc: float
+        cmd: hyprctl dispatch 'hl.dsp.window.float()'
+      - key: o
+        desc: overview
+        cmd: hyprctl dispatch 'hl.plugin.hyprexpo.expo("toggle")'
+      - key: m
+        desc: send to the other monitor
+        cmd: ~/.config/hypr/scripts/shell-req.sh display send
+      - key: s
+        desc: sidecar
+        cmd: ~/.config/hypr/scripts/shell-req.sh sidecar toggle
+  - key: p
+    desc: panels
+    submenu:
+      - key: d
+        desc: dashboard
+        cmd: astal-shell toggle dashboard
+      - key: c
+        desc: calendar
+        cmd: astal-shell show drawer calendar
+      - key: h
+        desc: hub
+        cmd: astal-shell toggle hub
+      - key: v
+        desc: clipboard history
+        cmd: astal-shell toggle clipboard
+      - key: w
+        desc: weather
+        cmd: astal-shell toggle weather
+      - key: ","
+        desc: settings
+        cmd: astal-shell toggle settings
+      - key: "?"
+        desc: cheatsheet
+        cmd: astal-shell toggle cheatsheet
+      - key: q
+        desc: quake terminal
+        cmd: ~/.config/hypr/scripts/shell-req.sh quake
+  - key: l
+    desc: look
+    submenu:
+      - key: t
+        desc: theme
+        cmd: astal-shell theme
+      - key: g
+        desc: glass
+        cmd: astal-shell glass
+      - key: c
+        desc: CRT
+        cmd: astal-shell crt
+      - key: b
+        desc: backdrop
+        cmd: astal-shell backdrop
   - key: s
     desc: screenshots
     submenu:
@@ -28,15 +145,75 @@ menu:
       - key: l
         desc: last region
         cmd: ~/.config/hypr/scripts/shell-req.sh capture shot last
+      - key: a
+        desc: annotate a region
+        cmd: ~/.config/hypr/scripts/shell-req.sh capture annotate region
+      - key: t
+        desc: text from a region (OCR)
+        cmd: bash -c 'f=$(mktemp --suffix=.png) && grim -g "$(slurp)" "$f" && tesseract "$f" - | wl-copy; rm -f "$f"'
       - key: v
         desc: record monitor
         cmd: ~/.config/hypr/scripts/shell-req.sh capture rec monitor
       - key: x
         desc: stop recording
         cmd: ~/.config/hypr/scripts/shell-req.sh capture stop
-  - key: t
-    desc: text from a region (OCR)
-    cmd: bash -c 'f=$(mktemp --suffix=.png) && grim -g "$(slurp)" "$f" && tesseract "$f" - | wl-copy; rm -f "$f"'
-  - key: p
-    desc: colour picker
-    cmd: hyprpicker -a
+  - key: c
+    desc: colour
+    submenu:
+      - key: p
+        desc: pick hex
+        cmd: hyprpicker -a
+      - key: r
+        desc: pick rgb
+        cmd: hyprpicker -a -f rgb -o 'rgb({0}, {1}, {2})'
+      - key: n
+        desc: palette by name
+        cmd: kitty --class fzf-picker ~/.config/hypr/scripts/palette-pick.sh
+  - key: m
+    desc: media
+    submenu:
+      - key: p
+        desc: play / pause
+        cmd: playerctl play-pause
+      - key: n
+        desc: next
+        cmd: playerctl next
+      - key: b
+        desc: back
+        cmd: playerctl previous
+      - key: m
+        desc: mute
+        cmd: wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+  - key: q
+    desc: session
+    submenu:
+      - key: l
+        desc: lock
+        cmd: loginctl lock-session
+      - key: s
+        desc: suspend
+        cmd: systemctl suspend
+      - key: o
+        desc: log out
+        submenu:
+          - key: y
+            desc: yes, log out
+            cmd: hyprctl dispatch 'hl.dsp.exit()'
+      - key: r
+        desc: reboot
+        submenu:
+          - key: y
+            desc: yes, reboot
+            cmd: systemctl reboot
+  - key: "!"
+    desc: this is wrong
+    cmd: astal-shell wrong
+  - key: /
+    desc: config
+    submenu:
+      - key: h
+        desc: hyprland.lua
+        cmd: xdg-open ~/.config/hypr/hyprland.lua
+      - key: k
+        desc: the which-key menu
+        cmd: xdg-open ~/.config/wlr-which-key/config.yaml
