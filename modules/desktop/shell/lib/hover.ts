@@ -36,7 +36,7 @@ function watch(w: Gtk.Widget, onEnter: () => void, onLeave: () => void) {
  * popover opens too unless the cell is hover-driven (there a click means "do it and close") or
  * `onClick` returns false (the click did all it should).
  */
-export function hoverPopover(mb: Gtk.MenuButton, group: string, onClick?: () => unknown, opts: { dwell?: number | (() => number); hover?: boolean | (() => boolean); onShow?: () => void } = {}) {
+export function hoverPopover(mb: Gtk.MenuButton, group: string, onClick?: () => unknown, opts: { dwell?: number | (() => number); hover?: boolean | (() => boolean); slide?: boolean; onShow?: () => void } = {}) {
   // `hover` may be a predicate, re-read on each hover
   const hoverOn = () => (typeof opts.hover === "function" ? opts.hover() : !!opts.hover)
   const pop = mb.popover as Gtk.Popover
@@ -71,7 +71,7 @@ export function hoverPopover(mb: Gtk.MenuButton, group: string, onClick?: () => 
     const cur = open.get(group)
     // one is open in this group: sliding to the next swaps at once — unless this one is
     // hover-driven with its own long dwell (the workspace strips)
-    if (cur && cur !== me && !opts.hover) show()
+    if (cur && cur !== me && !opts.hover && opts.slide !== false) show()
     else if (opts.hover && hoverOn()) dwell = timeout((typeof opts.dwell === "function" ? opts.dwell() : opts.dwell) ?? setting("feel.hoverDwellMs").peek(), () => { if (inTrigger() && hoverOn()) show() })
   }, () => { dwell?.cancel(); armClose() })
   inPop = watch(pop, () => grace?.cancel(), armClose)

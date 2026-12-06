@@ -68,7 +68,7 @@ function Workspaces({ connector }: { connector: string }) {
               cssClasses={classes}
               direction={Gtk.ArrowType.RIGHT}
               halign={Gtk.Align.CENTER}
-              $={(self) => { watchThumbs(self.popover as Gtk.Popover); pop = hoverPopover(self, "rail", () => { dispatch(L.workspace(String(ws.id))); return false }, { onShow: () => captureShowing() }); wsPops.set(ws.id, pop) }}
+              $={(self) => { watchThumbs(self.popover as Gtk.Popover); pop = hoverPopover(self, "rail", () => { dispatch(L.workspace(String(ws.id))); return false }, { slide: false, onShow: () => captureShowing() }); wsPops.set(ws.id, pop) }}
             >
               {/* the last active window's icon; the number when empty */}
               {(() => {
