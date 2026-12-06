@@ -1,6 +1,6 @@
 // Tell the house (Super+Shift+U): a one-line entry at the top of the screen. Enter runs
 // `asterion -- --tell "<line>"` and closes; a refusal stays open with its reason; Esc sends nothing.
-// (Super+U tells the orchestrator from the bar's card, panes/OrchestratorCard.tsx.)
+// (Super+U opened the bar's orchestrator card; the bar draws none for now, idea #3452.)
 // "This is wrong" (Super+Shift+B) grabs the screen first, then asks for the sentence, and files both as a want.
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"

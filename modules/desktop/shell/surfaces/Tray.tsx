@@ -10,11 +10,9 @@ import { ClipItem } from "../panes/ClipItem"
 import { CaptureItem } from "../panes/CaptureItem"
 import { VpnItem } from "../panes/VpnItem"
 
-
 export default function TrayPane() {
   return (
     <box cssClasses={["sys"]} orientation={Gtk.Orientation.VERTICAL} spacing={2}>
-
       <CaptureItem />
       <ClipItem />
       <NetItem />

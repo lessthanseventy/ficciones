@@ -1,6 +1,5 @@
 import { capture, hypr } from "../lib/hypr"
 import { hoverPopover, cards, useCard, type HoverPop } from "../lib/hover"
-
 import { nextUp, untilText } from "../lib/nextup"
 import { kbd, layoutShort } from "../lib/kbd"
 import { awake } from "../lib/awake"
@@ -22,7 +21,6 @@ import { PerfCells } from "../panes/PerfCells"
 import { Panel, LazyPopover } from "../lib/tui"
 import { RuleV, RuleH } from "../lib/tui"
 import { pct, hhmm } from "../lib/format"
-
 import { quietOsd } from "./Osd"
 
 /** The brightness slider (lib/brightness.ts picks the backend). */
@@ -137,6 +135,8 @@ function RecCell() {
   )
 }
 
+// The bar draws no orchestrator cell for now (idea #3452), so nothing fills this: Super+U does
+// nothing and a needs-you notice's click falls through to arena.
 const orchPops = new Map<string, { pop: HoverPop; entry: () => Gtk.Entry | null }>()
 
 /** Super+U: the focused monitor's card, its tell line focused. */
@@ -156,7 +156,6 @@ function card(only: boolean): boolean {
   if (o.pop.open()) GLib.idle_add(GLib.PRIORITY_DEFAULT, () => { o.entry()?.grab_focus(); return GLib.SOURCE_REMOVE })
   return true
 }
-
 
 /** The next calendar event and the time to it — the bar's centre; pink inside ten minutes. */
 function NextUpCell() {
@@ -228,7 +227,6 @@ export default function Bar({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
       <box>
         <Windows connector={gdkmonitor.connector ?? ""} />
         <box hexpand />
-
         <NextUpCell />
         <box hexpand />
         <StateCells />
