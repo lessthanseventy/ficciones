@@ -1,7 +1,7 @@
 // node --test lib/needs-core.test.mjs (mise shell:test): which notices a needs_you list raises and closes.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { plan, noticed, noticeArgv, chosen, parseRaised, tryUrl } from "./needs-core.ts"
+import { plan, noticed, noticeArgv, oneLine, parseRaised, tryUrl } from "./needs-core.ts"
 import { items } from "./board-core.ts"
 import { itemArgs } from "./sessions-core.ts"
 
@@ -41,13 +41,13 @@ test("a new id is raised whichever window is in front", () => {
   assert.deepEqual(p.seen, ["proposal:3"])
 })
 
-test("the notice carries the item's runnable actions; words and picks stay in arena", () => {
+test("the notice is one line with only the open click; options and the pass-on why stay on the card", () => {
   const argv = noticeArgv(words, 2)
   assert.deepEqual(argv.slice(-2), ["▲ 2 need you", "#7 asks: q"])
-  assert.deepEqual(argv.filter((_, k) => argv[k - 1] === "-A"), ["default=open", "a0=a"])
-  assert.deepEqual(chosen(words, "a0\n"), ["babylon", "answer", "5", "1"])
-  assert.equal(chosen(words, "default"), null)
-  assert.equal(chosen(words, "a1"), null)
+  assert.deepEqual(argv.filter((_, k) => argv[k - 1] === "-A"), ["default=open"])
+  assert.equal(oneLine("#7 asks: q (passed on by the orchestrator: why)\nA. one\nB. two"), "#7 asks: q")
+  assert.equal(oneLine(`#7 asks: ${"x".repeat(200)}`).length, 90)
+  assert.ok(oneLine(`#7 asks: ${"x".repeat(200)}`).endsWith("…"))
 })
 
 test("only a tier-now item is raised; a later one is not, and one with no tier is", () => {
@@ -82,13 +82,6 @@ test("a status-only item is never raised, whatever its tier", () => {
   assert.equal(items([{ id: "a", text: "t" }])[0].status, false)
 })
 
-test("an action babylon marks as needing words raises no notice button, though its argv runs", () => {
-  const held = { ...words, actions: [{ key: "b", label: "send back", argv: ["babylon", "back", "7"], needs: "words" }, { key: "1", label: "a", argv: ["babylon", "answer", "5", "1"], needs: null }] }
-  const argv = noticeArgv(held, 1)
-  assert.deepEqual(argv.filter((_, k) => argv[k - 1] === "-A"), ["default=open", "a0=a"])
-  assert.deepEqual(chosen(held, "a0"), ["babylon", "answer", "5", "1"])
-  assert.equal(chosen(held, "a1"), null)
-})
 
 test("a try item's notice opens babylon's link, else its checks page; no other kind has one", () => {
   const a = { ...proposal, kind: "try", ticket: 12 }

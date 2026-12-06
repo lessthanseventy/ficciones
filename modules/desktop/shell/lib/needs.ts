@@ -9,7 +9,7 @@ import { outside } from "./launch"
 import { showOrchestratorCard } from "../surfaces/Bar"
 import { goToArena } from "./sessions"
 import { itemArgs } from "./sessions-core"
-import { HINT, chosen, noticeArgv, noticed, parseRaised, plan, tryUrl } from "./needs-core"
+import { HINT, noticeArgv, noticed, parseRaised, plan, tryUrl } from "./needs-core"
 import type { Item } from "./board-core"
 
 const notifd = Notifd.get_default()
@@ -48,9 +48,7 @@ function raise(i: Item, n: number, socket: string | null) {
     let out = ""
     try { out = p.communicate_utf8_finish(r)[1] ?? "" } catch { return }
     if (raised.get(i.id) !== p) return
-    const argv = chosen(i, out)
-    if (argv) run(argv)
-    else if (out.trim() === "default") {
+    if (out.trim() === "default") {
       const url = tryUrl(i)
       if (url) outside(["xdg-open", url]).catch((e) => logEvent("agent", `xdg-open ${url}: ${String(e)}`, "warn"))
       else if (!showOrchestratorCard()) goToArena(itemArgs(i.ticket, socket))

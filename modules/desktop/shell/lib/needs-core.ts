@@ -26,24 +26,22 @@ export function parseRaised(text: string): string[] {
 export const HINT = "x-needs-you"
 
 
-/** What the notice can run as it stands: an argv, and nothing asked of the human first. */
-const runnable = (i: Item) => i.actions.filter((a) => a.argv && !a.needs)
+const LINE = 90
 
-/** notify-send, blocking until an action is chosen: `default` is the click on the body, `aN` the Nth runnable action. */
+/** The first line of an item's text, without a trailing "(…)" aside (the pass-on why), cut to one notice line; the options and the why stay on the card. */
+export const oneLine = (text: string): string => {
+  const line = (text.split("\n")[0] ?? "").replace(/\s*\([^()]*\)\s*$/, "").trim()
+  return line.length > LINE ? `${line.slice(0, LINE - 1).trimEnd()}…` : line
+}
+
+/** notify-send, blocking until the body is clicked, which opens the card. */
 export function noticeArgv(i: Item, n: number): string[] {
-  const acts = runnable(i)
   return [
     "notify-send", "-a", "arena", ...(i.tier === "now" ? ["-u", "critical"] : []), "-h", `string:${HINT}:${i.id}`, "-A", "default=open",
-    ...acts.flatMap((a, k) => ["-A", `a${k}=${a.label}`]),
-    `▲ ${n} need you`, i.text,
+    `▲ ${n} need you`, oneLine(i.text),
   ]
 }
 
 /** A try item opens the link babylon put in it (the project's own address, which only babylon can name); without one, its checks page on babylon's own port, which answers whether or not the web proxy is on. */
 export const tryUrl = (i: Item): string | null => i.kind !== "try" || i.ticket === null ? null : i.link ?? `http://localhost:4050/try/${i.ticket}`
 
-/** The argv an action name printed by notify-send stands for; null for `default` (open) or none. */
-export const chosen = (i: Item, name: string): string[] | null => {
-  const k = /^a(\d+)$/.exec(name.trim())
-  return k ? (runnable(i)[Number(k[1])]?.argv ?? null) : null
-}
