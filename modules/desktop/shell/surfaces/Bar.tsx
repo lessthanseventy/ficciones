@@ -1,6 +1,6 @@
 import { capture, hypr } from "../lib/hypr"
 import { hoverPopover, cards, useCard, type HoverPop } from "../lib/hover"
-import { OrchestratorCard } from "../panes/OrchestratorCard"
+
 import { nextUp, untilText } from "../lib/nextup"
 import { kbd, layoutShort } from "../lib/kbd"
 import { awake } from "../lib/awake"
@@ -22,7 +22,7 @@ import { PerfCells } from "../panes/PerfCells"
 import { Panel, LazyPopover } from "../lib/tui"
 import { RuleV, RuleH } from "../lib/tui"
 import { pct, hhmm } from "../lib/format"
-import { orchestratorCell } from "../lib/orchestrator"
+
 import { quietOsd } from "./Osd"
 
 /** The brightness slider (lib/brightness.ts picks the backend). */
@@ -157,33 +157,6 @@ function card(only: boolean): boolean {
   return true
 }
 
-/** What waits on you and what the orchestrator is doing, in one cell; working/cap, held and paused repos beside them; a click opens its card. */
-function OrchestratorCell({ connector, win }: { connector: string; win: () => Astal.Window }) {
-  let pop: HoverPop
-  let entry: Gtk.Entry | null = null
-  return (
-    <menubutton
-      cssClasses={orchestratorCell((c) => ["cell", "orch", "clickable", ...(c.dim ? ["dim"] : []), ...(c.attention ? ["await"] : [])])}
-      direction={Gtk.ArrowType.DOWN}
-      $={(self) => {
-        // the bar takes no keys, so the tell line could not be typed in without this while the card is up
-        pop = hoverPopover(self, "bar", undefined, { onShow: () => { win().keymode = Astal.Keymode.EXCLUSIVE } })
-        ;(self.popover as Gtk.Popover).connect("closed", () => { win().keymode = Astal.Keymode.NONE; win().set_focus(null); entry = null })
-        orchPops.set(connector, { pop, entry: () => entry })
-        cards.set("orchestrator", pop)
-      }}
-    >
-      <box>
-        <label label={orchestratorCell((c) => c.text)} widthChars={42} xalign={0} />
-        <label cssClasses={["held"]} label={orchestratorCell((c) => c.held)} visible={orchestratorCell((c) => c.held !== "")} />
-        <label label={orchestratorCell((c) => c.paused)} visible={orchestratorCell((c) => c.paused !== "")} />
-      </box>
-      <LazyPopover cssClasses={["pop", "pop-orch"]}>
-        {() => <OrchestratorCard close={() => pop.close()} entryRef={(e) => (entry = e)} />}
-      </LazyPopover>
-    </menubutton>
-  )
-}
 
 /** The next calendar event and the time to it — the bar's centre; pink inside ten minutes. */
 function NextUpCell() {
@@ -255,7 +228,7 @@ export default function Bar({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
       <box>
         <Windows connector={gdkmonitor.connector ?? ""} />
         <box hexpand />
-        <OrchestratorCell connector={gdkmonitor.connector ?? ""} win={() => win} />
+
         <NextUpCell />
         <box hexpand />
         <StateCells />

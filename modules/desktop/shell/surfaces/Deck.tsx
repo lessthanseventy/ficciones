@@ -18,7 +18,7 @@ import { log, logEvent, type Entry, type Src } from "../lib/log"
 import { hhmm, duration } from "../lib/format"
 import { execAsync } from "ags/process"
 import { timer, left, stopTimer, startCountdown, startPomodoro, parseSpec } from "../lib/timer"
-import { groups, dismissGroup, urgencyOf, type Group } from "./Notifications"
+import { groups, dismissGroup, urgencyOf, needsYou, type Group } from "./Notifications"
 import { fullscreenMonitors } from "../lib/hypr"
 import { NowPlaying } from "../panes/NowPlaying"
 
@@ -32,7 +32,7 @@ const SRCS: Src[] = ["shell", "notice", "agent", "hypr", "journal", "sys"]
 // ── shared derived state ──────────────────────────────────────────────────────────────────
 // lazily: Notifications imports Hub imports Deck, so `groups` is not bound at our load time
 let _critical: Accessor<Group[]> | null = null
-const critical = () => (_critical ??= groups((gs) => gs.filter((g) => urgencyOf(g.head) === "critical")))
+const critical = () => (_critical ??= groups((gs) => gs.filter((g) => urgencyOf(g.head) === "critical" && !needsYou(g.head))))
 
 // ── the log line, shared by row and drawer ────────────────────────────────────────────────
 function Line({ e, wide = false }: { e: Entry; wide?: boolean }) {

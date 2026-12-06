@@ -28,7 +28,7 @@ export const urgencyOf = (n: Notifd.Notification) =>
   n.urgency === Notifd.Urgency.CRITICAL ? "critical" : n.urgency === Notifd.Urgency.LOW ? "low" : "normal"
 
 /** A needs-you notice: toasts once like a normal one, though critical so it also pins to the deck. */
-const needsYou = (n: Notifd.Notification) => !!n.get_hint(HINT)
+export const needsYou = (n: Notifd.Notification) => !!n.get_hint(HINT)
 
 export type Group = NoticeGroup<Notifd.Notification>
 
