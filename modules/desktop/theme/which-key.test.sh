@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # the Super-tap menu: a key is used once per level, every entry acts or opens a submenu, and the top level stays one screen
 set -euo pipefail
+if ! command -v yq >/dev/null; then
+	echo "SKIPPED which-key — needs yq (yq-go)"
+	[ -n "${CHECK_ALLOW_SKIP:-}" ]
+	exit
+fi
 f="$(cd "$(dirname "$0")" && pwd)/templates/which-key.yaml"
 bad=0
 fail() {

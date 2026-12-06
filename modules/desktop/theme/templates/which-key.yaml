@@ -213,7 +213,7 @@ menu:
     submenu:
       - key: h
         desc: hyprland.lua
-        cmd: xdg-open ~/.config/hypr/hyprland.lua
+        cmd: xdg-open ~/projects/ficciones/modules/desktop/hypr/hyprland.lua
       - key: k
         desc: the which-key menu
-        cmd: xdg-open ~/.config/wlr-which-key/config.yaml
+        cmd: xdg-open ~/projects/ficciones/modules/desktop/theme/templates/which-key.yaml
