@@ -238,6 +238,7 @@ kitty_scene() {
 	fi
 	if [ -n "${AT[calendar]:-}" ]; then
 		printf -v name '%(%d)T' -1
+		name=${K_DAY:-$name}
 		K_OUT=places text "$name" $((AT[calendar] + 2)) $((ah - 6 - SH[calendar] + 1)) x
 	fi
 	for ((i = 0; i < things; i++)); do place "${K_THINGS[i * 2]}" "${K_THINGS[i * 2 + 1]}"; done
