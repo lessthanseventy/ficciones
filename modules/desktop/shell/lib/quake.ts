@@ -107,9 +107,11 @@ hypr.connect("notify::focused-client", () => {
   const f = hypr.focusedClient
   const wasCapture = inCapture
   inCapture = isCaptureWindow(f)
-  if (annotating || inCapture || !f || f.class === CLASS) return
+  if (inCapture || !f || f.class === CLASS) return
   const c = term()
   if (!c || c.workspace.name === "special:quake") return
-  if (wasCapture) dispatchNow(L.focusWindow(`address:${c.address}`))
+  // while an annotate runs (the pick, satty starting, satty's close landing before its process
+  // ends) a normal window taking the focus is not a click away: the dropdown takes it back
+  if (wasCapture || annotating) dispatchNow(L.focusWindow(`address:${c.address}`))
   else void toggleQuake()
 })
