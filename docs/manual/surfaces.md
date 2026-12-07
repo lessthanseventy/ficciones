@@ -32,6 +32,8 @@ The scroll wheel means one thing per place, and the same thing wherever it appea
 | the deck's now-playing title | click | the media card |
 | the deck's log, the Aleph | click | toggles the drawer, the dashboard |
 
+The five quick toggles (wifi, bluetooth, do-not-disturb, awake, night light) are the rail foot's `quick` item, below volume: click it for a popover with the five. The dashboard keeps the full set.
+
 The dwell, the grace after the pointer leaves and the hot edge are in Settings, under FEEL.
 
 **The shell makes sound.** A short effect plays when a session starts waiting on you, when a long

@@ -9,6 +9,7 @@ import { SniItem } from "../panes/SniItem"
 import { ClipItem } from "../panes/ClipItem"
 import { CaptureItem } from "../panes/CaptureItem"
 import { VpnItem } from "../panes/VpnItem"
+import { QuickItem } from "../panes/QuickItem"
 
 export default function TrayPane() {
   return (
@@ -19,6 +20,7 @@ export default function TrayPane() {
       <VpnItem />
       <BtItem />
       <VolItem />
+      <QuickItem />
       {/* the foot: the tray in a square that mirrors the corner at the top */}
       <box cssClasses={["foot"]} halign={Gtk.Align.FILL}><SniItem /></box>
     </box>

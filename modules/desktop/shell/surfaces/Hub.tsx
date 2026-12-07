@@ -14,7 +14,6 @@ import { queryAsync } from "../lib/hyprsock"
 import { Panel } from "../lib/tui"
 import { NoticeCard, groups, clearAll } from "./Notifications"
 import { VList } from "../lib/vlist"
-import { Toggles } from "../panes/Toggles"
 import { isFullscreen } from "../lib/hypr"
 import { deckVisible } from "./Deck"
 import { armClickaway, closeAny, disarmClickaway, clickawayField } from "./Clickaway"
@@ -208,8 +207,6 @@ export default function Hub() {
         </Panel>
         <box vexpand />
         <label cssClasses={["dim", "sm"]} label="j/k pick a machine action · Enter runs · Esc closes" xalign={0} />
-        {/* the quick five, pinned to the bottom; the full set is the dashboard's */}
-        <Panel title={"\u{f0493}  TOGGLES"} cssClasses={["card", "card-toggles"]}><Toggles perRow={5} only={["wifi", "bt", "dnd", "awake", "night"]} /></Panel>
       </box>
       </box>
     </window>
