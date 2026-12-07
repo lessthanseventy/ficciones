@@ -13,7 +13,6 @@ export const [funesState, setFunesState] = createState<"thinking" | "idle">("idl
 
 let file = ""
 let offset = 0
-let rest = ""
 const decoder = new TextDecoder()
 
 function newest(): string {
@@ -32,18 +31,21 @@ function refresh() {
   try {
     const path = newest()
     if (!path) return
-    if (path !== file) { file = path; offset = 0; rest = ""; setTurns([]) }
+    if (path !== file) { file = path; offset = 0; setTurns([]) }
     const f = Gio.File.new_for_path(path)
     const size = f.query_info("standard::size", Gio.FileQueryInfoFlags.NONE, null).get_size()
-    if (size < offset) { offset = 0; rest = ""; setTurns([]) }
+    if (size < offset) { offset = 0; setTurns([]) }
     if (size === offset) return
     const s = f.read(null)
     s.seek(offset, GLib.SeekType.SET, null)
     const bytes = s.read_bytes(size - offset, null).toArray()
     s.close(null)
-    offset = size
-    const { lines, rest: r } = wholeLines(rest + decoder.decode(bytes))
-    rest = r
+    // only up to the last newline byte: a line still being written (or a short read, or a
+    // character split across reads) is read again, whole, next time
+    const end = bytes.lastIndexOf(10) + 1
+    if (end === 0) return
+    offset += end
+    const { lines } = wholeLines(decoder.decode(bytes.subarray(0, end)))
     const next = append(turns.peek(), lines)
     setTurns(next)
     setFunesState(stateOf(next))

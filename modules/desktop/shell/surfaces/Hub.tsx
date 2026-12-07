@@ -1,8 +1,9 @@
-// Funes's home: a column beside the right edge — his face, what waits on you, his chat (a terminal
-// attached to his tmux session, `tmux -L funes`, kept up by the funes unit) and the last few notices
-// from apps. Opens when the pointer parks on the right edge (a 2px hot strip), on Super+N, or
-// `astal-shell toggle hub`; Super+M / `toggle funes` opens it with the chat focused. Closes on Esc / q
-// outside the chat, or a click outside; closing detaches the terminal client and the session runs on.
+// Funes's home: a column beside the right edge — his face, what waits on you, his chat (his transcript
+// as text blocks with an entry into his tmux session, `tmux -L funes`, kept up by the funes unit; Ctrl+T
+// swaps in a terminal attached to it) and the last few notices from apps. Opens when the pointer parks
+// on the right edge (a 2px hot strip), on Super+N, or `astal-shell toggle hub`; Super+M / `toggle funes`
+// opens it with the entry focused. Closes on Esc / q outside the chat, or a click outside; closing
+// detaches the terminal client and the session runs on.
 // A gjs without VTE for GTK4 gets a kitty attached to the session instead.
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
