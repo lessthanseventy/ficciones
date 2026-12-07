@@ -107,7 +107,8 @@ hypr.connect("notify::focused-client", () => {
   const f = hypr.focusedClient
   const wasCapture = inCapture
   inCapture = isCaptureWindow(f)
-  if (inCapture || !f || f.class === CLASS) return
+  // a window's class can be unset at its first focus event, so satty may not read as satty yet
+  if (inCapture || !f || f.class === CLASS || (annotating && !f.class)) return
   const c = term()
   if (!c || c.workspace.name === "special:quake") return
   // while an annotate runs (the pick, satty starting, satty's close landing before its process
