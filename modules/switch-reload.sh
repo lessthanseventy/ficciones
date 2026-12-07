@@ -44,10 +44,11 @@ hypr_live() {
 	done
 }
 
+# a clean config answers "no errors" or nothing at all (scripts/try-vm.test.sh reads blank as clean)
 hypr_errors() {
 	local e
 	e=$(HYPRLAND_INSTANCE_SIGNATURE=$1 "$HYPRCTL" configerrors 2>&1)
-	[ "$e" = "no errors" ] || echo "$e"
+	[ "$e" = "no errors" ] || [ -z "${e//[[:space:]]/}" ] || echo "$e"
 }
 
 # A reload that errors leaves a banner up until the next one. Retried once, and its words

@@ -124,7 +124,7 @@ configerrors)
 	n=$(($(cat "$d/queries" 2>/dev/null || echo 0) + 1))
 	echo "$n" >"$d/queries"
 	line=$(sed -n "${n}p" "$d/errors")
-	[ -n "$line" ] && printf '%s\nstack traceback:\n' "$line" || echo "no errors"
+	[ -n "$line" ] && printf '%s\nstack traceback:\n' "$line" || printf '%s\n' "${HYPR_CLEAN-no errors}"
 	;;
 esac
 exit 0
@@ -153,6 +153,13 @@ touch "$t/errors"
 hypr "switch: reloaded Hyprland" HYPRCTL="$t/hyprctl-errs" SWITCH_RELOAD_PAUSE=0
 [ "$(wc -l <"$t/reloads")" = 1 ] || {
 	printf 'FAIL hyprland clean reload retried: %s reloads\n' "$(wc -l <"$t/reloads")"
+	bad=1
+}
+# a clean config may answer a blank line instead of "no errors"
+rm -f "$t/reloads" "$t/queries"
+hypr "switch: reloaded Hyprland" HYPRCTL="$t/hyprctl-errs" SWITCH_RELOAD_PAUSE=0 HYPR_CLEAN=
+[ "$(wc -l <"$t/reloads")" = 1 ] || {
+	printf 'FAIL hyprland blank configerrors retried: %s reloads\n' "$(wc -l <"$t/reloads")"
 	bad=1
 }
 rm -r "$t/run/hypr/live"
