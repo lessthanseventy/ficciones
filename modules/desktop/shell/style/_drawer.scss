@@ -189,6 +189,7 @@ window.dashboard { background: transparent; }
   &:hover { background: $cursor-field; .icon, .sm { color: $field-ink; } }
 }
 .card-toggles .toggle { min-height: 42px; min-width: 84px; }
+.card-machine .action { min-height: 22px; }
 
 // perf card: the core grid and the process table
 .core {
