@@ -220,7 +220,8 @@ in
 
   # Claude Code's diff: its text is userVoice, on a line's ground and on the changed words in it.
   # A word ground has to step off its line ground, and on paper the removed line already sits
-  # just over 7:1, so there is no AAA room under it.
+  # just over 7:1, so there is no AAA room under it. Neovim's changed line and changed words
+  # (DiffChange/DiffText) keep body text on their grounds.
   diff =
     onSurface "diffAdded" [ "userVoice" ]
     ++ onSurface "diffAddedWord" [ "userVoice" ]
