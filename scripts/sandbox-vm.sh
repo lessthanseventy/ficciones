@@ -60,7 +60,8 @@ dir="$(cd "$dir" && pwd)"
 case "$mem" in *G) mem_mib=$((${mem%G} * 1024)) ;; *) mem_mib=${mem%M} ;; esac
 [ -n "$out" ] || out="$PWD/.logs/sandbox/$(basename "$dir")-$(date +%Y%m%dT%H%M%S)"
 
-state="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/sandbox-vm.XXXXXX")"
+# on disk: the guest's store image and disk are gigabytes, and the runtime tmpfs is small and shared
+state="$(mktemp -d "${SANDBOX_STATE_DIR:-/var/tmp}/sandbox-vm.XXXXXX")"
 qpid=""
 # shellcheck disable=SC2329 # run by the trap
 cleanup() {

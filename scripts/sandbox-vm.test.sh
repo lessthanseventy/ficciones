@@ -4,13 +4,15 @@
 # and no guest, disk or state is left behind.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-out="$(mktemp -d "${TMPDIR:-/tmp}/sandbox-test.XXXXXX")"
+out="$(mktemp -d "/var/tmp/sandbox-test.XXXXXX")"
+export SANDBOX_STATE_DIR="$out/state"
+mkdir -p "$SANDBOX_STATE_DIR"
 trap 'rm -rf "$out"' EXIT
 fail() {
 	echo "sandbox:test: $1" >&2
 	exit 1
 }
-before="$(find "${XDG_RUNTIME_DIR:-/tmp}" -maxdepth 1 -name "sandbox-vm.*" | wc -l)"
+before="$(find "$SANDBOX_STATE_DIR" -maxdepth 1 -name "sandbox-vm.*" | wc -l)"
 
 rc=0
 "$root/scripts/sandbox-vm.sh" "$root/scripts/sandbox-fixture" --mem 4G --out "$out/r" >"$out/log" 2>&1 || rc=$?
@@ -28,7 +30,7 @@ grep -qE 'allow (builds|repo)\.hex\.pm:443' "$out/r/proxy.log" || fail "Hex neve
 # 4G asked: MemTotal is a little under 4194304 kB (the kernel keeps some); a 2G or 8G guest is outside this
 awk '{ exit !($2 > 3500000 && $2 <= 4194304) }' "$out/r/guest-memory" || fail "--mem not applied"
 [ "$(cat "$out/r/swap-lines")" = 0 ] || fail "the guest has swap"
-after="$(find "${XDG_RUNTIME_DIR:-/tmp}" -maxdepth 1 -name "sandbox-vm.*" | wc -l)"
+after="$(find "$SANDBOX_STATE_DIR" -maxdepth 1 -name "sandbox-vm.*" | wc -l)"
 [ "$before" = "$after" ] || fail "state left behind"
-! pgrep -f "run-sandbox-vm" >/dev/null || fail "a guest is still running"
+! pgrep -f "$SANDBOX_STATE_DIR" >/dev/null || fail "a guest is still running"
 echo "sandbox:test: ok"
