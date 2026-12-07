@@ -289,7 +289,7 @@ description = "desktop: prove the private desktop opens the companion by Super+M
 run = "scripts/desktop-look.test.sh"
 
 ["desktop:annotate-focus:test"]
-description = "desktop: prove that annotating with the F12 dropdown open leaves the dropdown, not a normal window, active until satty appears (starts a compositor; on demand, not in check)"
+description = "desktop: prove that annotating with the F12 dropdown open leaves the dropdown, not a normal window, active until satty appears, and the dropdown active again once satty closes (starts a compositor; on demand, not in check)"
 run = "scripts/annotate-focus.test.sh"
 
 # The one update verb: apply THIS checkout to the running machine — profile, shell, server — in
