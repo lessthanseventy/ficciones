@@ -48,7 +48,8 @@ done
 [ -n "$seen" ] || fail "the companion panel is not in the accessibility tree"
 $S shot "$out/funes.png" >/dev/null
 jq -e '[.layers[].namespace] | any(test("hub"))' "$out/funes.json" >/dev/null || fail "the picture's window list has no hub layer"
-$S keys super+m
+# Super+M on an open home only focuses the chat; Super+N closes it, so the keys below reach arena's kitty
+$S keys super+n
 $S wait-for text:never-there --timeout 1 2>/dev/null && fail "wait-for found text that is not there"
 
 # a spinner of our own, in a terminal window of the private desktop

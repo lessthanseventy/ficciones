@@ -229,7 +229,8 @@ export default function Hub() {
         </Panel>
         <Panel title={"\u{f009a}  FROM APPS"} cssClasses={["card", "card-notices"]} visible={fromApps((l) => l.length > 0)}>
           <box orientation={Gtk.Orientation.VERTICAL}>
-            <For each={fromApps} id={(g) => g.key}>{(g) => <NoticeCard g={g} />}</For>
+            {/* the count and head in the id: a card holds its group as built, so a repeat rebuilds it (its ×N, and a dismiss of every id) */}
+            <For each={fromApps} id={(g) => `${g.key}\u0000${g.count}\u0000${g.head.id}`}>{(g) => <NoticeCard g={g} />}</For>
           </box>
         </Panel>
       </box>
