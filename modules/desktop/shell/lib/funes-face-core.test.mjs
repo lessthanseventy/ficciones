@@ -19,10 +19,13 @@ test("a forced state wins when it names one, and is ignored when it does not", (
   assert.equal(faceState({ ...none, forced: "" }), "idle")
 })
 
-test("every face is 12 to 16 rows, all of one width", () => {
+test("every face is 12 to 16 rows, all of one height and one width", () => {
   const width = [...FRAMES.idle[0][0]].length
+  // the pane makes one label per row of FRAMES.idle[0]; a face with more rows would draw past them
+  const height = FRAMES.idle[0].length
   for (const s of FACE_STATES) for (const f of FRAMES[s]) {
     assert.ok(f.length >= 12 && f.length <= 16, `${s}: ${f.length} rows`)
+    assert.equal(f.length, height, `${s}: ${f.length} rows, not ${height}`)
     for (const row of f) assert.equal([...row].length, width, `${s}: "${row}"`)
   }
 })
