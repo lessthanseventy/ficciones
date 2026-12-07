@@ -34,6 +34,8 @@ The scroll wheel means one thing per place, and the same thing wherever it appea
 
 The five quick toggles (wifi, bluetooth, do-not-disturb, awake, night light) are the rail foot's `quick` item, below volume: click it for a popover with the five. The dashboard keeps the full set.
 
+The MACHINE card (home:switch, machine:update, the restarts, hypr:check and the two reports) is on the dashboard (Super+D). Click a row, or Tab to it and press Enter; j/k there are the log's. Its output prints under the rows.
+
 The dwell, the grace after the pointer leaves and the hot edge are in Settings, under FEEL.
 
 **The shell makes sound.** A short effect plays when a session starts waiting on you, when a long

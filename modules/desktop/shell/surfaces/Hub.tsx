@@ -7,7 +7,7 @@ import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
 import Hyprland from "gi://AstalHyprland"
 import { moveToFocusedMonitor } from "../lib/monitors"
-import { createComputed, createRoot, createState } from "ags"
+import { createRoot, createState } from "ags"
 import { capturing } from "../lib/capture"
 import { timeout } from "ags/time"
 import { queryAsync } from "../lib/hyprsock"
@@ -19,7 +19,6 @@ import { deckVisible } from "./Deck"
 import { armClickaway, closeAny, disarmClickaway, clickawayField } from "./Clickaway"
 import { setting } from "../lib/settings"
 import { closeKeys } from "../lib/keys"
-import { MACHINE_ACTIONS, runMachine, running, output } from "../lib/machine"
 
 
 // The history is a virtualised list (lib/vlist): only the cards on screen exist as widgets,
@@ -49,8 +48,6 @@ function History() {
   )
 }
 
-const [machineSel, setMachineSel] = createState(0)
-
 let hubWin: Astal.Window | null = null
 /** True while the hub is up — the toast window hides itself so the two never overlap. */
 export const [hubOpen, setHubOpen] = createState(false)
@@ -60,7 +57,6 @@ export function showHub(on?: Gdk.Monitor) {
   if (!hubWin) return
   // one panel at a time: the clickaway holds a single closer
   closeAny()
-  setMachineSel(0)
   moveToFocusedMonitor(hubWin, on)
   hubWin.keymode = Astal.Keymode.EXCLUSIVE
   hubWin.visible = true
@@ -135,23 +131,6 @@ export default function Hub() {
   const keys = closeKeys({
     close: hideHub,
     q: true,
-    onKey: (kv) => {
-      const n = MACHINE_ACTIONS.length
-      if (n === 0) return false
-      if (kv === Gdk.KEY_j || kv === Gdk.KEY_Down) {
-        setMachineSel((s) => (s + 1) % n)
-        return true
-      }
-      if (kv === Gdk.KEY_k || kv === Gdk.KEY_Up) {
-        setMachineSel((s) => (s + n - 1) % n)
-        return true
-      }
-      if (kv === Gdk.KEY_Return || kv === Gdk.KEY_KP_Enter) {
-        void runMachine(MACHINE_ACTIONS[machineSel.peek()].id)
-        return true
-      }
-      return false
-    },
   })
   return (
     <window
@@ -181,32 +160,7 @@ export default function Hub() {
       />
       <box cssClasses={["sheet", "right"]} orientation={Gtk.Orientation.VERTICAL} widthRequest={420} hexpand={false} halign={Gtk.Align.END}>
         <Panel title={"\u{f009a}  NOTIFICATIONS"} cssClasses={["card", "card-notices"]}><History /></Panel>
-        <Panel title={"\u{f0493}  MACHINE"} cssClasses={["card", "card-machine"]} spacing={2}>
-          {MACHINE_ACTIONS.map((a, i) => (
-            <button
-              cssClasses={createComputed(() => ["toggle", ...(running().has(a.id) ? ["chip"] : []), ...(machineSel() === i ? ["sel"] : [])])}
-              sensitive={running((r) => !r.has(a.id))}
-              tooltipText={a.does}
-              onClicked={() => void runMachine(a.id)}
-            >
-              <box spacing={8}>
-                <label label={running((r) => (r.has(a.id) ? "…" : "▸"))} />
-                <label label={a.label} xalign={0} hexpand />
-                <label cssClasses={["dim", "sm"]} label={a.does.split(";")[0]} />
-              </box>
-            </button>
-          ))}
-          <label
-            cssClasses={output((o) => ["sm", "machine-out", ...(o.ok === false ? ["failed"] : [])])}
-            label={output((o) => o.lines.join("\n"))}
-            visible={output((o) => o.lines.length > 0)}
-            xalign={0}
-            wrap
-            maxWidthChars={48}
-          />
-        </Panel>
         <box vexpand />
-        <label cssClasses={["dim", "sm"]} label="j/k pick a machine action · Enter runs · Esc closes" xalign={0} />
       </box>
       </box>
     </window>

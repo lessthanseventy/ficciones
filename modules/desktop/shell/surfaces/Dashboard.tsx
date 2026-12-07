@@ -1,6 +1,6 @@
 // The dashboard: most of the screen, off the Aleph in the corner (Super+D, `astal-shell toggle
-// dashboard`). Everything that is about the machine rather than a window: the toggles (from
-// the hub), power (from the rail), the shell's own knobs. Esc or a click on
+// dashboard`). Everything that is about the machine rather than a window: the toggles and the
+// machine's verbs (from the hub), power (from the rail), the shell's own knobs. Esc or a click on
 // the field closes it.
 import { L, dispatch } from "../lib/hyprlua"
 import app from "ags/gtk4/app"
@@ -28,6 +28,7 @@ import { closeKeys } from "../lib/keys"
 import { clickawayField } from "./Clickaway"
 import { tier } from "../lib/perf"
 import { meter, spark } from "../lib/format"
+import { MACHINE_ACTIONS, runMachine, running, output } from "../lib/machine"
 
 let win: Astal.Window | null = null
 // the cards are built while the board is open and disposed when it closes: closed, they would
@@ -101,6 +102,35 @@ function Shell() {
         <Action icon={"\u{f0453}"} label="reload hypr" tile onClick={() => run(["hyprctl", "reload"])} />
         <box />
       </box>
+    </box>
+  )
+}
+
+/** The machine's verbs: a row each, click or Tab then Enter to run (j/k are the log's here). */
+function MachineCard() {
+  return (
+    <box orientation={Gtk.Orientation.VERTICAL} spacing={2}>
+      {MACHINE_ACTIONS.map((a) => (
+        <button
+          cssClasses={running((r) => ["action", ...(r.has(a.id) ? ["chip"] : [])])}
+          sensitive={running((r) => !r.has(a.id))}
+          tooltipText={a.does}
+          onClicked={() => void runMachine(a.id)}
+        >
+          <box spacing={10}>
+            <label cssClasses={["icon"]} label={running((r) => (r.has(a.id) ? "…" : "▸"))} widthChars={2} />
+            <label cssClasses={["sm"]} label={a.label} xalign={0} hexpand />
+          </box>
+        </button>
+      ))}
+      <label
+        cssClasses={output((o) => ["sm", "machine-out", ...(o.ok === false ? ["failed"] : [])])}
+        label={output((o) => o.lines.join("\n"))}
+        visible={output((o) => o.lines.length > 0)}
+        xalign={0}
+        wrap
+        maxWidthChars={40}
+      />
     </box>
   )
 }
@@ -250,6 +280,7 @@ export default function Dashboard() {
             {/* the deck's log, filters and all — not the journal alone */}
             <Panel title={"\u{f0a0d}  LOG \u00b7 j/k move \u00b7 Esc q close \u00b7 Super+Shift+/ all keys"} cssClasses={["card", "card-log"]} hexpand vexpand><LogPane /></Panel>
             <Panel title={"\u{f0493}  TOGGLES"} cssClasses={["card", "card-toggles"]}><Toggles perRow={5} omit={["profile"]} /></Panel>
+            <Panel title={"\u{f0493}  MACHINE"} cssClasses={["card", "card-machine"]}><MachineCard /></Panel>
             <Panel title={"\u{f0425}  POWER"} cssClasses={["card", "card-power"]}><Power /></Panel>
             <Panel title={"\u2135  SHELL"} cssClasses={["card", "card-shell"]}><Shell /></Panel>
           </box>

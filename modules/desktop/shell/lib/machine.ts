@@ -1,5 +1,5 @@
 // Runs a machine action (lib/machine-core): one run per action at a time, its output kept for the
-// Hub's panel, and a notice at the end, ok or failed with its last lines.
+// dashboard's MACHINE card, and a notice at the end, ok or failed with its last lines.
 import { createState } from "ags"
 import Gio from "gi://Gio?version=2.0"
 import GLib from "gi://GLib?version=2.0"
