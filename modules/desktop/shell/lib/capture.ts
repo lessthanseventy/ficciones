@@ -6,6 +6,7 @@ import { createState } from "ags"
 import { execAsync, subprocess, type Process } from "ags/process"
 import { logEvent } from "./log"
 import { hypr } from "./hypr"
+import { L, dispatchNow } from "./hyprlua"
 import { isCaptureWindow } from "./capture-core"
 
 const stamp = () => GLib.DateTime.new_now_local().format("%Y-%m-%d_%H.%M.%S")
@@ -100,7 +101,10 @@ export async function annotate(what: Target = "region") {
       notify("no region to repeat yet", "pick one", "dialog-information-symbolic")
       what = "region"
     }
+    const before = hypr.focusedClient?.address
     const g = await geometry(what)
+    // the picker's layer leaves the focus on whatever Hyprland picks next: back to where it was until satty maps
+    if (before && hypr.focusedClient?.address !== before) dispatchNow(L.focusWindow(`address:0x${before.replace(/^0x/, "")}`))
     if (!g) return
     const raw = `${GLib.get_tmp_dir()}/shot-${stamp()}.png`
     await execAsync(["grim", "-g", g, raw])

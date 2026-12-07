@@ -288,6 +288,10 @@ run = "scripts/desktop-look.sh"
 description = "desktop: prove the private desktop opens the companion by Super+M, finds it in the picture and the tree, strips a spinner's frames and leaves the live babylon alone (starts a compositor; on demand, not in check)"
 run = "scripts/desktop-look.test.sh"
 
+["desktop:annotate-focus:test"]
+description = "desktop: prove that annotating with the F12 dropdown open leaves the dropdown, not a normal window, active until satty appears (starts a compositor; on demand, not in check)"
+run = "scripts/annotate-focus.test.sh"
+
 # The one update verb: apply THIS checkout to the running machine — profile, shell, server — in
 # the order their dependencies require. Moving the pins is a separate, committable step
 # (flake:bump), not part of applying.
