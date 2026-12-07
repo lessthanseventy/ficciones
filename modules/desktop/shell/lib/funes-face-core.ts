@@ -152,9 +152,6 @@ export function frame(state: FaceState, tick: number): string[] {
   return fs[tick % fs.length]
 }
 
-/** Whether `state` changes from tick to tick: a still face needs no timer. */
-export const moves = (state: FaceState): boolean => state === "idle" || FRAMES[state].length > 1
-
 const HAIR = new Set("▄▀█▌▐▓▒░")
 const MARKS: Record<string, Role> = { "!": "attention", z: "meta" }
 const roleOf = (ch: string): Role => (HAIR.has(ch) ? "structure" : MARKS[ch] ?? "body")

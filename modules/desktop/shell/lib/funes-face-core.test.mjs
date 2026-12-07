@@ -1,7 +1,7 @@
 // node --test lib/funes-face-core.test.mjs (mise shell:test): which face Funes wears, and that every face fits.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { faceState, frame, moves, markup, FRAMES, FACE_STATES } from "./funes-face-core.ts"
+import { faceState, frame, markup, FRAMES, FACE_STATES } from "./funes-face-core.ts"
 
 const none = { away: false, waits: 0, thinking: false }
 
@@ -36,7 +36,7 @@ test("idle blinks once in a while, thinking moves every tick, waits and away sta
   assert.notDeepEqual(frame("thinking", 0), frame("thinking", 1))
   assert.equal(frame("waits", 0), frame("waits", 7))
   assert.equal(frame("away", 0), frame("away", 7))
-  assert.deepEqual(FACE_STATES.filter(moves), ["thinking", "idle"])
+
 })
 
 test("hair, the face and the marks are each drawn in their role's colour, blanks plain", () => {
