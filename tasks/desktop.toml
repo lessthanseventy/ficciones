@@ -161,7 +161,8 @@ run = "journalctl --user -u astal-shell.service -f"
 description = "machine: apply the home-manager profile"
 run = [
   "git diff --quiet HEAD || echo \"applying uncommitted changes: $(git diff --name-only HEAD | tr '\\n' ' ')\"",
-  "nix run --inputs-from . home-manager -- switch --flake .#personalbox -b backup",
+  # one switch at a time: another's end-of-switch Hyprland reload would land mid-relink here
+  "lock=\"${XDG_RUNTIME_DIR:-/tmp}/ficciones-home-switch.lock\"; flock -n \"$lock\" true || echo 'home:switch: another switch is running; waiting for it'; flock \"$lock\" nix run --inputs-from . home-manager -- switch --flake .#personalbox -b backup",
   "scripts/worktrunk-plugin.sh",
 ]
 
