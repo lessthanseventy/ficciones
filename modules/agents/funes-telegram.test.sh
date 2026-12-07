@@ -95,5 +95,21 @@ check test "$(cat "$work/state/offset")" = 11
 : >"$work/state/offset"
 check test "$(ft recv)" = "$(printf 'ask-232\tyes do it\n?\tand later')"
 check test "$(cat "$work/state/offset")" = 11
+check test "$(cat "$work/state/last_heard")" -gt 0
+
+# reply: a plain message with no [KEY], within 30 minutes of his last line, away or here, uncapped
+ft away off >/dev/null
+: >"$work/log"
+check test "$(ft reply 'on it')" = sent
+check grep -q 'text=on it' "$work/log"
+check test "$(grep -c 'text=\[' "$work/log")" = 0
+check test "$(ft reply again)" = sent
+check test "$(ft reply thrice)" = sent
+check test "$(sends)" = 3
+echo $(($(date +%s) - 1801)) >"$work/state/last_heard"
+check test "$(ft reply late)" = "not sent: he hasn't written in 30 minutes; use send KEY"
+check test "$(sends)" = 3
+rm "$work/state/last_heard"
+check test "$(ft reply cold)" = "not sent: he hasn't written in 30 minutes; use send KEY"
 check test "$(ft away off)" = here
 exit $bad

@@ -4,6 +4,7 @@
 #   away on|off|status   the human's word that he is out (off by default; send refuses when off)
 #   pair                 store the chat of the latest message to the bot (once; he messages it first)
 #   send KEY TEXT        one message per KEY, at most $FUNES_TELEGRAM_CAP an hour; the rest queue
+#   reply TEXT           a plain answer, no KEY, within 30 minutes of his last line (not away-gated, not capped)
 #   flush                send the queue as one digest once the hour has room (the poller runs it)
 #   recv                 print the paired chat's new messages, one per line: KEY, a tab, the words
 #                        (KEY is the thing a reply answers, when he used Telegram's reply on a message)
@@ -119,10 +120,26 @@ recv)
 	jq -e .ok <<<"$updates" >/dev/null || die "Telegram refused the read"
 	last=$(jq -r '[.result[].update_id] | max // empty' <<<"$updates")
 	[ -z "$last" ] || echo "$((last + 1))" >"$state/offset"
-	jq -r --arg id "$id" '.result[].message | select(. != null and .chat.id == ($id | tonumber) and .text != null)
-		| ((.reply_to_message.text // "") | capture("^\\[(?<k>[^\\]]+)\\]").k // "?") + "\t" + (.text | gsub("[\n\t]"; " "))' <<<"$updates"
+	lines=$(jq -r --arg id "$id" '.result[].message | select(. != null and .chat.id == ($id | tonumber) and .text != null)
+		| ((.reply_to_message.text // "") | capture("^\\[(?<k>[^\\]]+)\\]").k // "?") + "\t" + (.text | gsub("[\n\t]"; " "))' <<<"$updates")
+	[ -z "$lines" ] || {
+		date +%s >"$state/last_heard"
+		printf '%s\n' "$lines"
+	}
+	;;
+reply)
+	text="${2:?reply TEXT}"
+	heard=0
+	[ ! -s "$state/last_heard" ] || heard=$(cat "$state/last_heard")
+	if [ "$(($(date +%s) - heard))" -gt 1800 ]; then
+		echo "not sent: he hasn't written in 30 minutes; use send KEY"
+		exit 0
+	fi
+	call sendMessage --data-urlencode "chat_id=$(chat)" --data-urlencode "text=$text" | jq -e .ok >/dev/null ||
+		die "Telegram refused the message"
+	echo "sent"
 	;;
 *)
-	die "away|pair|send|flush|recv"
+	die "away|pair|send|reply|flush|recv"
 	;;
 esac

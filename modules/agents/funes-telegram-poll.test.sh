@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# funes-telegram-poll.sh: each reply goes to `babylon telegram KEY TEXT` and nothing is typed into
-# a tmux pane; nothing runs while he is here. funes-telegram, babylon and tmux are stubs that log.
+# funes-telegram-poll.sh: each line goes to `babylon telegram KEY TEXT`, away or here, and nothing is
+# typed into a tmux pane; only flush is left to away, and it gates itself. funes-telegram, babylon and tmux are stubs that log.
 script="$(cd "$(dirname "$0")" && pwd)/funes-telegram-poll.sh"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -36,7 +36,10 @@ printf 'ask-12\tyes\n?\tand later\n' >"$work/replies"
 
 echo here >"$work/away"
 bash "$script"
-check test ! -s "$work/log"
+check grep -qF "babylon [telegram] [ask-12] [yes]" "$work/log"
+check grep -qF "babylon [telegram] [?] [and later]" "$work/log"
+rm -rf "$work/state"
+: >"$work/log"
 
 echo away >"$work/away"
 bash "$script"

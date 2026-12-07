@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# funes-telegram-poll.sh: while he is away, hands each Telegram reply to babylon; recv consumes
-# them, so they are kept in the state directory too. Needs funes-telegram and babylon on PATH.
+# funes-telegram-poll.sh: hands each Telegram line to babylon, away or here (a line he sends while
+# marked here still reaches Funes; flush gates itself on away); recv consumes them, so they are
+# kept in the state directory too. Needs funes-telegram and babylon on PATH.
 set -euo pipefail
 state=${FUNES_POLL_STATE:?}
-[ "$(funes-telegram away status)" = away ] || exit 0
 funes-telegram flush
 replies=$(funes-telegram recv)
 [ -n "$replies" ] || exit 0
