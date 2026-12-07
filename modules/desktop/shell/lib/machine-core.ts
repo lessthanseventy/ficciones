@@ -1,4 +1,4 @@
-// The machine's one-click actions, as the Hub's MACHINE panel and the Launcher use them. The list is
+// The machine's one-click actions, as the dashboard's MACHINE card and the Launcher use them. The list is
 // modules/desktop/machine-actions.json, installed beside the `machine-action` command that runs it
 // (and that arena reads too); `id` is the seam babylon's restart and install items can name.
 
