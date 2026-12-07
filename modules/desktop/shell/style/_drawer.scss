@@ -208,3 +208,5 @@ window.dashboard { background: transparent; }
 }
 .funes-home .funes-face .k { color: $body; }
 .funes-chat { min-height: 200px; }
+.funes-turns .turn { &.you { color: $key; } &.tool, &.note { color: $meta; } &.funes { color: $body; } }
+.funes-chat entry { margin-top: $sp-1; }

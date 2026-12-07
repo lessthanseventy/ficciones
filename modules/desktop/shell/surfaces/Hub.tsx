@@ -31,6 +31,8 @@ import { rows } from "../lib/orchestrator-core"
 import { run as runAction } from "../lib/needs"
 import { goToArena } from "../lib/sessions"
 import { itemArgs } from "../lib/sessions-core"
+import { turns, sendToFunes, startFunesChat } from "../lib/funes-chat"
+import type { Turn } from "../lib/funes-chat-core"
 
 const ATTACH = ["tmux", "-L", "funes", "attach-session", "-t", "funes"]
 const FROM_APPS = 5
@@ -58,10 +60,15 @@ async function loadVte(): Promise<Vte | null> {
 }
 
 let hubWin: Astal.Window | null = null
-let chatSlot: Gtk.Box | null = null
+let chatStack: Gtk.Stack | null = null
+let blocks: Gtk.Widget | null = null
+let entry: Gtk.Entry | null = null
+let scroller: Gtk.ScrolledWindow | null = null
 
 let term: Terminal | null = null
 let pid = 0
+let attached = false
+let onTerm = false
 /** True while the home is up — the toast window hides itself so the two never overlap. */
 export const [hubOpen, setHubOpen] = createState(false)
 
@@ -88,22 +95,37 @@ function chatTerminal(v: Vte): Terminal {
     pid = 0
     if (hubWin?.visible) say("funes: not attached. Is its unit up? systemctl --user status funes")
   })
-  chatSlot?.append(t)
+  chatStack?.add_child(t)
   return t
 }
 
-/** Attach the chat once the home is up, and give it the keys when asked. */
-async function startChat(focus: boolean, fresh: boolean) {
+function showBlocks(focus: boolean) {
+  if (blocks) chatStack?.set_visible_child(blocks)
+  onTerm = false
+  if (focus) entry?.grab_focus()
+}
+
+/** The raw terminal, attached on first use after the home opens: a prompt or a long tool output is seen here. */
+async function showTerm() {
   const v = await loadVte()
   if (!hubWin?.visible) return
-  if (!v) {
-    if (fresh) outside(["kitty", "--class=ficciones.funes", ...ATTACH]).catch((e) => console.error("funes:", String(e)))
-    return
-  }
+  if (!v) return void outside(["kitty", "--class=ficciones.funes", ...ATTACH]).catch((e) => console.error("funes:", String(e)))
   const t = chatTerminal(v)
-  if (fresh) attach(v)
-  if (focus) t.grab_focus()
+  if (!attached) { attached = true; attach(v) }
+  chatStack?.set_visible_child(t)
+  onTerm = true
+  t.grab_focus()
 }
+
+/** Start reading the transcript once the home is up, and give the entry (or the terminal) the keys when asked. */
+function startChat(focus: boolean) {
+  startFunesChat()
+  if (!focus) return
+  if (onTerm) term?.grab_focus()
+  else entry?.grab_focus()
+}
+
+const scrollToEnd = () => timeout(50, () => { const a = scroller?.vadjustment; if (a) a.value = a.upper - a.page_size })
 
 export function showHub(on?: Gdk.Monitor, chat = false) {
   // built on first open, in a root of its own: a keybind runs outside main()'s scope
@@ -115,7 +137,7 @@ export function showHub(on?: Gdk.Monitor, chat = false) {
   hubWin.keymode = Astal.Keymode.EXCLUSIVE
   hubWin.visible = true
   armClickaway(() => hideHub())
-  void startChat(chat, true)
+  startChat(chat)
 }
 export function hideHub() {
   if (hubWin) { hubWin.visible = false; hubWin.keymode = Astal.Keymode.NONE }
@@ -123,10 +145,12 @@ export function hideHub() {
   // SIGHUP is a detach to a tmux client: the session keeps running
   if (pid) GLib.spawn_command_line_async(`kill -HUP ${pid}`)
   pid = 0
+  attached = false
+  showBlocks(false)
 }
-/** Super+M: open the home with the chat focused, or focus the chat when it is already up. */
+/** Super+M: open the home with the chat entry focused, or focus it when the home is already up. */
 export function openFunes() {
-  if (hubWin?.visible) void startChat(true, false)
+  if (hubWin?.visible) startChat(true)
   else showHub(undefined, true)
 }
 // a screenshot tool above the panel needs the keys (Esc is its cancel); the panel stays up to be shot
@@ -190,6 +214,33 @@ export function startHotEdge() {
   loop()
 }
 
+const turnLabel = (t: Turn) => t.kind === "you" ? `> ${t.text}` : t.kind === "tool" ? `· ${t.text}` : t.text
+
+function Blocks() {
+  turns.subscribe(scrollToEnd)
+  return (
+    <box orientation={Gtk.Orientation.VERTICAL} spacing={6} $={(self) => (blocks = self)}>
+      <Gtk.ScrolledWindow vexpand hscrollbarPolicy={Gtk.PolicyType.NEVER} $={(self) => (scroller = self)}>
+        <box orientation={Gtk.Orientation.VERTICAL} spacing={6} cssClasses={["funes-turns"]} valign={Gtk.Align.END}>
+          <For each={turns}>
+            {(t) => <label cssClasses={["turn", t.kind]} label={turnLabel(t)} xalign={0} wrap wrapMode={Pango.WrapMode.WORD_CHAR} selectable />}
+          </For>
+        </box>
+      </Gtk.ScrolledWindow>
+      <entry
+        placeholderText="tell Funes · Ctrl+T terminal"
+        $={(self) => (entry = self)}
+        onActivate={(self) => {
+          const text = self.text.trim()
+          if (text === "") return
+          sendToFunes(text)
+          self.text = ""
+        }}
+      />
+    </box>
+  )
+}
+
 export default function Hub() {
   // built here, not at load: Notifications and this module import each other
   const fromApps = groups((gs) => gs.filter((g) => !needsYou(g.head)).slice(0, FROM_APPS))
@@ -203,6 +254,14 @@ export default function Hub() {
       $={(self) => {
         hubWin = self
         self.add_controller(keys)
+        const swap = new Gtk.EventControllerKey({ propagationPhase: Gtk.PropagationPhase.CAPTURE })
+        swap.connect("key-pressed", (_, kv, __, mods) => {
+          if (kv !== Gdk.KEY_t || !(mods & Gdk.ModifierType.CONTROL_MASK)) return false
+          if (onTerm) showBlocks(true)
+          else void showTerm()
+          return true
+        })
+        self.add_controller(swap)
         self.connect("notify::visible", () => setHubOpen(self.visible))
       }}
       visible={false}
@@ -252,7 +311,9 @@ export default function Hub() {
           </box>
         </Panel>
         <Panel title="CHAT" cssClasses={["card", "card-chat"]} vexpand>
-          <box cssClasses={["funes-chat"]} hexpand vexpand $={(self) => (chatSlot = self)} />
+          <Gtk.Stack cssClasses={["funes-chat"]} hexpand vexpand $={(self) => (chatStack = self)}>
+            <Blocks />
+          </Gtk.Stack>
         </Panel>
         <Panel title={"\u{f009a}  FROM APPS"} cssClasses={["card", "card-notices"]} visible={fromApps((l) => l.length > 0)}>
           <box orientation={Gtk.Orientation.VERTICAL}>

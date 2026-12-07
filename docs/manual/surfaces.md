@@ -54,11 +54,15 @@ the count sit among the bar's state glyphs; a click opens the home.
 **`SUPER+N` is Funes's home**, the one you talk to: a sheet on the right edge (also opened by parking the
 pointer there) with his face (a glyph for now), what waits on you, his chat, and the last
 five notices from apps at the foot (one line per app and text, `×N` when repeated; a click dismisses;
-notices that need you are not listed). The chat is a terminal attached to Funes's Claude session
-(`tmux -L funes attach -t funes`). `SUPER+M` opens the home with the chat focused, or focuses the
-chat when the home is already open. `SUPER+N`, a click away, or Esc / q outside the chat closes it and
+notices that need you are not listed). The chat is his conversation read from his Claude transcript
+(the newest `*.jsonl` in `~/.claude/projects/-home-<you>--local-share-funes/`) as text blocks you can
+select: yours, his, and one dim line for each tool he ran or note a hook typed. A line typed in the entry
+below and sent with Return is typed into his pane (`tmux -L funes send-keys`). `CTRL+T` swaps the blocks
+for the raw terminal attached to his session (`tmux -L funes attach -t funes`), where a prompt or a long
+tool output is seen, and back. `SUPER+M` opens the home with the entry focused, or focuses it when the
+home is already open. `SUPER+N`, a click away, or Esc / q outside the chat closes it and
 leaves the session running. The `funes` user unit keeps that session up from login
-(`systemctl --user status funes`). Esc goes to Funes while the chat has the keys.
+(`systemctl --user status funes`). Esc goes to Funes while the terminal has the keys.
 Its settings (`modules/agents/funes-settings.json`) let it read the web and the personal connectors
 and change nothing on the machine: it files wants and asks through babylon.
 
