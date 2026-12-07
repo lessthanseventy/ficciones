@@ -44,10 +44,30 @@ hypr_live() {
 	done
 }
 
+hypr_errors() {
+	local e
+	e=$(HYPRLAND_INSTANCE_SIGNATURE=$1 "$HYPRCTL" configerrors 2>&1)
+	[ "$e" = "no errors" ] || echo "$e"
+}
+
+# A reload that errors leaves a banner up until the next one. Retried once, and its words
+# kept for the summary, so a banner always leaves a trace in the switch's output.
+hypr_cleared=() hypr_stuck=()
 hypr_reload() {
-	local sig ok=1
+	local sig ok=1 e after
 	for sig in "$@"; do
 		HYPRLAND_INSTANCE_SIGNATURE=$sig "$HYPRCTL" reload || ok=0
+		e=$(hypr_errors "$sig")
+		[ -n "$e" ] || continue
+		sleep "${SWITCH_RELOAD_PAUSE:-1}"
+		HYPRLAND_INSTANCE_SIGNATURE=$sig "$HYPRCTL" reload || ok=0
+		after=$(hypr_errors "$sig")
+		if [ -z "$after" ]; then
+			hypr_cleared+=("$e")
+		else
+			hypr_stuck+=("$after")
+			ok=0
+		fi
 	done
 	[ "$ok" = 1 ]
 }
@@ -110,6 +130,8 @@ say() {
 }
 say "switch: reloaded" "${reloaded[@]}"
 say "switch: did not reload (run it by hand)" "${failed[@]}"
+[ ${#hypr_cleared[@]} -eq 0 ] || printf "switch: Hyprland's reload raised a config error, and a second reload cleared it:\n%s\n" "${hypr_cleared[@]}"
+[ ${#hypr_stuck[@]} -eq 0 ] || printf "switch: Hyprland's config errors after two reloads:\n%s\n" "${hypr_stuck[@]}"
 say "switch: systemd restarted the running units among" "${units[@]}"
 say "switch: waiting to move to the new build (on idle, or mise run shell:restart):" "${waiting[@]}"
 [ ${#waiting[@]} -eq 0 ] || [ -n "$dry" ] || "${PENDING_BIN:-$HOME/.local/bin/ficciones-restart-pending}" add "${waiting[@]}" || true

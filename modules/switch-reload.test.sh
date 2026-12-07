@@ -112,6 +112,49 @@ hypr "switch: reloaded Hyprland" HYPRCTL="$t/hyprctl"
 	bad=1
 }
 hypr "switch: did not reload (run it by hand) Hyprland (no hyprctl found)" HYPRCTL=
+
+# configerrors answers the next line of $t/errors per query, "no errors" once they run out
+cat >"$t/hyprctl-errs" <<'SH'
+#!/bin/sh
+d=$(dirname "$0")
+[ "$HYPRLAND_INSTANCE_SIGNATURE" = live ] || exit 1
+case $1 in
+reload) echo x >>"$d/reloads" ;;
+configerrors)
+	n=$(($(cat "$d/queries" 2>/dev/null || echo 0) + 1))
+	echo "$n" >"$d/queries"
+	line=$(sed -n "${n}p" "$d/errors")
+	[ -n "$line" ] && printf '%s\nstack traceback:\n' "$line" || echo "no errors"
+	;;
+esac
+exit 0
+SH
+chmod +x "$t/hyprctl-errs"
+put "$t/run/hypr/live/.socket.sock" ""
+rm -f "$t/reloads" "$t/queries"
+put "$t/errors" "cannot open theme.lua"
+hypr "switch: reloaded Hyprland
+switch: Hyprland's reload raised a config error, and a second reload cleared it:
+cannot open theme.lua
+stack traceback:" HYPRCTL="$t/hyprctl-errs" SWITCH_RELOAD_PAUSE=0
+[ "$(wc -l <"$t/reloads")" = 2 ] || {
+	printf 'FAIL hyprland retry: %s reloads, not 2\n' "$(wc -l <"$t/reloads")"
+	bad=1
+}
+rm -f "$t/reloads" "$t/queries"
+put "$t/errors" "unknown config key 'nope'
+unknown config key 'nope'"
+hypr "switch: did not reload (run it by hand) Hyprland
+switch: Hyprland's config errors after two reloads:
+unknown config key 'nope'
+stack traceback:" HYPRCTL="$t/hyprctl-errs" SWITCH_RELOAD_PAUSE=0
+rm -f "$t/reloads" "$t/queries" "$t/errors"
+touch "$t/errors"
+hypr "switch: reloaded Hyprland" HYPRCTL="$t/hyprctl-errs" SWITCH_RELOAD_PAUSE=0
+[ "$(wc -l <"$t/reloads")" = 1 ] || {
+	printf 'FAIL hyprland clean reload retried: %s reloads\n' "$(wc -l <"$t/reloads")"
+	bad=1
+}
 rm -r "$t/run/hypr/live"
 hypr "switch: nothing running needs a reload" HYPRCTL="$t/hyprctl"
 
