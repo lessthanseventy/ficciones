@@ -63,6 +63,8 @@ in
     pkgs.bash-language-server
     pkgs.vscode-json-languageserver
     pkgs.marksman
+    pkgs.lua-language-server
+    pkgs.prettierd
     pkgs.taplo
     pkgs.yaml-language-server
     # zls's minor version tracks the Zig that mise installs for arena
