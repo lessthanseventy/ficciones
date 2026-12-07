@@ -52,7 +52,9 @@ orchestrator's place in the UI is designed (idea #3452). When something asks you
 the count sit among the bar's state glyphs; a click opens the home.
 
 **`SUPER+N` is Funes's home**, the one you talk to: a sheet on the right edge (also opened by parking the
-pointer there) with his face (a glyph for now), what waits on you, his chat, and the last
+pointer there) with his face (long hair, drawn in text: a slow blink when idle, eyes moving while he
+thinks, looking at you with a `!` when something waits on you, eyes shut with a `z` while you are
+away), what waits on you, his chat, and the last
 five notices from apps at the foot (one line per app and text, `×N` when repeated; a click dismisses;
 notices that need you are not listed). The chat is his conversation read from his Claude transcript
 (the newest `*.jsonl` in `~/.claude/projects/-home-<you>--local-share-funes/`) as text blocks you can

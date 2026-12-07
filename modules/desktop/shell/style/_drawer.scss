@@ -201,7 +201,7 @@ window.dashboard { background: transparent; }
 .procs .sort { padding: 0 $sp-1; min-width: 34px; label { color: $meta; } &.chip label { color: $field-ink; } }
 .proc { min-height: 22px; }
 .proc .kill { padding: 0 $sp-1; label { color: $inactive; } &:hover label { color: $alarm; } &.armed { background: $alarm; label { color: $field-ink; } } }
-.funes-home .funes-face .icon { color: $attention; }
+.funes-home .funes-face-art label { font-size: 13px; letter-spacing: 0; min-height: 0; }
 .funes-home .card-waits {
   .need.dim label { color: $meta; }
   .act { padding: 0 $sp-2; label { color: $key; } &:hover label { color: $max-contrast; } }

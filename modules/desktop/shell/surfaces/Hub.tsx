@@ -34,6 +34,7 @@ import { goToArena } from "../lib/sessions"
 import { itemArgs } from "../lib/sessions-core"
 import { turns, sendToFunes, startFunesChat } from "../lib/funes-chat"
 import type { Turn } from "../lib/funes-chat-core"
+import FunesFace from "../panes/FunesFace"
 
 const ATTACH = ["tmux", "-L", "funes", "attach-session", "-t", "funes"]
 const FROM_APPS = 5
@@ -286,8 +287,8 @@ export default function Hub() {
       />
       <box cssClasses={["sheet", "right", "funes-home"]} orientation={Gtk.Orientation.VERTICAL} widthRequest={560} hexpand={false} halign={Gtk.Align.END}>
         <box cssClasses={["hub-head", "funes-face"]} spacing={8}>
-          <label cssClasses={["icon"]} label={"\u{f075}"} />
-          <label cssClasses={["k"]} label="FUNES" xalign={0} hexpand />
+          <FunesFace open={hubOpen} waits={waits((r) => r.filter((w) => !w.dim).length)} />
+          <label cssClasses={["k"]} label="FUNES" xalign={0} valign={Gtk.Align.END} hexpand />
         </box>
         <Panel title="WAITS ON YOU" cssClasses={["card", "card-waits"]} spacing={4}>
           <label cssClasses={["dim"]} label="nothing waits on you" xalign={0} visible={waits((r) => r.length === 0)} />
