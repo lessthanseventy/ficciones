@@ -61,7 +61,6 @@ case "${1:-}" in
 away)
 	case "${2:-status}" in
 	on)
-		[ ! -s "$state/chat" ] || skip_old
 		: >"$state/away"
 		;;
 	off) rm -f "$state/away" ;;

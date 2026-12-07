@@ -88,11 +88,10 @@ check test ! -s "$work/state/queue"
 check test "$(ft flush)" = ""
 check test "$(ft send q1 late)" = "already sent: q1"
 
-# what he sent before he was out is not a reply
+# going away skips nothing: what he sent before is still his word to Funes
 : >"$work/state/offset"
 ft away on >/dev/null
-check test "$(cat "$work/state/offset")" = 11
-: >"$work/state/offset"
+check test ! -s "$work/state/offset"
 check test "$(ft recv)" = "$(printf 'ask-232\tyes do it\n?\tand later')"
 check test "$(cat "$work/state/offset")" = 11
 check test "$(cat "$work/state/last_heard")" -gt 0
