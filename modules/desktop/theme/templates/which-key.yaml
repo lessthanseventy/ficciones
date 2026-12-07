@@ -11,209 +11,242 @@ margin_bottom: 0
 margin_left: 0
 menu:
   - key: space
-    desc: launcher
+    desc:  launcher
     cmd: astal-shell toggle launcher
   - key: Return
-    desc: terminal
+    desc:  terminal
     cmd: kitty
   - key: b
-    desc: browser
+    desc:  browser
     cmd: ~/.nix-profile/bin/floorp
   - key: e
-    desc: editor
+    desc:  editor
     cmd: kate
   - key: x
-    desc: close window
+    desc:  close window
     cmd: hyprctl dispatch 'hl.dsp.window.close()'
   - key: f
-    desc: fullscreen
+    desc:  fullscreen
     cmd: hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen" })'
   - key: v
-    desc: clipboard history
+    desc:  clipboard history
     cmd: astal-shell toggle clipboard
   - key: o
-    desc: overview
+    desc:  overview
     cmd: hyprctl dispatch 'hl.plugin.hyprexpo.expo("toggle")'
   - key: "?"
-    desc: cheatsheet
+    desc:  cheatsheet
     cmd: astal-shell toggle cheatsheet
+  - key: "!"
+    desc:  this is wrong
+    cmd: astal-shell wrong
   - key: a
-    desc: apps
+    desc: "<span foreground=\"@menu@\">\U000F024B apps</span>"
     submenu:
       - key: t
-        desc: terminal
+        desc:  terminal
         cmd: kitty
       - key: a
-        desc: arena
+        desc:  arena
         cmd: kitty --title=arena --class=arena arena
       - key: n
-        desc: arena on what needs you
+        desc:  arena on what needs you
         cmd: ~/.config/hypr/scripts/arena-needs-you.sh
       - key: w
-        desc: browser
+        desc:  browser
         cmd: ~/.nix-profile/bin/floorp
       - key: f
-        desc: files
+        desc:  files
         cmd: strata
       - key: e
-        desc: editor
+        desc:  editor
         cmd: kate
       - key: b
-        desc: btop
+        desc:  btop
         cmd: kitty btop
       - key: v
-        desc: volume
+        desc:  volume
         cmd: pavucontrol
+      - key: '-'
+        desc:  back
+        cmd: wlr-which-key
   - key: w
-    desc: window
+    desc: "<span foreground=\"@menu@\">\U000F024B window</span>"
     submenu:
       - key: q
-        desc: close
+        desc:  close
         cmd: hyprctl dispatch 'hl.dsp.window.close()'
       - key: k
-        desc: kill
+        desc:  kill
         cmd: hyprctl dispatch 'hl.dsp.window.kill()'
       - key: f
-        desc: fullscreen
+        desc:  fullscreen
         cmd: hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen" })'
       - key: space
-        desc: float
+        desc:  float
         cmd: hyprctl dispatch 'hl.dsp.window.float()'
       - key: o
-        desc: overview
+        desc:  overview
         cmd: hyprctl dispatch 'hl.plugin.hyprexpo.expo("toggle")'
       - key: m
-        desc: send to the other monitor
+        desc:  send to the other monitor
         cmd: ~/.config/hypr/scripts/shell-req.sh display send
       - key: s
-        desc: sidecar
+        desc:  sidecar
         cmd: ~/.config/hypr/scripts/shell-req.sh sidecar toggle
+      - key: '-'
+        desc:  back
+        cmd: wlr-which-key
   - key: p
-    desc: panels
+    desc: "<span foreground=\"@menu@\">\U000F024B panels</span>"
     submenu:
       - key: d
-        desc: dashboard
+        desc:  dashboard
         cmd: astal-shell toggle dashboard
       - key: c
-        desc: calendar
+        desc:  calendar
         cmd: astal-shell show drawer calendar
       - key: h
-        desc: hub
+        desc:  hub
         cmd: astal-shell toggle hub
       - key: v
-        desc: clipboard history
+        desc:  clipboard history
         cmd: astal-shell toggle clipboard
       - key: w
-        desc: weather
+        desc:  weather
         cmd: astal-shell toggle weather
       - key: ","
-        desc: settings
+        desc:  settings
         cmd: astal-shell toggle settings
       - key: "?"
-        desc: cheatsheet
+        desc:  cheatsheet
         cmd: astal-shell toggle cheatsheet
       - key: q
-        desc: quake terminal
+        desc:  quake terminal
         cmd: ~/.config/hypr/scripts/shell-req.sh quake
+      - key: '-'
+        desc:  back
+        cmd: wlr-which-key
   - key: l
-    desc: look
+    desc: "<span foreground=\"@menu@\">\U000F024B look</span>"
     submenu:
       - key: t
-        desc: theme
+        desc:  theme
         cmd: astal-shell theme
       - key: g
-        desc: glass
+        desc:  glass
         cmd: astal-shell glass
       - key: c
-        desc: CRT
+        desc:  CRT
         cmd: astal-shell crt
       - key: b
-        desc: backdrop
+        desc:  backdrop
         cmd: astal-shell backdrop
+      - key: '-'
+        desc:  back
+        cmd: wlr-which-key
   - key: s
-    desc: screenshots
+    desc: "<span foreground=\"@menu@\">\U000F024B screenshots</span>"
     submenu:
       - key: r
-        desc: region
+        desc:  region
         cmd: ~/.config/hypr/scripts/shell-req.sh capture shot region
       - key: m
-        desc: monitor
+        desc:  monitor
         cmd: ~/.config/hypr/scripts/shell-req.sh capture shot monitor
       - key: w
-        desc: window
+        desc:  window
         cmd: ~/.config/hypr/scripts/shell-req.sh capture shot window
       - key: l
-        desc: last region
+        desc:  last region
         cmd: ~/.config/hypr/scripts/shell-req.sh capture shot last
       - key: a
-        desc: annotate a region
+        desc:  annotate a region
         cmd: ~/.config/hypr/scripts/shell-req.sh capture annotate region
       - key: t
-        desc: text from a region (OCR)
+        desc:  text from a region (OCR)
         cmd: bash -c 'f=$(mktemp --suffix=.png) && grim -g "$(slurp)" "$f" && tesseract "$f" - | wl-copy; rm -f "$f"'
       - key: v
-        desc: record monitor
+        desc:  record monitor
         cmd: ~/.config/hypr/scripts/shell-req.sh capture rec monitor
       - key: x
-        desc: stop recording
+        desc:  stop recording
         cmd: ~/.config/hypr/scripts/shell-req.sh capture stop
+      - key: '-'
+        desc:  back
+        cmd: wlr-which-key
   - key: c
-    desc: colour
+    desc: "<span foreground=\"@menu@\">\U000F024B colour</span>"
     submenu:
       - key: p
-        desc: pick hex
+        desc:  pick hex
         cmd: hyprpicker -a
       - key: r
-        desc: pick rgb
+        desc:  pick rgb
         cmd: hyprpicker -a -f rgb -o 'rgb({0}, {1}, {2})'
       - key: n
-        desc: palette by name
+        desc:  palette by name
         cmd: kitty --class fzf-picker ~/.config/hypr/scripts/palette-pick.sh
+      - key: '-'
+        desc:  back
+        cmd: wlr-which-key
   - key: m
-    desc: media
+    desc: "<span foreground=\"@menu@\">\U000F024B media</span>"
     submenu:
       - key: p
-        desc: play / pause
+        desc:  play / pause
         cmd: playerctl play-pause
       - key: n
-        desc: next
+        desc:  next
         cmd: playerctl next
       - key: b
-        desc: back
+        desc:  back
         cmd: playerctl previous
       - key: m
-        desc: mute
+        desc:  mute
         cmd: wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+      - key: '-'
+        desc:  back
+        cmd: wlr-which-key
   - key: q
-    desc: session
+    desc: "<span foreground=\"@menu@\">\U000F024B session</span>"
     submenu:
       - key: l
-        desc: lock
+        desc:  lock
         cmd: loginctl lock-session
       - key: s
-        desc: suspend
+        desc:  suspend
         cmd: systemctl suspend
+      - key: '-'
+        desc:  back
+        cmd: wlr-which-key
       - key: o
-        desc: log out
+        desc: "<span foreground=\"@menu@\">\U000F024B log out</span>"
         submenu:
           - key: y
-            desc: yes, log out
+            desc:  yes, log out
             cmd: hyprctl dispatch 'hl.dsp.exit()'
+          - key: '-'
+            desc:  back
+            cmd: wlr-which-key --initial-keys q
       - key: r
-        desc: reboot
+        desc: "<span foreground=\"@menu@\">\U000F024B reboot</span>"
         submenu:
           - key: y
-            desc: yes, reboot
+            desc:  yes, reboot
             cmd: systemctl reboot
-  - key: "!"
-    desc: this is wrong
-    cmd: astal-shell wrong
+          - key: '-'
+            desc:  back
+            cmd: wlr-which-key --initial-keys q
   - key: /
-    desc: config
+    desc: "<span foreground=\"@menu@\">\U000F024B config</span>"
     submenu:
       - key: h
-        desc: hyprland.lua
+        desc:  hyprland.lua
         cmd: xdg-open ~/projects/ficciones/modules/desktop/hypr/hyprland.lua
       - key: k
-        desc: the which-key menu
+        desc:  the which-key menu
         cmd: xdg-open ~/projects/ficciones/modules/desktop/theme/templates/which-key.yaml
+      - key: '-'
+        desc:  back
+        cmd: wlr-which-key

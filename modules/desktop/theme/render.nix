@@ -1183,7 +1183,7 @@ rec {
       color: "${hex r.body}"
       border: "${hex r.key}"
     ''
-    + template;
+    + lib.replaceStrings [ "@menu@" ] [ (hex r.key) ] template;
 
   cavaConfig =
     template:
