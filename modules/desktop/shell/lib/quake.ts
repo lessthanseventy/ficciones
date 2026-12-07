@@ -78,7 +78,9 @@ async function hide(c: Client) {
   // focus back where it was, if that window is still about off the special workspaces (focusing
   // the quake itself would open special:quake again) — before the move: a focused window leaving
   // hands focus to Hyprland's own pick for a frame first, and the border flashes there
-  const back = prev && json<Client[]>("clients").some((x) => x.address === prev && !x.workspace.name.startsWith("special"))
+  // and not off a capture window (satty) that took the focus meanwhile
+  const back = prev && !isCaptureWindow(json<{ class: string; title: string }>("activewindow")) &&
+    json<Client[]>("clients").some((x) => x.address === prev && !x.workspace.name.startsWith("special"))
   dispatchNow(
     ...(back ? [L.focusWindow(`address:${prev}`)] : []),
     ...(c.pinned ? [L.pin(w)] : []),
