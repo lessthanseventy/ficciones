@@ -1,9 +1,9 @@
 separator: "  "
-border_width: 3
-corner_r: 0
-padding: 16
+border_width: 2
+corner_r: 14
+padding: 28
 rows_per_column: 8
-column_padding: 28
+column_padding: 48
 anchor: center
 margin_top: 0
 margin_right: 0
@@ -11,34 +11,34 @@ margin_bottom: 0
 margin_left: 0
 menu:
   - key: space
-    desc:  launcher
+    desc:  launcher
     cmd: astal-shell toggle launcher
   - key: Return
-    desc:  terminal
+    desc:  terminal
     cmd: kitty
   - key: b
-    desc:  browser
+    desc:  browser
     cmd: ~/.nix-profile/bin/floorp
   - key: e
-    desc:  editor
+    desc:  editor
     cmd: kate
   - key: x
-    desc:  close window
+    desc:  close window
     cmd: hyprctl dispatch 'hl.dsp.window.close()'
   - key: f
-    desc:  fullscreen
+    desc:  fullscreen
     cmd: hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen" })'
   - key: v
-    desc:  clipboard history
+    desc:  clipboard history
     cmd: astal-shell toggle clipboard
   - key: o
-    desc:  overview
+    desc:  overview
     cmd: hyprctl dispatch 'hl.plugin.hyprexpo.expo("toggle")'
   - key: "?"
-    desc:  cheatsheet
+    desc:  cheatsheet
     cmd: astal-shell toggle cheatsheet
   - key: "!"
-    desc:  this is wrong
+    desc:  this is wrong
     cmd: astal-shell wrong
   - key: a
     desc: "<span foreground=\"@menu@\">\U000F024B apps</span>"

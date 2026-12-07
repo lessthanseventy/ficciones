@@ -1179,9 +1179,9 @@ rec {
     "# ${gen} (font, colours); the menu is templates/which-key.yaml in the repo.\n"
     + ''
       font: "${f.family} ${toString f.size}"
-      background: "${hex r.ground}"
+      background: "${hex r.panel}"
       color: "${hex r.body}"
-      border: "${hex r.key}"
+      border: "${hex r.structure}"
     ''
     + lib.replaceStrings [ "@menu@" ] [ (hex r.key) ] template;
 

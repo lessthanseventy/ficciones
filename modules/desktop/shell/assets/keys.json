@@ -42,7 +42,7 @@
  {
   "group": "launch",
   "keys": "XF86Tools",
-  "does": "wlr-which-key"
+  "does": "pkill -x wlr-which-key || wlr-which-key"
  },
  {
   "group": "launch",

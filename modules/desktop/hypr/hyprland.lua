@@ -479,8 +479,8 @@ bind("CTRL + SHIFT + Escape", exec("kitty btop"))
 bind("F12", exec(shell .. "/shell-req.sh quake"))
 
 bind(M .. " + Space", exec("astal-shell toggle launcher"))
--- Tapping Super alone: keyd (keyd:install) sends F13, which xkb names XF86Tools; it opens the which-key menu
-bind("XF86Tools", exec("wlr-which-key"))
+-- Tapping Super alone: keyd (keyd:install) sends F13, which xkb names XF86Tools; it opens the which-key menu; a second tap closes it (the menu holds the keyboard but Hyprland sees the key first)
+bind("XF86Tools", exec("pkill -x wlr-which-key || wlr-which-key"))
 -- The astal shell's info panel.
 bind(M .. " + I", exec("astal-shell toggle drawer"))
 bind(M .. " + SHIFT + I", exec("astal-shell toggle drawer"))
