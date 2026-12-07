@@ -91,9 +91,11 @@ done
 wait_for "the board's board.json" 'jq -e . "$XDG_RUNTIME_DIR/babylon/board.json"'
 # from the guest's own board.json: the live board moves while this runs.
 # Any goal will do: arena opens on Want, whose backlog panel names each goal that holds a backlog ticket, in its own order.
+# The host's board is copied, so what it holds decides which names exist.
 # shellcheck disable=SC2016 # expanded in the guest
 names="$(in_guest 'jq -r ".plan.goals[].short // empty | .[0:10]" "$XDG_RUNTIME_DIR/babylon/board.json"' | grep -v "'" || true)"
-[ -n "$names" ] || red "the guest's board has no goal with a short name to look for"
+# A board with no goals (all landed) still draws the backlog panel's "everything" line.
+[ -n "$names" ] || names=everything
 patterns=""
 while IFS= read -r name; do patterns+=" -e '$name'"; done <<<"$names"
 # shellcheck disable=SC2016 # expanded in the guest
