@@ -201,3 +201,6 @@ window.dashboard { background: transparent; }
 .procs .sort { padding: 0 $sp-1; min-width: 34px; label { color: $meta; } &.chip label { color: $field-ink; } }
 .proc { min-height: 22px; }
 .proc .kill { padding: 0 $sp-1; label { color: $inactive; } &:hover label { color: $alarm; } &.armed { background: $alarm; label { color: $field-ink; } } }
+.funes-home .funes-face .icon { color: $attention; }
+.funes-home .funes-face .k { color: $body; }
+.funes-chat { min-height: 200px; }

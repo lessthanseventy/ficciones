@@ -50,10 +50,14 @@ at 4:04 it says `404` (the time cannot be found), at 3:14 `π`.
 reaches you as a desktop notice (below), and in arena; `SUPER+U` has no card to open until the
 orchestrator's place in the UI is designed (idea #3452).
 
-**Funes, the one you talk to, has no rail button for now.** `SUPER+M` opens a terminal
-on the right edge attached to Funes's Claude session (`tmux -L funes attach -t funes`); the same key
-or a click away closes it and leaves the session running. The `funes` user unit
-keeps that session up from login (`systemctl --user status funes`). Esc goes to Funes, not the pane.
+**`SUPER+N` is Funes's home**, the one you talk to: a sheet on the right edge (also opened by parking the
+pointer there) with his face (a glyph for now), a slot for what waits on you, his chat, and the last
+five notices from apps at the foot (one line per app and text, `×N` when repeated; a click dismisses;
+notices that need you are not listed). The chat is a terminal attached to Funes's Claude session
+(`tmux -L funes attach -t funes`). `SUPER+M` opens the home with the chat focused, or focuses the
+chat when the home is already open. `SUPER+N`, a click away, or Esc / q outside the chat closes it and
+leaves the session running. The `funes` user unit keeps that session up from login
+(`systemctl --user status funes`). Esc goes to Funes while the chat has the keys.
 Its settings (`modules/agents/funes-settings.json`) let it read the web and the personal connectors
 and change nothing on the machine: it files wants and asks through babylon.
 

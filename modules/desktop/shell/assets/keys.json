@@ -92,7 +92,7 @@
  {
   "group": "shell",
   "keys": "SUPER+N",
-  "does": "notifications"
+  "does": "Funes's home"
  },
  {
   "group": "shell",
@@ -112,7 +112,7 @@
  {
   "group": "shell",
   "keys": "SUPER+M",
-  "does": "Funes, the rail companion"
+  "does": "Funes's home, chat focused"
  },
  {
   "group": "shell",

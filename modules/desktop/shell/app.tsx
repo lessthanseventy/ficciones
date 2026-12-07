@@ -10,7 +10,7 @@ import style from "./style/main.scss"
 import Rail, { toggleCalendarPop, toggleWeatherPop, popWorkspace } from "./surfaces/Rail"
 import Bar, { toggleOrchestratorCard } from "./surfaces/Bar"
 import Notifications from "./surfaces/Notifications"
-import { startHotEdge, toggleHub } from "./surfaces/Hub"
+import { startHotEdge, toggleHub, openFunes } from "./surfaces/Hub"
 import Deck, { DeckRow, toggleDeck } from "./surfaces/Deck"
 import { logEvent } from "./lib/log"
 import { namedMonitors } from "./lib/monitors"
@@ -19,7 +19,7 @@ import "./lib/zoomfix"
 import { screenshot, annotate, startRecording, stopRecording } from "./lib/capture"
 import { toggleLauncher } from "./surfaces/Launcher"
 import Tell, { toggleTell, tellWrong } from "./surfaces/Tell"
-import { toggleFunes } from "./surfaces/Funes"
+
 import Cheatsheet, { toggleCheatsheet } from "./surfaces/Cheatsheet"
 import { toggleSettings } from "./surfaces/Settings"
 import { sendToOtherScreen } from "./lib/display"
@@ -101,7 +101,7 @@ app.start({
       return res("ok")
     }
     if (verb === "toggle" && what === "funes") {
-      toggleFunes()
+      openFunes()
       return res("ok")
     }
     if (verb === "toggle" && what === "clipboard") {

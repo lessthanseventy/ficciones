@@ -484,11 +484,11 @@ bind("XF86Tools", exec("pkill -x wlr-which-key || wlr-which-key"))
 -- The astal shell's info panel.
 bind(M .. " + I", exec("astal-shell toggle drawer"))
 bind(M .. " + SHIFT + I", exec("astal-shell toggle drawer"))
-bind(M .. " + N", exec("astal-shell toggle hub"))
+bind(M .. " + N", exec("astal-shell toggle hub")) -- Funes's home
 bind(M .. " + C", exec(shell .. "/shell-req.sh toggle deck"))
 bind(M .. " + U", exec("astal-shell toggle orchestrator"))
 bind(M .. " + SHIFT + U", exec("astal-shell toggle tell house"))
-bind(M .. " + M", exec("astal-shell toggle funes")) -- Funes, the rail companion
+bind(M .. " + M", exec("astal-shell toggle funes")) -- Funes's home, chat focused
 bind(M .. " + SHIFT + B", exec("astal-shell wrong")) -- this is wrong: the screen and a sentence, filed as a want
 bind(M .. " + B", exec("astal-shell show drawer calendar"))
 bind("ALT + Space", exec("astal-shell toggle launcher"))

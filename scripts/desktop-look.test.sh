@@ -39,7 +39,7 @@ $S up >/dev/null || {
 panel_in_tree() { $S tree | grep -q FUNES; }
 panel_in_tree && fail "the companion is in the tree before it was opened"
 $S keys super+m
-$S wait-for layer:funes --timeout 15 || fail "the companion layer never appeared after Super+M"
+$S wait-for layer:hub --timeout 15 || fail "the home's layer never appeared after Super+M"
 seen=""
 for _ in $(seq 50); do
 	panel_in_tree && seen=1 && break
@@ -47,7 +47,7 @@ for _ in $(seq 50); do
 done
 [ -n "$seen" ] || fail "the companion panel is not in the accessibility tree"
 $S shot "$out/funes.png" >/dev/null
-jq -e '[.layers[].namespace] | any(test("funes"))' "$out/funes.json" >/dev/null || fail "the picture's window list has no funes layer"
+jq -e '[.layers[].namespace] | any(test("hub"))' "$out/funes.json" >/dev/null || fail "the picture's window list has no hub layer"
 $S keys super+m
 $S wait-for text:never-there --timeout 1 2>/dev/null && fail "wait-for found text that is not there"
 

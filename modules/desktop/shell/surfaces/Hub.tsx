@@ -1,57 +1,106 @@
-// The right-hand hub: a column of cards beside the right edge — notification history grouped
-// by app. Opens when the pointer parks on the right edge (a 2px hot
-// strip), on Super+N, or `astal-shell toggle hub`; closes on Esc / q or a click outside.
+// Funes's home: a column beside the right edge — his face, what waits on you, his chat (a terminal
+// attached to his tmux session, `tmux -L funes`, kept up by the funes unit) and the last few notices
+// from apps. Opens when the pointer parks on the right edge (a 2px hot strip), on Super+N, or
+// `astal-shell toggle hub`; Super+M / `toggle funes` opens it with the chat focused. Closes on Esc / q
+// outside the chat, or a click outside; closing detaches the terminal client and the session runs on.
+// A gjs without VTE for GTK4 gets a kitty attached to the session instead.
 import app from "ags/gtk4/app"
 import Astal from "gi://Astal?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
 import Gdk from "gi://Gdk?version=4.0"
+import GLib from "gi://GLib?version=2.0"
+import type Gio from "gi://Gio?version=2.0"
+import Pango from "gi://Pango?version=1.0"
 import Hyprland from "gi://AstalHyprland"
 import { moveToFocusedMonitor } from "../lib/monitors"
-import { createRoot, createState } from "ags"
+import { For, createRoot, createState } from "ags"
 import { capturing } from "../lib/capture"
 import { timeout } from "ags/time"
 import { queryAsync } from "../lib/hyprsock"
 import { Panel } from "../lib/tui"
-import { NoticeCard, groups, clearAll } from "./Notifications"
-import { VList } from "../lib/vlist"
+import { NoticeCard, groups, needsYou } from "./Notifications"
 import { isFullscreen } from "../lib/hypr"
 import { deckVisible } from "./Deck"
 import { armClickaway, closeAny, disarmClickaway, clickawayField } from "./Clickaway"
 import { setting } from "../lib/settings"
 import { closeKeys } from "../lib/keys"
+import { outside } from "../lib/launch"
+import { ROLE } from "../lib/palette"
 
+const ATTACH = ["tmux", "-L", "funes", "attach-session", "-t", "funes"]
+const FROM_APPS = 5
 
-// The history is a virtualised list (lib/vlist): only the cards on screen exist as widgets,
-// however long the backlog — ags's For built one per notice and detached/reattached them all
-// on every change, which was the lag at a few thousand.
-function History() {
-  const head = groups((gs) => {
-    const n = gs.reduce((a, g) => a + g.count, 0)
-    return `${n} ${n === 1 ? "notice" : "notices"}${gs.length < n ? ` · ${gs.length} distinct` : ""}`
-  })
-  return (
-    <box orientation={Gtk.Orientation.VERTICAL} spacing={0}>
-      <box spacing={8} cssClasses={["hub-head"]}>
-        <label cssClasses={["k"]} label={head} hexpand xalign={0} />
-        <button cssClasses={["act"]} onClicked={clearAll}><label label="clear all" /></button>
-      </box>
-      <scrolledwindow cssClasses={["history"]} hscrollbarPolicy={Gtk.PolicyType.NEVER} vscrollbarPolicy={Gtk.PolicyType.AUTOMATIC} overlayScrolling={false} propagateNaturalHeight>
-        <VList
-          items={groups}
-          id={(g) => g.key}
-          equal={(a, b) => a.count === b.count && a.head.id === b.head.id}
-          render={(g) => (<NoticeCard g={g} />) as Gtk.Widget}
-        />
-      </scrolledwindow>
-      <label cssClasses={["dim"]} label="all quiet" visible={groups((gs) => gs.length === 0)} xalign={0} />
-    </box>
-  )
+// The typelib is imported by a name tsc cannot follow: the gate's `ags types` reads the installed
+// ags, which has no VTE until a switch has put this package's in place.
+const VTE = "gi://Vte?version=3.91"
+type Terminal = Gtk.Widget & {
+  spawn_async(pty: number, cwd: string, argv: string[], env: string[] | null, flags: GLib.SpawnFlags, setup: null, timeout: number,
+    cancel: Gio.Cancellable | null, done: (t: unknown, pid: number, err: GLib.Error | null) => void): void
+  feed(data: Uint8Array): void
+  reset(clearTabstops: boolean, clearHistory: boolean): void
+  set_font(font: Pango.FontDescription): void
+  set_colors(fg: Gdk.RGBA, bg: Gdk.RGBA, palette: Gdk.RGBA[] | null): void
+  connect(signal: "child-exited", done: () => void): number
+}
+type Vte = { Terminal: new () => Terminal; PtyFlags: { DEFAULT: number } }
+let vte: Vte | null | undefined
+
+async function loadVte(): Promise<Vte | null> {
+  if (vte === undefined) {
+    try { vte = (await import(VTE)).default as Vte } catch (e) { console.error("funes: no VTE, falling back to kitty:", String(e)); vte = null }
+  }
+  return vte
 }
 
 let hubWin: Astal.Window | null = null
-/** True while the hub is up — the toast window hides itself so the two never overlap. */
+let chatSlot: Gtk.Box | null = null
+
+let term: Terminal | null = null
+let pid = 0
+/** True while the home is up — the toast window hides itself so the two never overlap. */
 export const [hubOpen, setHubOpen] = createState(false)
-export function showHub(on?: Gdk.Monitor) {
+
+const rgba = (hex: string) => { const c = new Gdk.RGBA(); c.parse(hex); return c }
+const say = (line: string) => term?.feed(new TextEncoder().encode(`\r\n\x1b[2m${line}\x1b[0m\r\n`))
+
+function attach(v: Vte) {
+  if (!term) return
+  term.reset(true, true)
+  term.set_colors(rgba(ROLE.body), rgba(ROLE.ground), null)
+  term.spawn_async(v.PtyFlags.DEFAULT, GLib.get_home_dir(), ATTACH, null, GLib.SpawnFlags.SEARCH_PATH, null, -1, null, (_t, p, err) => {
+    if (err) say(`funes: ${err.message}`)
+    else pid = p
+  })
+}
+
+function chatTerminal(v: Vte): Terminal {
+  if (term) return term
+  const t = new v.Terminal()
+  term = t
+  t.hexpand = t.vexpand = true
+  t.set_font(Pango.FontDescription.from_string("ComicShannsMono Nerd Font Mono 11"))
+  t.connect("child-exited", () => {
+    pid = 0
+    if (hubWin?.visible) say("funes: not attached. Is its unit up? systemctl --user status funes")
+  })
+  chatSlot?.append(t)
+  return t
+}
+
+/** Attach the chat once the home is up, and give it the keys when asked. */
+async function startChat(focus: boolean, fresh: boolean) {
+  const v = await loadVte()
+  if (!hubWin?.visible) return
+  if (!v) {
+    if (fresh) outside(["kitty", "--class=ficciones.funes", ...ATTACH]).catch((e) => console.error("funes:", String(e)))
+    return
+  }
+  const t = chatTerminal(v)
+  if (fresh) attach(v)
+  if (focus) t.grab_focus()
+}
+
+export function showHub(on?: Gdk.Monitor, chat = false) {
   // built on first open, in a root of its own: a keybind runs outside main()'s scope
   if (!hubWin) createRoot(() => Hub())
   if (!hubWin) return
@@ -61,10 +110,19 @@ export function showHub(on?: Gdk.Monitor) {
   hubWin.keymode = Astal.Keymode.EXCLUSIVE
   hubWin.visible = true
   armClickaway(() => hideHub())
+  void startChat(chat, true)
 }
 export function hideHub() {
   if (hubWin) { hubWin.visible = false; hubWin.keymode = Astal.Keymode.NONE }
   disarmClickaway()
+  // SIGHUP is a detach to a tmux client: the session keeps running
+  if (pid) GLib.spawn_command_line_async(`kill -HUP ${pid}`)
+  pid = 0
+}
+/** Super+M: open the home with the chat focused, or focus the chat when it is already up. */
+export function openFunes() {
+  if (hubWin?.visible) void startChat(true, false)
+  else showHub(undefined, true)
 }
 // a screenshot tool above the panel needs the keys (Esc is its cancel); the panel stays up to be shot
 capturing.subscribe(() => { if (hubWin?.visible) hubWin.keymode = capturing.peek() ? Astal.Keymode.NONE : Astal.Keymode.EXCLUSIVE })
@@ -128,6 +186,8 @@ export function startHotEdge() {
 }
 
 export default function Hub() {
+  // built here, not at load: Notifications and this module import each other
+  const fromApps = groups((gs) => gs.filter((g) => !needsYou(g.head)).slice(0, FROM_APPS))
   const keys = closeKeys({
     close: hideHub,
     q: true,
@@ -158,9 +218,20 @@ export default function Hub() {
         vexpand
         $={(self) => clickawayField(self, hideHub)}
       />
-      <box cssClasses={["sheet", "right"]} orientation={Gtk.Orientation.VERTICAL} widthRequest={420} hexpand={false} halign={Gtk.Align.END}>
-        <Panel title={"\u{f009a}  NOTIFICATIONS"} cssClasses={["card", "card-notices"]}><History /></Panel>
-        <box vexpand />
+      <box cssClasses={["sheet", "right", "funes-home"]} orientation={Gtk.Orientation.VERTICAL} widthRequest={560} hexpand={false} halign={Gtk.Align.END}>
+        <box cssClasses={["hub-head", "funes-face"]} spacing={8}>
+          <label cssClasses={["icon"]} label={"\u{f075}"} />
+          <label cssClasses={["k"]} label="FUNES" xalign={0} hexpand />
+        </box>
+        <box cssClasses={["funes-waits"]} orientation={Gtk.Orientation.VERTICAL} />
+        <Panel title="CHAT" cssClasses={["card", "card-chat"]} vexpand>
+          <box cssClasses={["funes-chat"]} hexpand vexpand $={(self) => (chatSlot = self)} />
+        </Panel>
+        <Panel title={"\u{f009a}  FROM APPS"} cssClasses={["card", "card-notices"]} visible={fromApps((l) => l.length > 0)}>
+          <box orientation={Gtk.Orientation.VERTICAL}>
+            <For each={fromApps} id={(g) => g.key}>{(g) => <NoticeCard g={g} />}</For>
+          </box>
+        </Panel>
       </box>
       </box>
     </window>

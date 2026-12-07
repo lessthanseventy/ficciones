@@ -42,7 +42,7 @@ let
   ];
   # glib-networking: GIO's TLS backend, or every https fetch dies with "TLS support is not
   # available". wrapGAppsHook3 turns it into GIO_EXTRA_MODULES on both wrappers.
-  # vte-gtk4: the terminal in Funes's pane (surfaces/Funes.tsx).
+  # vte-gtk4: the terminal in Funes's home (surfaces/Hub.tsx).
 
   extra = [
     libadwaita
