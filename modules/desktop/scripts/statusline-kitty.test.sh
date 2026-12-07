@@ -27,7 +27,7 @@ missing=
 for ((i = 0; i < ${#K_HOME[@]}; i += 4)); do grep -q "^${K_HOME[i]}\(\.day\|\.cloud\)\?$" <<<"$drawn" || missing+="${K_HOME[i]} "; done
 for ((i = 0; i < ${#K_THINGS[@]}; i += 2)); do grep -qx "${K_THINGS[i]}" <<<"$drawn" || missing+="${K_THINGS[i]} "; done
 check "everything the room holds has a drawing" "$missing" ""
-K_STATE="$tmp/state" K_TTY="$tmp/tty" K_COLS=120 K_CW=8 K_CH=18 BARW=8 K_SEED=1
+K_STATE="$tmp/state" K_TTY="$tmp/tty" K_COLS=120 K_CW=8 K_CH=18 BARW=8 K_SEED=1 K_HOUR=12
 mkdir -p "$K_STATE"
 kitty_blank
 cell=$'\xf4\x8e\xbb\xae'

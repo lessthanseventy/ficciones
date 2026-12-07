@@ -165,6 +165,7 @@ kitty_scene() {
 	things=$((ctx / 10))
 	[ "$things" -gt 9 ] && things=9
 	printf -v hour '%(%-H)T' -1
+	hour=${K_HOUR:-$hour}
 
 	{ [ "$hour" -lt 7 ] || [ "$hour" -ge 19 ]; } && sky=night
 	{ [ "$hour" -lt 6 ] || [ "$hour" -ge 23 ]; } && [ "$mood" = walk ] && mood=asleep
