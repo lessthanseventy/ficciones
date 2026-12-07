@@ -175,7 +175,8 @@ babylon_up() {
 	pids+=($!)
 	# the release forks the beam: its pid, found by our own node name, is what is stopped
 	for _ in $(seq 120); do
-		pgrep -f -- "beam.smp.*-sname $node( |\$)" | head -1 >"$run/babylon.pid"
+		# no match yet is pgrep's exit 1, which pipefail would turn into the session's silent end
+		{ pgrep -f -- "beam.smp.*-sname $node( |\$)" || true; } | head -1 >"$run/babylon.pid"
 		[ -s "$run/babylon.pid" ] && break
 		sleep 0.25
 	done
