@@ -285,6 +285,7 @@ $card-hues: (
 // state glyphs: the gauges' icon size, one framed cell for the group
 .statecell { padding: 0 6px 0 2px; }   // measured: the glyphs ink 1.5px right of their slots
 .states .state { font-size: $size; min-width: 22px; &.red { color: $alarm; } &.cyan { color: $key; } &.dim { color: $meta; } &.amber { color: $body; } }
+.states button.waits { padding: 0; min-height: 0; label { color: $attention; } }
 // measured: the tunnel glyph inked 5 left, its label 2 wide of the gap
 .sys .item.vpn { margin-top: 1px; margin-bottom: -3px; .icon { margin-right: 6px; margin-left: 0; margin-bottom: -4px; } .sm { font-size: 9px; } &.live .icon, &.live .sm { color: $live; } }
 

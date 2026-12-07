@@ -22,6 +22,9 @@ import { Panel, LazyPopover } from "../lib/tui"
 import { RuleV, RuleH } from "../lib/tui"
 import { pct, hhmm } from "../lib/format"
 import { quietOsd } from "./Osd"
+import { board } from "../lib/board"
+import { noticed } from "../lib/needs-core"
+import { showHub } from "./Hub"
 
 /** The brightness slider (lib/brightness.ts picks the backend). */
 function Backlight() {
@@ -178,7 +181,8 @@ function StateCells() {
   const dnd = createBinding(notifd, "dontDisturb")
   const caps = kbd((k) => k.caps)
   const layout = kbd((k) => !!k.layout && layoutShort(k.layout) !== "us")
-  const any = createComputed(() => { const a = caps(), b = layout(), c = dnd(), d = awake(), e = pending().length > 0; return a || b || c || d || e })
+  const waits = board((b) => noticed(b?.needsYou ?? []).length)
+  const any = createComputed(() => { const a = caps(), b = layout(), c = dnd(), d = awake(), e = pending().length > 0, f = waits() > 0; return a || b || c || d || e || f })
   return (
     <box cssClasses={["states"]} spacing={0}>
       <RuleV visible={any} />
@@ -188,6 +192,9 @@ function StateCells() {
         <label cssClasses={["state", "dim"]} label={"\u{f009b}"} visible={dnd} tooltipText="do not disturb" />
         <label cssClasses={["state", "amber"]} label={"\u{f0176}"} visible={awake} tooltipText="awake: idle inhibited" />
         <label cssClasses={["state", "dim"]} label={"\u{f0450}"} visible={pending((p) => p.length > 0)} tooltipText={pending((p) => `a newer build waits to move in: ${p.join(", ")}`)} />
+        <button cssClasses={["state", "waits", "clickable"]} visible={waits((n) => n > 0)} tooltipText="waits on you: open Funes's home" onClicked={() => showHub()}>
+          <label label={waits((n) => `\u{f075} ${n}`)} />
+        </button>
       </box>
     </box>
   )

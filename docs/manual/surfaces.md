@@ -47,11 +47,12 @@ mutes it, as it mutes toasts. The WAVs live in `modules/desktop/shell/assets/sfx
 at 4:04 it says `404` (the time cannot be found), at 3:14 `π`.
 
 **The bar has no orchestrator cell for now, and the deck pins no needs-you chips.** What waits on you
-reaches you as a desktop notice (below), and in arena; `SUPER+U` has no card to open until the
-orchestrator's place in the UI is designed (idea #3452).
+shows in Funes's home (below) and in arena; `SUPER+U` has no card to open until the
+orchestrator's place in the UI is designed (idea #3452). When something asks you, a chat glyph and
+the count sit among the bar's state glyphs; a click opens the home.
 
 **`SUPER+N` is Funes's home**, the one you talk to: a sheet on the right edge (also opened by parking the
-pointer there) with his face (a glyph for now), a slot for what waits on you, his chat, and the last
+pointer there) with his face (a glyph for now), what waits on you, his chat, and the last
 five notices from apps at the foot (one line per app and text, `×N` when repeated; a click dismisses;
 notices that need you are not listed). The chat is a terminal attached to Funes's Claude session
 (`tmux -L funes attach -t funes`). `SUPER+M` opens the home with the chat focused, or focuses the
@@ -66,7 +67,7 @@ and change nothing on the machine: it files wants and asks through babylon.
 sentence with the screenshot's path as a want in this computer's project
 (`babylon idea "<sentence>" --project Ficciones`). Esc files nothing, and the screenshot stays.
 
-**Each item in `needs_you` is a desktop notice** (`lib/needs.ts`): `▲ N need you` over the item's first line (cut to 90 characters; the pass-on why is on a line of its own),
-raised once per item id, taken back when the id leaves `needs_you`, and not raised while arena's window
-has focus. A click on the body runs `arena board <ticket>` (`arena inbox` for an item with no ticket); there
-are no buttons: options, risks and the pass-on why live on the card.
+**Each item in `needs_you` is a row under WAITS ON YOU in the home**, not a desktop notice: its text, a
+button for each action that is one command (it runs at once), and `arena`, which opens arena on the item
+(`arena inbox` for one with no ticket) for what needs words or a pick. What only informs is greyed and
+last; with nothing waiting the card says so in one line.

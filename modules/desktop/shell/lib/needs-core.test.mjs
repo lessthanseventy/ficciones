@@ -1,7 +1,7 @@
-// node --test lib/needs-core.test.mjs (mise shell:test): which notices a needs_you list raises and closes.
+// node --test lib/needs-core.test.mjs (mise shell:test): which needs_you items ask something of the human.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { plan, noticed, noticeArgv, oneLine, parseRaised, tryUrl } from "./needs-core.ts"
+import { noticed } from "./needs-core.ts"
 import { items } from "./board-core.ts"
 import { itemArgs } from "./sessions-core.ts"
 
@@ -16,77 +16,19 @@ test("items keeps what is well formed and drops the rest", () => {
   assert.deepEqual(items(undefined), [])
 })
 
-test("a new id is raised once, a gone id is closed", () => {
-  const first = plan(new Set(), [proposal, words])
-  assert.deepEqual(first.raise.map((i) => i.id), ["proposal:3", "ask:5"])
-  assert.deepEqual(plan(new Set(["proposal:3", "ask:5"]), [proposal, words]), { raise: [], seen: [], close: [] })
-  assert.deepEqual(plan(new Set(["proposal:3", "ask:5"]), [words]).close, ["proposal:3"])
-})
-
-test("parseRaised keeps string ids and survives a corrupt file", () => {
-  assert.deepEqual(parseRaised('["proposal:3","ask:5"]'), ["proposal:3", "ask:5"])
-  assert.deepEqual(parseRaised('["a",3,null,{"x":1},"b"]'), ["a", "b"])
-  for (const bad of ["", "{", "null", '{"a":1}', '"ask:5"', "7"]) assert.deepEqual(parseRaised(bad), [])
-})
-
-test("ids loaded after a restart are not raised again", () => {
-  const loaded = new Set(parseRaised('["proposal:3","ask:5"]'))
-  assert.deepEqual(plan(loaded, [proposal, words]), { raise: [], seen: [], close: [] })
-  assert.deepEqual(plan(loaded, [words]).close, ["proposal:3"])
-})
-
-test("a new id is raised whichever window is in front", () => {
-  const p = plan(new Set(), [proposal])
-  assert.deepEqual(p.raise.map((i) => i.id), ["proposal:3"])
-  assert.deepEqual(p.seen, ["proposal:3"])
-})
-
-test("the notice is one line with only the open click; options and the pass-on why stay on the card", () => {
-  const argv = noticeArgv(words, 2)
-  assert.deepEqual(argv.slice(-2), ["▲ 2 need you", "#7 asks: q"])
-  assert.deepEqual(argv.filter((_, k) => argv[k - 1] === "-A"), ["default=open"])
-  assert.equal(oneLine("#7 x  asks: q\nthe orchestrator passed it on: why\n1. q: a · b"), "#7 x  asks: q")
-  assert.equal(oneLine("#7 x  asks: keep v1 (the old one)\n1. q: a · b"), "#7 x  asks: keep v1 (the old one)")
-  assert.equal(oneLine(`#7 asks: ${"x".repeat(200)}`).length, 90)
-  assert.ok(oneLine(`#7 asks: ${"x".repeat(200)}`).endsWith("…"))
-})
-
-test("only a tier-now item is raised; a later one is not, and one with no tier is", () => {
-  const later = { ...proposal, id: "try:1", kind: "try", tier: "later" }
-  const now = { ...words, tier: "now" }
-  assert.deepEqual(plan(new Set(), [later, { ...later, id: "sendback:2", kind: "sendback", tier: "system" }]), { raise: [], seen: [], close: [] })
-  assert.deepEqual(plan(new Set(), [later, now, proposal]).raise.map((i) => i.id), ["ask:5", "proposal:3"])
-  assert.deepEqual(plan(new Set(["try:1"]), [later]).close, ["try:1"])
-})
-
-test("the N in the title counts the noticed items, not later or system ones", () => {
+test("the count of what asks counts tier-now and untiered items, not later, system or status-only ones", () => {
   const later = { ...proposal, id: "try:1", kind: "try", tier: "later" }
   const system = { ...later, id: "sendback:2", kind: "sendback", tier: "system" }
-  assert.equal(noticed([later, system, { ...words, tier: "now" }, proposal]).length, 2)
+  const status = { ...words, id: "pause:1", status: true }
+  assert.equal(noticed([later, system, status, { ...status, id: "x", tier: "now" }, { ...words, tier: "now" }, proposal]).length, 2)
 })
 
-test("a now notice is critical; one with no tier keeps the default urgency", () => {
-  const argv = noticeArgv({ ...words, tier: "now" }, 1)
-  assert.deepEqual(argv.slice(argv.indexOf("-u"), argv.indexOf("-u") + 2), ["-u", "critical"])
-  assert.equal(noticeArgv(words, 1).includes("-u"), false)
-})
-
-test("open goes to the item's ticket, or to the inbox when it has none", () => {
+test("a row's arena button goes to the item's ticket, or to the inbox when it has none", () => {
   assert.deepEqual(itemArgs(proposal.ticket, null), ["board", "9"])
   assert.deepEqual(itemArgs(null, "/tmp/tmux-1000/default"), ["-L", "default", "inbox"])
 })
 
-test("a status-only item is never raised, whatever its tier", () => {
-  const status = { ...words, id: "pause:1", status: true }
-  assert.deepEqual(plan(new Set(), [status, { ...status, id: "x", tier: "now" }]), { raise: [], seen: [], close: [] })
+test("a status-only item parses as status", () => {
   assert.equal(items([{ id: "a", text: "t", status: true }])[0].status, true)
   assert.equal(items([{ id: "a", text: "t" }])[0].status, false)
-})
-
-test("a try item's notice opens babylon's link, else its checks page; no other kind has one", () => {
-  const a = { ...proposal, kind: "try", ticket: 12 }
-  assert.equal(tryUrl(a), "http://localhost:4050/try/12")
-  assert.equal(tryUrl({ ...a, link: "http://quiet.localhost/try" }), "http://quiet.localhost/try")
-  assert.equal(tryUrl({ ...a, ticket: null }), null)
-  assert.equal(tryUrl(proposal), null)
 })

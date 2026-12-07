@@ -202,5 +202,9 @@ window.dashboard { background: transparent; }
 .proc { min-height: 22px; }
 .proc .kill { padding: 0 $sp-1; label { color: $inactive; } &:hover label { color: $alarm; } &.armed { background: $alarm; label { color: $field-ink; } } }
 .funes-home .funes-face .icon { color: $attention; }
+.funes-home .card-waits {
+  .need.dim label { color: $meta; }
+  .act { padding: 0 $sp-2; label { color: $key; } &:hover label { color: $max-contrast; } }
+}
 .funes-home .funes-face .k { color: $body; }
 .funes-chat { min-height: 200px; }

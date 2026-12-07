@@ -13,7 +13,7 @@ import type Gio from "gi://Gio?version=2.0"
 import Pango from "gi://Pango?version=1.0"
 import Hyprland from "gi://AstalHyprland"
 import { moveToFocusedMonitor } from "../lib/monitors"
-import { For, createRoot, createState } from "ags"
+import { For, createComputed, createRoot, createState } from "ags"
 import { capturing } from "../lib/capture"
 import { timeout } from "ags/time"
 import { queryAsync } from "../lib/hyprsock"
@@ -26,6 +26,11 @@ import { setting } from "../lib/settings"
 import { closeKeys } from "../lib/keys"
 import { outside } from "../lib/launch"
 import { ROLE } from "../lib/palette"
+import { board } from "../lib/board"
+import { rows } from "../lib/orchestrator-core"
+import { run as runAction } from "../lib/needs"
+import { goToArena } from "../lib/sessions"
+import { itemArgs } from "../lib/sessions-core"
 
 const ATTACH = ["tmux", "-L", "funes", "attach-session", "-t", "funes"]
 const FROM_APPS = 5
@@ -188,6 +193,7 @@ export function startHotEdge() {
 export default function Hub() {
   // built here, not at load: Notifications and this module import each other
   const fromApps = groups((gs) => gs.filter((g) => !needsYou(g.head)).slice(0, FROM_APPS))
+  const waits = createComputed(() => rows(board()?.needsYou ?? []))
   const keys = closeKeys({
     close: hideHub,
     q: true,
@@ -223,7 +229,28 @@ export default function Hub() {
           <label cssClasses={["icon"]} label={"\u{f075}"} />
           <label cssClasses={["k"]} label="FUNES" xalign={0} hexpand />
         </box>
-        <box cssClasses={["funes-waits"]} orientation={Gtk.Orientation.VERTICAL} />
+        <Panel title="WAITS ON YOU" cssClasses={["card", "card-waits"]} spacing={4}>
+          <label cssClasses={["dim"]} label="nothing waits on you" xalign={0} visible={waits((r) => r.length === 0)} />
+          <box cssClasses={["funes-waits"]} orientation={Gtk.Orientation.VERTICAL} spacing={6}>
+            <For each={waits} id={(r) => r.id}>
+              {(r) => (
+                <box orientation={Gtk.Orientation.VERTICAL} spacing={2} cssClasses={r.dim ? ["need", "dim"] : ["need"]}>
+                  <label label={r.text} xalign={0} wrap maxWidthChars={60} />
+                  <Gtk.FlowBox selectionMode={Gtk.SelectionMode.NONE} maxChildrenPerLine={4} columnSpacing={6} rowSpacing={4} halign={Gtk.Align.END}>
+                    {r.buttons.map((b) => (
+                      <button cssClasses={["act", "clickable"]} tooltipText={b.label} onClicked={() => runAction(b.argv)}>
+                        <label label={b.label} ellipsize={3} maxWidthChars={28} />
+                      </button>
+                    ))}
+                    <button cssClasses={["act", "clickable"]} onClicked={() => { goToArena(itemArgs(r.ticket, board.peek()?.socket ?? null)); hideHub() }}>
+                      <label label="arena" />
+                    </button>
+                  </Gtk.FlowBox>
+                </box>
+              )}
+            </For>
+          </box>
+        </Panel>
         <Panel title="CHAT" cssClasses={["card", "card-chat"]} vexpand>
           <box cssClasses={["funes-chat"]} hexpand vexpand $={(self) => (chatSlot = self)} />
         </Panel>
