@@ -35,6 +35,8 @@ Font: **ComicShannsMono Nerd Font** everywhere, 11pt base (low vision: sizes bia
 | `diffAdded` | `#D6EDD6` | `#0C2E0C` | `#0C2E0C` | `#D6EDD6` |
 | `diffAddedDimmed` | `#E6F2E6` | `#081F08` | `#081F08` | `#E6F2E6` |
 | `diffAddedWord` | `#CAE9CA` | `#133F13` | `#164D16` | `#BEE4BE` |
+| `diffChanged` | `#EDE6D6` | `#1A1200` | `#1A1200` | `#EDE6D6` |
+| `diffChangedWord` | `#DCD0A8` | `#332800` | `#332800` | `#DCD0A8` |
 | `diffRemoved` | `#F2D9D9` | `#2E0C0C` | `#2E0C0C` | `#F2D9D9` |
 | `diffRemovedDimmed` | `#F7E8E8` | `#1F0808` | `#1F0808` | `#F7E8E8` |
 | `diffRemovedWord` | `#EFCFCF` | `#5E1B1B` | `#5E1B1B` | `#EDCACA` |

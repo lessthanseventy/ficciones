@@ -227,6 +227,8 @@ in
     ++ onSurface "diffAddedDimmed" [ "userVoice" ]
     ++ onSurface "diffRemoved" [ "userVoice" ]
     ++ onSurface "diffRemovedDimmed" [ "userVoice" ]
+    ++ onSurface "diffChanged" [ "body" ]
+    ++ onSurface "diffChangedWord" [ "body" ]
     ++ [
       {
         label = "userVoice on diffRemovedWord";

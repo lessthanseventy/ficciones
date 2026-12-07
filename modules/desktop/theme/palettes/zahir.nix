@@ -50,6 +50,8 @@ rec {
     diffRemoved = "F2D9D9";
     diffRemovedWord = "EDCACA";
     diffRemovedDimmed = "F7E8E8";
+    diffChanged = "EDE6D6";
+    diffChangedWord = "DCD0A8";
     dim = "483F2E"; # inactive text
     sep = "A86A2A"; # structure: borders, rules (burnt orange)
     grey = "4A4A4A"; # italic / muted prose
@@ -107,6 +109,8 @@ rec {
       diffRemoved
       diffRemovedWord
       diffRemovedDimmed
+      diffChanged
+      diffChangedWord
       ;
     assistant = violet;
     # a warning that is the same colour as body text says nothing: ember is the step between the

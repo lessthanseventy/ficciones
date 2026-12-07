@@ -51,6 +51,8 @@ rec {
     diffRemoved = "F2D9D9";
     diffRemovedWord = "EFCFCF";
     diffRemovedDimmed = "F7E8E8";
+    diffChanged = "EDE6D6";
+    diffChangedWord = "DCD0A8";
     dim = "463F35"; # inactive text
     sep = "9A7A55"; # structure: borders, rules (a brown pencil line)
     grey = "4A4A4A"; # italic / muted prose
@@ -100,6 +102,8 @@ rec {
       diffRemoved
       diffRemovedWord
       diffRemovedDimmed
+      diffChanged
+      diffChangedWord
       ;
     assistant = violet;
     warn = ember;
