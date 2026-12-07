@@ -88,9 +88,13 @@ export async function grab(): Promise<string | null> {
   }
 }
 
+/** True from the pick until satty has exited: the F12 dropdown must not read the focus changes in between as a click away. */
+export let annotating = false
+
 /** a region shot opened in satty to mark up: Enter saves it to ~/pictures/screenshots, Ctrl+C copies it */
 export async function annotate(what: Target = "region") {
   GLib.mkdir_with_parents(shotsDir(), 0o755)
+  annotating = true
   try {
     if (what === "last" && !lastRegion.peek()) {
       notify("no region to repeat yet", "pick one", "dialog-information-symbolic")
@@ -105,6 +109,7 @@ export async function annotate(what: Target = "region") {
       "--copy-command", "wl-copy", "--initial-tool", "arrow", "--actions-on-enter", "save-to-file,exit", "--early-exit"])
     GLib.unlink(raw)
   } catch (e) { notify("annotate failed", String(e), "dialog-error-symbolic") }
+  finally { annotating = false }
 }
 
 let rec: Process | null = null

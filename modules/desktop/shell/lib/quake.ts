@@ -13,6 +13,7 @@ import { query } from "./hyprsock"
 import { sidecarVerb } from "./sidecar"
 import { glass, glassOpacity } from "./glass"
 import { isCaptureWindow } from "./capture-core"
+import { annotating } from "./capture"
 
 export const CLASS = "ficciones.quake"
 const HEIGHT = 0.55 // of the monitor
@@ -106,7 +107,7 @@ hypr.connect("notify::focused-client", () => {
   const f = hypr.focusedClient
   const wasCapture = inCapture
   inCapture = isCaptureWindow(f)
-  if (inCapture || !f || f.class === CLASS) return
+  if (annotating || inCapture || !f || f.class === CLASS) return
   const c = term()
   if (!c || c.workspace.name === "special:quake") return
   if (wasCapture) dispatchNow(L.focusWindow(`address:${c.address}`))
