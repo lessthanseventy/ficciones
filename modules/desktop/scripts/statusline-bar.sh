@@ -86,11 +86,21 @@ fi
 scoped=$(jq -r '[.limits[]? | select(.kind == "weekly_scoped")][0] | select(.) | .percent' "$usage" 2>/dev/null)
 
 # in kitty the second row and what the first leaves free are one picture, the gauges meters in
-# it (statusline-kitty/kitty.sh); inside tmux a picture would need its passthrough, so there the
-# bar stays text
+# it (statusline-kitty/kitty.sh). Inside tmux it goes through passthrough, which tmux drops for a
+# pane out of view, so there it is drawn only in a showing pane with a kitty client
+in_kitty() {
+	[ -z "${TMUX:-}" ] && {
+		[ -n "${KITTY_WINDOW_ID:-}" ]
+		return
+	}
+	local s
+	s=$(tmux display -p -t "${TMUX_PANE:-}" '#{window_active} #{session_name}' 2>/dev/null) || return 1
+	[ "${s%% *}" = 1 ] || return 1
+	tmux list-clients -t "=${s#* }" -F '#{client_termname}' 2>/dev/null | grep -qx xterm-kitty
+}
 KITTY=
 TINT=${PALETTE_AMBERTINT2:-332800}
-if [ -n "${KITTY_WINDOW_ID:-}" ] && [ -z "${TMUX:-}" ] && [ -n "$model" ] && [ -r "$(dirname "$0")/statusline-kitty/kitty.sh" ]; then
+if [ -n "$model" ] && [ -r "$(dirname "$0")/statusline-kitty/kitty.sh" ] && in_kitty; then
 	# shellcheck source=statusline-kitty/kitty.sh
 	. "$(dirname "$0")/statusline-kitty/kitty.sh" && kitty_start "$session" && KITTY=1 TINT=$K_WALL
 fi

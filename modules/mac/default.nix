@@ -29,15 +29,15 @@ let
     "floorp-userChrome.css" = r.floorpUserChrome;
     "floorp-userContent.css" = r.floorpUserContent;
     "floorp-page.json" = r.floorpPageJson;
-    "claude-powerline.json" = r.claudePowerlineJson;
   };
   themeDir = "${config.xdg.configHome}/ficciones/theme";
   via = file: { source = config.lib.file.mkOutOfStoreSymlink "${themeDir}/${file}"; };
   followScheme = "user_pref(\"layout.css.prefers-color-scheme.content-override\", 2);\n";
-  statusline = pkgs.writeShellScript "statusline-box" ''
-    export CLAUDE_POWERLINE=${pkgs.claude-powerline}/bin/claude-powerline
-    export PATH=${lib.makeBinPath [ pkgs.bash pkgs.jq pkgs.python3 pkgs.gawk pkgs.gnused pkgs.coreutils ]}:$PATH
-    exec bash ${../desktop/scripts/statusline-box.sh}
+  # The bar and Nina are written for bash 5 and GNU tools (base64 -w0, gawk); kitty draws her.
+  # It runs from ~/.claude, where it finds statusline-kitty beside it.
+  statusline = pkgs.writeShellScript "statusline" ''
+    export PATH=${lib.makeBinPath [ pkgs.bash pkgs.jq pkgs.gawk pkgs.gnused pkgs.coreutils pkgs.kitty ]}:$PATH
+    exec bash "$HOME/.claude/statusline-bar.sh"
   '';
   floorpRoot = "${config.home.homeDirectory}/Library/Application Support/Floorp/Profiles";
 in
@@ -102,8 +102,9 @@ in
 
     # lazygit reads here on macOS unless XDG_CONFIG_HOME is set
     home.file."Library/Application Support/lazygit/config.yml" = via "lazygit.yml";
-    home.file.".claude/statusline-box.sh".source = statusline;
-    home.file.".claude/claude-powerline.json" = via "claude-powerline.json";
+    home.file.".claude/statusline.sh".source = statusline;
+    home.file.".claude/statusline-bar.sh".source = ../desktop/scripts/statusline-bar.sh;
+    home.file.".claude/statusline-kitty".source = ../desktop/scripts/statusline-kitty;
 
     home.activation.ficcionesTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run mkdir -p "$(dirname "${themeDir}")"
@@ -123,7 +124,7 @@ in
           if [ -f "$f" ]; then
             tmp=$(mktemp "$f.XXXXXX")
             if ${pkgs.jq}/bin/jq '.theme = "custom:ficciones"
-                 | .statusLine = {type: "command", command: "~/.claude/statusline-box.sh"}' "$f" > "$tmp"; then
+                 | .statusLine = {type: "command", command: "~/.claude/statusline.sh"}' "$f" > "$tmp"; then
               run mv -f "$tmp" "$f"
             else
               rm -f "$tmp"

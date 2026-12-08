@@ -13,8 +13,10 @@
 KDIR=$(dirname "${BASH_SOURCE[0]}")
 K_CELL=$'\xf4\x8e\xbb\xae'
 K_ROW=($'\xcc\x85' $'\xcc\x8d')
-# the image id is the 256-colour foreground of the cells
+# the image id is the 256-colour foreground of the cells; tmux panes share one kitty window, so
+# each pane has its own
 K_ID=201
+[ -n "${TMUX_PANE:-}" ] && K_ID=$((16 + ${TMUX_PANE#%} % 230))
 
 # what the bar knows that she answers to: the commit and the state of the checkout, the lines
 # changed, the commits not yet pushed
@@ -35,7 +37,11 @@ rgba() {
 	local h="${1#\#}"
 	printf '%d,%d,%d,%d' "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}" "${2:-255}"
 }
-gfx() { printf '\033_G%s\033\134' "$1"; }
+if [ -n "${TMUX:-}" ]; then
+	gfx() { printf '\033Ptmux;\033\033_G%s\033\033\134\033\134' "$1"; }
+else
+	gfx() { printf '\033_G%s\033\134' "$1"; }
+fi
 # mix HEX OVER-HEX PERCENT: that much of the first colour over the second
 mix() {
 	local a="${1#\#}" b="${2#\#}" i s=''
