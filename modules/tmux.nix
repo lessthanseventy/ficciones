@@ -27,10 +27,13 @@ in
   programs.tmux = {
     enable = true;
     # refresh-client -C takes the cell size in pixels too (80x24,9x19): arena, a control
-    # client, tells tmux its terminal's, which panes are told for pictures and pixel mice
-    package = pkgs.tmux.overrideAttrs (old: {
-      patches = (old.patches or [ ]) ++ [ (import ./patch-hunks.nix ./tmux-control-pixels.patch) ];
-    });
+    # client, tells tmux its terminal's, which panes are told for pictures and pixel mice.
+    # The Mac runs no arena, so it takes the cached, unpatched tmux.
+    package = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+      pkgs.tmux.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ (import ./patch-hunks.nix ./tmux-control-pixels.patch) ];
+      })
+    );
     shortcut = "b"; # Ctrl+B prefix
     escapeTime = 10;
     baseIndex = 1;
@@ -153,6 +156,8 @@ in
       bind C-p previous-window
       bind C-n next-window
       bind L switch-client -l
+      # The pram dashboard's session, wherever you are: L is only the last session.
+      bind P run-shell -b 'tmux switch-client -t "=$(${pkgs.jq}/bin/jq -r ".tmux_session // empty" ~/.local/state/pram/dashboard.json 2>/dev/null)" 2>/dev/null || tmux display "pram is not running in tmux"'
       bind r source-file ~/.config/tmux/tmux.conf \; display "Config reloaded!"
 
       # Root-table keys reach no app underneath, so only these Alt chords (they clash with
@@ -174,9 +179,26 @@ in
     '';
   };
 
-  # continuum saves from a hook in status-right, which is emptied above and which arena, a
-  # control client, never draws: the save runs on a timer instead. Continuum still restores.
-  # The first save waits ten minutes, so a fresh server's restore lands before it.
+  # continuum saves from a hook in status-right, which is emptied above (arena never draws it,
+  # and pram replaces it in its sessions): the save runs on a timer instead. Continuum still
+  # restores. The first save waits ten minutes, so a fresh server's restore lands before it.
+  launchd.agents = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    tmux-save.enable = true;
+    tmux-save.config = {
+      ProgramArguments = [
+        "/bin/sh"
+        "-c"
+        "tmux has-session 2>/dev/null && exec ${pkgs.tmuxPlugins.resurrect}/share/tmux-plugins/resurrect/scripts/save.sh quiet"
+      ];
+      # without a UTF-8 locale tmux escapes the tabs resurrect splits on, and it saves no panes
+      EnvironmentVariables = {
+        PATH = "${config.home.profileDirectory}/bin:/usr/bin:/bin";
+        LANG = "en_US.UTF-8";
+      };
+      StartInterval = 600;
+    };
+  };
+
   systemd.user = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     services.tmux-save = {
       Unit.Description = "Save the tmux sessions for continuum to restore";
