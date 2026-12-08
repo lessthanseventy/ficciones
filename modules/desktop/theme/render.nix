@@ -439,34 +439,6 @@ rec {
     + '']},"colors":{"custom":${colors}}}'';
 
   # ---- terminals -----------------------------------------------------------------------
-  ghosttyTheme =
-    let
-      pal = lib.concatImapStringsSep "\n" (i: c: "palette = ${toString (i - 1)}=${hex c}") p.ansiList;
-    in
-    ''
-      # ${gen}
-      background = ${hex r.ground}
-      foreground = ${hex r.body}
-      cursor-color = ${hex r.body}
-      cursor-text = ${hex r.fieldInk}
-      selection-background = ${hex r.selField}
-      selection-foreground = ${hex r.selInk}
-      ${pal}
-    '';
-  # the Mac's terminal; the Linux desktop's is kitty
-  ghosttyConfig = template: ''
-    # ${gen} (theme + font); the rest is templates/ghostty-mac.conf in the repo.
-    theme = ficciones
-    font-family = ${f.family}
-    font-size = ${toString f.size}
-    # The floor for colour we do NOT own. Our own pairs clear AAA by construction and
-    # checks.palette-contrast proves it; this catches what a program picks for itself — a 256-colour
-    # index, a vendored theme, bare `fg=white` on a light ground — and lifts it to WCAG AA rather
-    # than letting it render unreadable. Higher than this starts flattening third-party colour
-    # toward black and white, which costs more than it buys.
-    minimum-contrast = 4.5
-    ${template}
-  '';
 
   kittyTheme =
     let

@@ -419,8 +419,6 @@
         extraSpecialArgs.expertPackages = inputs.expert.packages;
         modules = [
           ./modules/mac
-          ./modules/agents/claude.nix
-          ./modules/agents/babylon.nix
           ./modules/tmux.nix
           ./modules/switch-reload.nix
           ./modules/menard-host.nix

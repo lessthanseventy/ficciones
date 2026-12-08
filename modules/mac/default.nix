@@ -16,7 +16,7 @@ let
   tpl = name: builtins.readFile (theme + "/templates/${name}");
 
   themeFiles = r: {
-    "ghostty-theme" = r.ghosttyTheme;
+
     "kitty-theme.conf" = r.kittyTheme;
     "btop.theme" = r.btopTheme;
     "lazygit.yml" = r.lazygitConfig (tpl "lazygit.yml");
@@ -59,6 +59,7 @@ in
     xdg.enable = true;
 
     home.packages = [
+      pkgs.kitty
       pkgs.delta
       (pkgs.writeShellScriptBin "ficciones-theme" (builtins.readFile ./ficciones-theme))
       (pkgs.writeShellScriptBin "ficciones-recolor" (
@@ -86,10 +87,7 @@ in
         ) renders
       ))
       {
-        "ghostty/themes/ficciones" = via "ghostty-theme";
-        "ghostty/config".text =
-          (import (theme + "/render.nix") { inherit lib; palette = import (theme + "/palette.nix"); })
-          .ghosttyConfig (tpl "ghostty-mac.conf");
+        "kitty/kitty.conf".text = tpl "kitty-mac.conf";
         "kitty/theme.conf" = via "kitty-theme.conf";
         "starship.toml" = via "starship.toml";
         "bat/config" = via "bat-config";
@@ -124,26 +122,9 @@ in
           f="$HOME/.claude/settings.json"
           if [ -f "$f" ]; then
             tmp=$(mktemp "$f.XXXXXX")
-            # the Mac's own plugin dirs stay; only the mods' store paths are swapped in
-            if ${pkgs.jq}/bin/jq --arg review "${../agents/mods/review-pane}" --arg rows "${../agents/mods/transcript-rows}" --arg image "${../agents/mods/inline-image}" '.theme = "custom:ficciones"
-                 | .statusLine = {type: "command", command: "~/.claude/statusline-box.sh"}
-                 | .env.CLAUDE_CODE_FORCE_TERMINAL_IMAGES = "1"
-                 | .autoCompactWindow = 433000
-                 | .enabledPlugins["cc-plugin-diff@builtin"] = false
-                 | .env.CLAUDE_CODE_PLUGIN_DIRS = ((.env.CLAUDE_CODE_PLUGIN_DIRS // "") | split(":")
-                     | map(select(. != "" and (endswith("-changes-pane") or endswith("-review-pane") or endswith("-transcript-rows") or endswith("-inline-image") or endswith("-next-step") | not))) + [$review, $rows, $image] | join(":"))' "$f" > "$tmp"; then
+            if ${pkgs.jq}/bin/jq '.theme = "custom:ficciones"
+                 | .statusLine = {type: "command", command: "~/.claude/statusline-box.sh"}' "$f" > "$tmp"; then
               run mv -f "$tmp" "$f"
-            else
-              rm -f "$tmp"
-            fi
-          fi
-          # the built-in diff sidebar opens on an edit otherwise and leaves the changes pane no columns
-          state="$HOME/.claude.json"
-          if [ -f "$state" ]; then
-            tmp=$(mktemp "$state.XXXXXX")
-            if ${pkgs.jq}/bin/jq '.diffSidebarOpen = false' "$state" > "$tmp"; then
-              run chmod 600 "$tmp"
-              run mv -f "$tmp" "$state"
             else
               rm -f "$tmp"
             fi
